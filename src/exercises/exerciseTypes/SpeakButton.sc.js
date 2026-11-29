@@ -42,7 +42,7 @@ let SpeakButton = styled(OrangeButton)`
      - Softer cast shadow underneath = the lift off the surface.
      - Inset top highlight = subtle sculpted ridge. */
   box-shadow:
-    0 4px 0 var(--speak-button-shadow, rgba(0, 0, 0, 0.18)),
+    0 4px 0 var(--speak-button-shadow),
     0 6px 14px rgba(0, 0, 0, 0.10),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
@@ -52,7 +52,7 @@ let SpeakButton = styled(OrangeButton)`
   &:active {
     transform: translateY(3px);
     box-shadow:
-      0 1px 0 var(--speak-button-shadow, rgba(0, 0, 0, 0.18)),
+      0 1px 0 var(--speak-button-shadow),
       0 2px 4px rgba(0, 0, 0, 0.10),
       inset 0 1px 0 rgba(255, 255, 255, 0.20);
   }
@@ -64,7 +64,7 @@ let SpeakButton = styled(OrangeButton)`
     &:hover {
       transform: translateY(-1px);
       box-shadow:
-        0 5px 0 var(--speak-button-shadow, rgba(0, 0, 0, 0.18)),
+        0 5px 0 var(--speak-button-shadow),
         0 8px 18px rgba(0, 0, 0, 0.12),
         inset 0 1px 0 rgba(255, 255, 255, 0.40);
     }

@@ -1,5 +1,4 @@
 import { Link, useHistory } from "react-router-dom";
-import { opensLikeAButton } from "../utils/input/keys";
 import SearchSnippet from "./SearchSnippet";
 import { useContext, useRef, useState } from "react";
 import useClampedOverflow from "../hooks/useClampedOverflow";
@@ -12,30 +11,22 @@ import SourceItem from "./SourceItem";
 import RedirectionNotificationModal from "../components/redirect_notification/RedirectionNotificationModal";
 import Feature from "../features/Feature";
 import strings from "../i18n/definitions";
-import { kioskExpandLabel } from "../kiosk/showMoreLabels";
+import KioskArticleCard from "./KioskArticleCard";
+import ArticleCardOverflow from "./ArticleCardOverflow";
+import ArticleFeedCard from "./ArticleFeedCard";
 import ReadingCompletionProgress from "./ReadingCompletionProgress";
-import ArticlePreviewOverlay from "./ArticlePreviewOverlay";
 import { APIContext } from "../contexts/APIContext";
 import { TranslatableText } from "../reader/TranslatableText";
 import useArticlePreviewTokens from "../hooks/useArticlePreviewTokens";
 import { estimateReadingTime, timeAgo } from "../utils/misc/readableTime";
 import ActionButton from "../components/ActionButton";
-import { articleSourceLabel, aiProvenanceLabel, sourceMasthead } from "../utils/misc/articleHelpers";
+import { articleSourceLabel, aiProvenanceLabel } from "../utils/misc/articleHelpers";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
-import SubjectRoundedIcon from "@mui/icons-material/SubjectRounded";
-import { Menu, MenuItem } from "@mui/material";
-import { ReportBrokenArticleDialog } from "../reader/ReportBrokenArticle";
 import { showUndoToast } from "../components/UndoToast";
-import { reportDialogPaperStyles } from "../components/ReportDialog.styles";
 import BookmarkBorderRoundedIcon from "@mui/icons-material/BookmarkBorderRounded";
 import BookmarkRoundedIcon from "@mui/icons-material/BookmarkRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
-import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-
-// Logged with a report made from a card, as the reader logs WEB_READER.
-const ARTICLE_LIST_SOURCE = "ARTICLE_LIST";
 
 export default function ArticlePreview({
   article,
@@ -262,39 +253,6 @@ export default function ArticlePreview({
     }
   }
 
-  // Hide and Report are rare, so they live behind an overflow rather than
-  // standing beside Save on every card. Shared by every card shape.
-  const overflowMenu = (
-    <Menu
-      anchorEl={overflowAnchor}
-      open={Boolean(overflowAnchor)}
-      onClose={() => setOverflowAnchor(null)}
-      onClick={(e) => e.stopPropagation()}
-      // Same app surface as the report dialog it opens; MUI's own is white.
-      slotProps={{ paper: { sx: reportDialogPaperStyles } }}
-    >
-      <MenuItem
-        onClick={(e) => {
-          e.stopPropagation();
-          setOverflowAnchor(null);
-          handleHideArticle();
-        }}
-      >
-        Hide from feed
-      </MenuItem>
-      <MenuItem
-        onClick={(e) => {
-          e.stopPropagation();
-          setOverflowAnchor(null);
-          setReportMounted(true);
-          setReportOpen(true);
-        }}
-      >
-        Report…
-      </MenuItem>
-    </Menu>
-  );
-
   // The server already leaves reported articles out of this learner's feed;
   // the card leaves once the dialog has closed, not under the thank-you.
   function leaveAfterReport() {
@@ -303,22 +261,23 @@ export default function ArticlePreview({
     toast("Thanks! Article reported and hidden");
   }
 
-  // The dialog renders in a portal, but React still bubbles its clicks up to the
-  // card, which would open the article -- hence the stopPropagation wrapper.
-  // Not mounted until first opened: every card has one.
-  const reportDialog = reportMounted && (
-    <span onClick={(e) => e.stopPropagation()}>
-      <ReportBrokenArticleDialog
-        articleID={article.id}
-        sourceID={article.source_id}
-        UMR_SOURCE={ARTICLE_LIST_SOURCE}
-        open={reportOpen}
-        onClose={({ reported }) => {
-          setReportOpen(false);
-          if (reported) leaveAfterReport();
-        }}
-      />
-    </span>
+  const overflowElements = (
+    <ArticleCardOverflow
+      article={article}
+      anchorEl={overflowAnchor}
+      onCloseMenu={() => setOverflowAnchor(null)}
+      onHide={handleHideArticle}
+      reportMounted={reportMounted}
+      reportOpen={reportOpen}
+      onOpenReport={() => {
+        setReportMounted(true);
+        setReportOpen(true);
+      }}
+      onCloseReport={({ reported }) => {
+        setReportOpen(false);
+        if (reported) leaveAfterReport();
+      }}
+    />
   );
 
   function overflowButton(enabled) {
@@ -477,54 +436,21 @@ export default function ArticlePreview({
     publishedTimeSlot = <MetaItem>{publishedAgo}</MetaItem>;
   }
 
-  // Kiosk mode: a non-interactive summary card. Plain (non-translatable)
-  // title + image + summary, and the ONLY interaction is "Show more" to
-  // expand a clamped summary. No opening, saving, hiding, or meta links.
   if (kioskMode) {
     return (
-      <s.ArticlePreview>
-        <s.TitleContainer>
-          <s.Title>{article.title}</s.Title>
-        </s.TitleContainer>
-        <s.ArticleContent>
-          {hasImage && (
-            <s.ImageWithOverlay>
-              <img
-                alt=""
-                src={article.img_url}
-                loading="lazy"
-                decoding="async"
-                onError={() => setImageFailed(true)}
-                style={{ display: "block" }}
-              />
-            </s.ImageWithOverlay>
-          )}
-          {!dontShowSummary && article.summary && (
-            <s.Summary>
-              {isSummaryExpanded ? (
-                article.summary
-              ) : (
-                <s.ClampedSummary ref={clampedSummaryRef}>{article.summary}</s.ClampedSummary>
-              )}
-              {(isSummaryExpanded || summaryOverflows) && (
-                <s.SummaryToggle type="button" onClick={() => setIsSummaryExpanded((v) => !v)}>
-                  {kioskExpandLabel(article.language, isSummaryExpanded)}
-                  <span aria-hidden="true">{isSummaryExpanded ? "▴" : "▾"}</span>
-                </s.SummaryToggle>
-              )}
-            </s.Summary>
-          )}
-        </s.ArticleContent>
-      </s.ArticlePreview>
+      <KioskArticleCard
+        article={article}
+        hasImage={hasImage}
+        onImageError={() => setImageFailed(true)}
+        dontShowSummary={dontShowSummary}
+        isSummaryExpanded={isSummaryExpanded}
+        onToggleSummary={() => setIsSummaryExpanded((v) => !v)}
+        clampedSummaryRef={clampedSummaryRef}
+        summaryOverflows={summaryOverflows}
+      />
     );
   }
 
-  // Preview browsing mode: a plain teaser (non-interactive title + summary)
-  // whose whole body is one tap target that opens the interactive overlay.
-  // "Open" affordances are gone (the card *is* the open). Save (convenience)
-  // and Hide stay as stopPropagation siblings so they don't open the overlay.
-  // Headlines (compact) is the exception: its title IS tappable-to-translate,
-  // so it gets Open back as an explicit action — see titleIsInteractive below.
   if (previewMode) {
     const openPreview = () => {
       handleArticleClick();
@@ -538,281 +464,40 @@ export default function ArticlePreview({
       }
     };
 
-    // Headlines: the title carries the same tap-to-translate as the reader, so
-    // a word tap must not also open the article. Words render as <z-tag> (and
-    // their translation/alter-menu chrome lives inside one), so only taps that
-    // land on a word are swallowed — the spaces around them, the meta strip and
-    // the thumbnail still open the card, keeping the whole row a tap target.
-    const titleIsInteractive = compact && !!interactiveTitle;
-    const swallowWordTaps = (e) => {
-      if (e.target.closest?.("z-tag")) e.stopPropagation();
-    };
-    const compactTitle = titleIsInteractive ? (
-      <s.Title onClick={swallowWordTaps}>
-        <TranslatableText interactiveText={interactiveTitle} translating={true} pronouncing={true} />
-      </s.Title>
-    ) : (
-      <s.Title>{article.title}</s.Title>
-    );
-
-    // The image pill names where a tap lands ("Summary" when there is no
-    // Zeeguu-readable copy). When that summary is the model's, the pill says
-    // "AI summary" and IS the card's one AI mark -- so the kicker does not
-    // repeat it. Otherwise (AI-simplified, or no image) the kicker carries it.
-    // Photo or source tile: either way the card has a media slot, so it needs
-    // no separate action row or corner ×.
-    const hasMedia = hasImage || !!sourceLabel;
-    const pillLabel = should_open_in_zeeguu ? "Read" : aiLabel === "AI summary" ? "AI summary" : "Summary";
-    const aiMarkInPill = hasImage && pillLabel === "AI summary";
-
-    // Kicker above the title: what the article IS -- topic, class, AI mark,
-    // saved state -- as a quiet uppercase label, the way news sites set the
-    // section above a headline. Grey, not link blue, so nothing competes with
-    // the title for the first glance.
-    const kickerItems = [
-      ...(classTags || []),
-      ...(article.topics_list || []).map(([topicTitle]) =>
-        // Where the feed can filter, the topic IS that filter: a tap narrows
-        // the feed to it, like the pill of the same name, instead of falling
-        // through to the card and opening the article.
-        onSelectTopic ? (
-          <s.KickerTopic
-            key={topicTitle}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectTopic(topicTitle);
-            }}
-          >
-            {topicTitle}
-          </s.KickerTopic>
-        ) : (
-          <span key={topicTitle}>{topicTitle}</span>
-        ),
-      ),
-      aiLabel && !aiMarkInPill ? <span key="ai">{aiLabel}</span> : null,
-      savedTag,
-    ].filter(Boolean);
-    const kicker = kickerItems.length > 0 ? <s.Kicker>{kickerItems}</s.Kicker> : null;
-
-    // Under the title: where it CAME FROM, on one line. With the "is" half
-    // moved to the kicker, this fits a phone without the two-row split.
-    const metaStrip = (
-      <MetaStrip>
-        {uploaderItem}
-        {article.matched_searches &&
-          article.matched_searches.map((search) => (
-            <MetaItem key={`search-${search}`}>
-              🔍&nbsp;
-              {searchLink(search)}
-            </MetaItem>
-          ))}
-        <SourceItem article={article} sourceLabel={sourceLabel} />
-        {publishedTimeSlot}
-        {(article.metrics?.word_count || article.word_count) > 0 && (
-          <MetaItem>
-            {estimateReadingTime(article.metrics?.word_count || article.word_count || 0)
-              .replace(" minutes", " min")
-              .replace(" minute", " min")}
-          </MetaItem>
-        )}
-      </MetaStrip>
-    );
-
-    const imageEl = hasImage ? (
-      <img
-        alt=""
-        src={article.img_url}
-        loading="lazy"
-        decoding="async"
-        onError={() => setImageFailed(true)}
-        style={{ display: "block" }}
-      />
-    ) : sourceLabel ? (
-      // No photo: the publisher's name fills the photo's slot. The slot is
-      // what marks where each card starts and where its text column begins;
-      // an image-less card without it reads as the tail of the card above.
-      <s.SourceTile aria-hidden="true">
-        <span>{sourceMasthead(sourceLabel)}</span>
-      </s.SourceTile>
-    ) : null;
-
-    // Save + Hide as quiet icon+text controls, used by BOTH feed layouts at the
-    // end of the card. One consistent placement reads cleaner than image
-    // overlays in one mode and text in the other — and a small Headlines
-    // thumbnail can't carry overlay buttons anyway.
-    // The image carries the two controls that belong on it: the Open band
-    // (the whole card opens -- the band only says so) and Save. Diagonal from
-    // each other, so neither sits on the other.
-    const saveIcon = isArticleSaved ? (
-      <BookmarkRoundedIcon style={{ fontSize: 18 }} />
-    ) : (
-      <BookmarkBorderRoundedIcon style={{ fontSize: 18 }} />
-    );
-
-    const cardImage = imageEl ? (
-      <s.ImageWithOverlay>
-        {imageEl}
-        {/* Say where the tap actually lands. Without a Zeeguu-readable copy it
-            opens the preview overlay -- headed "Summary" -- and leaving for
-            the original is a further, deliberate tap inside it. An external
-            icon here would promise a jump that has not happened yet. */}
-        {/* The pill and Save sit on a photo because the photo stands for the
-            article. On the source tile they would read as being about the
-            publisher, so there the AI mark stays in the kicker and Save moves
-            to the meta line with the article's other controls. */}
-        {hasImage && <s.ImageOpenPill>{pillLabel}</s.ImageOpenPill>}
-        {showSaveAndHide && hasImage && (
-          <s.SaveIconButton
-            type="button"
-            onClick={handleToggleSave}
-            aria-label={isArticleSaved ? "Remove from saves" : "Save"}
-          >
-            {saveIcon}
-          </s.SaveIconButton>
-        )}
-      </s.ImageWithOverlay>
-    ) : null;
-
-    // Meta line with the overflow at its end. Hiding is rare and one-way, so
-    // it does not earn standing next to Save on every card.
-    const metaRow = (
-      <s.MetaRow>
-        {metaStrip}
-        {showSaveAndHide && hasMedia && !hasImage && (
-          <s.MetaSaveButton
-            type="button"
-            onClick={handleToggleSave}
-            aria-label={isArticleSaved ? "Remove from saves" : "Save"}
-          >
-            {saveIcon}
-          </s.MetaSaveButton>
-        )}
-        {overflowButton(showHide)}
-      </s.MetaRow>
-    );
-
-    // Image-less cards have no photo to carry Open and Save, so those two keep
-    // a text row. Hide is in the overflow either way.
-    const feedActions = (
-      <s.SummaryActionRow>
-        <s.SaveActionButton
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            openPreview();
-          }}
-          aria-label="Open article"
-        >
-          {should_open_in_zeeguu ? (
-            <MenuBookRoundedIcon style={{ fontSize: 16 }} />
-          ) : (
-            <SubjectRoundedIcon style={{ fontSize: 16 }} />
-          )}
-          {should_open_in_zeeguu ? "Read" : "Summary"}
-        </s.SaveActionButton>
-        {showSaveAndHide && (
-          <s.SaveActionButton
-            type="button"
-            onClick={handleToggleSave}
-            aria-label={isArticleSaved ? "Remove from saves" : "Save"}
-          >
-            {isArticleSaved ? (
-              <BookmarkRoundedIcon style={{ fontSize: 16 }} />
-            ) : (
-              <BookmarkBorderRoundedIcon style={{ fontSize: 16 }} />
-            )}
-            {isArticleSaved ? "Saved" : "Save"}
-          </s.SaveActionButton>
-        )}
-      </s.SummaryActionRow>
-    );
-
     return (
-      <s.ArticlePreview
-        style={{
-          maxHeight: isAnimatingOut ? "0" : "1000px",
-          opacity: isAnimatingOut ? "0" : "1",
-          overflow: isAnimatingOut ? "hidden" : "visible",
-          transition: "max-height 0.3s ease-out, opacity 0.3s ease-out",
-          marginBottom: isAnimatingOut ? "0" : undefined,
-        }}
-      >
-        {/* With an image, Hide lives as an eye-off at the image's bottom-right
-            (mirroring Save at top-right) — the top-right × collided with Save on
-            stacked mobile layouts. Image-less cards keep the corner ×. */}
-        {!hasMedia && showHide && (
-          <s.HideButton onClick={() => handleHideArticle()} aria-label="Hide from feed">
-            <CloseRoundedIcon style={{ fontSize: 18 }} />
-          </s.HideButton>
-        )}
-
-        <s.PreviewCardClickable
-          {...opensLikeAButton(openPreview)}
-        >
-          {compact ? (
-            // Headlines: the image leads, then title + meta + actions. On
-            // mobile that stacks; on desktop CompactCard reflows the same DOM
-            // into a row with the image as a small thumbnail on the left.
-            <s.CompactCard>
-              {cardImage && <s.CompactMedia>{cardImage}</s.CompactMedia>}
-              <s.CompactText>
-                {kicker}
-                {compactTitle}
-                {metaRow}
-                <SearchSnippet snippet={article.search_snippet} />
-                {!hasMedia && feedActions}
-              </s.CompactText>
-            </s.CompactCard>
-          ) : (
-            // Preview: the image leads, then title + meta + short summary,
-            // then the actions. Stacked on mobile, image-left beside the text
-            // on desktop -- the same shape Headlines takes.
-            <>
-              <s.ArticleContent>
-                {cardImage}
-                <s.ContentColumn>
-                  {kicker}
-                  <s.TitleContainer>
-                    <s.Title>{article.title}</s.Title>
-                  </s.TitleContainer>
-                  {metaRow}
-                  <SearchSnippet snippet={article.search_snippet} />
-                  {article.summary && (
-                    <s.PreviewSummary>
-                      <s.PreviewClampedSummary>{article.summary}</s.PreviewClampedSummary>
-                    </s.PreviewSummary>
-                  )}
-                </s.ContentColumn>
-              </s.ArticleContent>
-              {!hasMedia && feedActions}
-            </>
-          )}
-        </s.PreviewCardClickable>
-        {overflowMenu}
-        {reportDialog}
-
-        {/* Mounted only while open: each card renders one of these, so mounting
-            eagerly would run the overlay's prefs fetch per card. Its interactive
-            text is built in the card (see useArticlePreviewTokens above) so it
-            survives this unmount. */}
-        {previewOpen && (
-          <ArticlePreviewOverlay
-            article={article}
-            open
-            interactiveTitle={interactiveTitle}
-            interactiveSummary={interactiveSummary}
-            onClose={() => setPreviewOpen(false)}
-            hasExtension={hasExtension}
-            isArticleSaved={isArticleSaved}
-            onToggleSave={handleToggleSave}
-            setIsArticleSaved={setIsArticleSaved}
-            externalUrl={externalUrl}
-            should_open_with_modal={should_open_with_modal}
-            setDoNotShowRedirectionModal_UserPreference={setDoNotShowRedirectionModal_UserPreference}
-          />
-        )}
-      </s.ArticlePreview>
+      <ArticleFeedCard
+        article={article}
+        compact={compact}
+        interactiveTitle={interactiveTitle}
+        interactiveSummary={interactiveSummary}
+        hasImage={hasImage}
+        onImageError={() => setImageFailed(true)}
+        sourceLabel={sourceLabel}
+        aiLabel={aiLabel}
+        shouldOpenInZeeguu={should_open_in_zeeguu}
+        classTags={classTags}
+        savedTag={savedTag}
+        uploaderItem={uploaderItem}
+        publishedTimeSlot={publishedTimeSlot}
+        searchLink={searchLink}
+        onSelectTopic={onSelectTopic}
+        isArticleSaved={isArticleSaved}
+        setIsArticleSaved={setIsArticleSaved}
+        onToggleSave={handleToggleSave}
+        showSaveAndHide={showSaveAndHide}
+        showHide={showHide}
+        onHideArticle={handleHideArticle}
+        overflowButton={overflowButton}
+        overflowElements={overflowElements}
+        isAnimatingOut={isAnimatingOut}
+        onOpenPreview={openPreview}
+        previewOpen={previewOpen}
+        onClosePreview={() => setPreviewOpen(false)}
+        hasExtension={hasExtension}
+        externalUrl={externalUrl}
+        shouldOpenWithModal={should_open_with_modal}
+        setDoNotShowRedirectionModal_UserPreference={setDoNotShowRedirectionModal_UserPreference}
+      />
     );
   }
 
@@ -963,8 +648,7 @@ export default function ArticlePreview({
             })()}
         </s.ContentColumn>
       </s.ArticleContent>
-      {overflowMenu}
-      {reportDialog}
+      {overflowElements}
 
       {inSavedView && (
         <div

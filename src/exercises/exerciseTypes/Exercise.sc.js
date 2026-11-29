@@ -266,7 +266,7 @@ let FeedbackButton = styled(OrangeButton)`
   &:focus,
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--exercise-btn-focus, rgba(0, 0, 0, 0.3));
+    box-shadow: 0 0 0 3px var(--exercise-btn-focus);
   }
 
   &:disabled {
@@ -275,7 +275,7 @@ let FeedbackButton = styled(OrangeButton)`
   }
 
   &.next-btn {
-    border: 0.125em solid var(--exercise-btn-border, rgba(0, 0, 0, 0.15));
+    border: 0.125em solid var(--exercise-btn-border);
   }
 `;
 
@@ -689,7 +689,7 @@ let PrimaryExerciseButton = styled.button`
   }
 
   &:focus-visible {
-    box-shadow: 0 0 0 3px var(--exercise-btn-focus, rgba(0, 0, 0, 0.3));
+    box-shadow: 0 0 0 3px var(--exercise-btn-focus);
   }
 `;
 
