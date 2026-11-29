@@ -15,10 +15,10 @@ import { languageName } from "../../../utils/misc/languageCodeToName";
 // The general audio lesson preferences: whether a lesson is made for the
 // learner every day, and how lessons are said, set once and rarely changed.
 // What the next lesson is about (its type, topic or situation) is chosen in
-// the Next lesson dialog on the Listen page instead. The answers after a lesson ("Too fast", "Too
-// much") move these a step, so this page also shows where they left them.
-// Each step says what the learner will hear, in seconds and times at their
-// level, as the API labels it (GET audio_lesson_settings).
+// the Next lesson dialog on the Listen page instead. The answers after a
+// lesson ("Too fast", "Too much") move these a step, so this page also shows
+// where they left them. Each step says what the learner will hear, in seconds
+// and times at their level, as the API labels it (GET audio_lesson_settings).
 
 // api: lesson_tuning.LESSON_MINUTES_CHOICES. A setting of A0 lessons only:
 // above A0 the lesson's length follows from its dialogue.

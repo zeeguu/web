@@ -63,6 +63,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   // used to be a sentence of its own above the row; the row now says it in its
   // label ("After this one"). Once this lesson is finished the
   // row says when the next one comes, from the API's next_lesson_date.
+  // With daily lessons off nothing comes by itself, so the row neither says
+  // "After this one" nor "Coming up…": it just names the next lesson.
+  const dailyOn = lessonData.subscription_status !== "off";
   const footer = (
     <FooterWrapper>
       {nextLesson && (
@@ -70,8 +73,8 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
           type={nextLesson.type}
           subject={nextLesson.subject}
           a0={nextLesson.a0}
-          done={!!lessonData.is_completed}
-          waiting={!!lessonData.paused && !lessonData.is_completed}
+          done={dailyOn && !!lessonData.is_completed}
+          waiting={dailyOn && !!lessonData.paused && !lessonData.is_completed}
           nextDate={lessonData.next_lesson_date}
           onClick={onChangeTopic}
         />

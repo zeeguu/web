@@ -172,7 +172,6 @@ export default function LessonPlaybackView({
 
         {bottom && <BottomRow>{bottom}</BottomRow>}
 
-
         <FeedbackModal
           prefixMsg={
             lessonData
