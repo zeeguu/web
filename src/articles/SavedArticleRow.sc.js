@@ -11,7 +11,7 @@ const Row = styled.div`
   gap: 0.8em;
   outline: none;
   margin-bottom: 1.5em;
-  &:active { background: var(--row-active-bg, rgba(255, 255, 255, 0.04)); }
+  &:active { background: var(--row-active-bg); }
 `;
 
 const ThumbnailWrap = styled.div`

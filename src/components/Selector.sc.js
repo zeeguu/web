@@ -13,7 +13,7 @@ const SelectStyledContainer = styled.div`
   width: 100%;
   border-radius: 0.25em;
   cursor: pointer;
-  background-color: var(--input-bg, #fff);
+  background-color: var(--input-bg);
   display: grid;
   grid-template-areas: "select";
   align-items: center;
@@ -44,7 +44,7 @@ const Select = styled.select`
   width: 100%;
   font-family: inherit;
   font-size: 0.9rem;
-  color: var(--text-primary, inherit);
+  color: var(--text-primary);
   cursor: inherit;
   line-height: inherit;
   grid-area: select;

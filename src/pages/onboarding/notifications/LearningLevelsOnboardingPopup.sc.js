@@ -21,7 +21,7 @@ const LevelIndicatorWrapper = styled.div`
     width: 20px;
     height: 20px;
     font-size: 12px;
-    border: 2px solid var(--progress-circle-border, #c4c4c4);
+    border: 2px solid var(--progress-circle-border);
   }
 
   .level-circle.final {

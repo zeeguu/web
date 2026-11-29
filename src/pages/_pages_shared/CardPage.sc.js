@@ -1,5 +1,4 @@
 import styled, { css } from "styled-components";
-import { zeeguuOrange } from "../../components/colors";
 
 const PageBackdrop = styled.div`
   position: ${({ $isBackgroundFixed }) => ($isBackgroundFixed ? "fixed" : "static")};
@@ -12,7 +11,7 @@ const PageBackdrop = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: var(--prefs-page-bg, ${zeeguuOrange});
+  background: var(--prefs-page-bg);
   overflow: hidden;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));

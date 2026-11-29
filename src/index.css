@@ -61,6 +61,7 @@
 
   --info-icon-color: #ffbb55;
   --speak-button-bg: #ffbb54;
+  --speak-button-shadow: rgba(0, 0, 0, 0.18);
   --edit-icon: url("/static/images/file_rename_orange_36dp.svg");
 
   --input-bg: #ffffff;
@@ -70,9 +71,20 @@
   --success-bg: #f1f7f2;
   --success-border: #99e47f;
 
+  --prefs-page-bg: #ffbb54;
+  --exercise-card-bg: rgba(241, 240, 240, 0.274);
+  --exercise-btn-border: rgba(0, 0, 0, 0.15);
+  --exercise-btn-focus: rgba(0, 0, 0, 0.3);
+
+  --progress-bar-bg: #e0e0e0;
+  --progress-bar-gradient: linear-gradient(180deg, #c4c4c4, #f7f7f7);
+  --progress-circle-bg: #e0e0e0;
+  --progress-circle-border: #c4c4c4;
+
   --achieved-bg: rgba(90, 189, 92, 0.35);
 
   --row-hover-bg: rgba(255, 187, 84, 0.2);
+  --row-active-bg: rgba(255, 255, 255, 0.04);
 
   --badge-progress-bg: #e5e5e5;
 
@@ -148,6 +160,7 @@
 
   --info-icon-color: #aab1de;
   --speak-button-bg: #aab1de;
+  --speak-button-shadow: rgba(0, 0, 0, 0.18);
   --edit-icon: url("/static/images/file_rename_purple_36dp.svg");
 
   --input-bg: #2a2a45;
@@ -177,6 +190,7 @@
   --achieved-bg: rgba(53, 193, 55, 0.35);
 
   --row-hover-bg: #353555;
+  --row-active-bg: rgba(255, 255, 255, 0.04);
 
   --badge-progress-bg: #3a3a55;
 
