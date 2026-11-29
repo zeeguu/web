@@ -78,12 +78,11 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   const showEngagementHint =
     !lessonData.paused && !lessonData.is_completed && duration > 0 && furthest > 0 && furthest < 0.5 * duration;
 
-  // The only status worth showing is "paused" — for daily lessons, a "next
-  // lesson: tomorrow" line is tautological (it's daily, of course it's
-  // tomorrow), so we don't render it. `paused` is the API's engagement gate: a
-  // waiting lesson the learner hasn't engaged with, so new ones are held.
-  // The settings open from the "Next lesson" row, which names the saved
-  // preference (nextLesson), not this lesson's topic.
+  // Status: "paused" is the API's engagement gate (a waiting lesson the
+  // learner hasn't engaged with, so new ones are held). Then the "Next lesson"
+  // row, which names the saved preference (nextLesson), not this lesson's
+  // topic, and opens the settings. Once this lesson is finished it says when
+  // the next one comes, from the API's next_lesson_date.
   const footer = (
     <FooterWrapper>
       {/* Not once it is finished: that is exactly what it asked for. */}
