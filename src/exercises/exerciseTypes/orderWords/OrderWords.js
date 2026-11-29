@@ -5,7 +5,17 @@ import LoadingAnimation from "../../../components/LoadingAnimation";
 import NextNavigation from "../NextNavigation";
 import strings from "../../../i18n/definitions.js";
 import shuffle from "../../../assorted/fisherYatesShuffle";
-import { removePunctuation, tokenize } from "../../../utils/text/preprocessing";
+import { removePunctuation } from "../../../utils/text/preprocessing";
+import {
+  capClueMessages,
+  constructPlaceholderWordProp,
+  filterPlaceholders,
+  getWordById,
+  getWordsFromWordProps,
+  getWordsInSentence,
+  initializeWordProps,
+  setAllInWordsStatus,
+} from "./orderWordsHelpers.js";
 import useSubSessionTimer from "../../../hooks/useSubSessionTimer.js";
 import { removeArrayDuplicates } from "../../../utils/basic/arrays.js";
 import { ClozeTranslatableText } from "../../components/ClozeTranslatableText.js";
@@ -422,7 +432,7 @@ export default function OrderWords({
         // based on the order item.
         if (solutionDragOverIndex.current != null) {
           let copyWordsReferenceStatus = [...wordsReferenceStatus];
-          let elementToAdd = _getWordById(wordSoupDrag.current, copyWordsReferenceStatus);
+          let elementToAdd = getWordById(wordSoupDrag.current, copyWordsReferenceStatus);
           elementToAdd.inUse = true;
           if (isDragPlacementLeft.current === RIGHT)
             copyUserSolutionWordArray.splice(solutionDragOverIndex.current + 1, 0, { ...elementToAdd });
@@ -455,7 +465,7 @@ export default function OrderWords({
     // is correct.
     if (isCorrect) return;
 
-    let wordInfo = _getWordById(wordId, wordsReferenceStatus);
+    let wordInfo = getWordById(wordId, wordsReferenceStatus);
     moveElement.current = e.target;
     wordSoupDrag.current = wordId;
     _setOnDragStartVariables(e, { ...wordInfo });
@@ -477,63 +487,6 @@ export default function OrderWords({
   };
 
   if (IS_DEBUG) console.log("Running ORDER WORDS EXERCISE");
-
-  function _removeEmptyTokens(tokenList) {
-    // In some instance, there will be punctuation in the middle, which
-    // results in trailing spaces. The loop below ensures those get removed.
-    return tokenList.filter((token) => token !== "");
-  }
-
-  function _getWordsInSentence(sentence) {
-    let wordsForExercise = tokenize(removePunctuation(sentence));
-    // A lot of  articles start with a dash. ( - )
-    if (wordsForExercise[0] === "-") wordsForExercise = wordsForExercise.splice(1);
-    return _removeEmptyTokens(wordsForExercise);
-  }
-
-  function _getWordsFromWordProps(wordPropList) {
-    // Retrieves the str from the property dictionary.
-    // See the intialization/description at _initializeWordProps
-    let wordList = [];
-    for (let i = 0; i < wordPropList.length; i++) {
-      wordList.push(wordPropList[i]["word"]);
-    }
-    return wordList;
-  }
-
-  function _initializeWordProps(wordList, sentenceWords) {
-    /*
-                    Create an word object with the following properties:
-                      To be set by the component:
-                      - id:int , position in the array
-                      - word:str, the token string
-                      - status:str, the class for the object (correct, incorrect)
-                      - inUse:bool, if the user has used this word
-                      - isInSetence:bool, if it's part of the original sentence
-                        - NOTE, this is done by the frontend as the API may add repeated
-                        words, and we do not want to mark them not being part of the sentence.
-                      - hasPlaceholders:bool, if it has a placeholder token
-                      To be set by API:
-                      - feedback:str, clue associated with the error
-                      - missBefore:bool, if the missing token is before
-                      - status (Correct, Incorrect, Feedback)
-                    */
-    let arrayWordsProps = [];
-    for (let i = 0; i < wordList.length; i++) {
-      let isInSetence = sentenceWords.includes(wordList[i]) ? true : false;
-      arrayWordsProps.push({
-        id: i,
-        word: wordList[i],
-        status: "",
-        inUse: false,
-        feedback: "",
-        missBefore: false,
-        isInSentence: isInSetence,
-        hasPlaceholders: false,
-      });
-    }
-    return arrayWordsProps;
-  }
 
   function _orderWordsLogUserActivity(eventType, jsonData) {
     if (IS_DEBUG) {
@@ -565,62 +518,12 @@ export default function OrderWords({
     _orderWordsLogUserActivity("WO_CHECK", jsonDataExerciseCheck);
   }
 
-  function _getWordById(id, list) {
-    let wordProps = {};
-    for (let i = 0; i < list.length; i++) {
-      if (list[i].id === id) {
-        wordProps = list[i];
-        break;
-      }
-    }
-    return wordProps;
-  }
-
-  function _setAllInWordsStatus(array, status) {
-    // Aligns all the status to be the same.
-    for (let i = 0; i < array.length; i++) {
-      array[i].status = status;
-    }
-    return array;
-  }
-
-  function _constructPlaceholderWordProp(id, symbol) {
-    let placeholderWProp = {
-      id: id,
-      word: symbol,
-      isPlaceholder: true,
-      inUse: true,
-      status: "placeholder incorrect",
-    };
-    return placeholderWProp;
-  }
-
-  function _filterPlaceholders(constructedWordArray) {
-    let filterArray = constructedWordArray.filter(
-      (wordElement) => wordElement.id < wordsReferenceStatus.length && wordElement.id >= 0,
-    );
-    for (let i = 0; i < filterArray.length; i++) {
-      let wordProp = filterArray[i];
-      wordProp["hasPlaceholders"] = false;
-    }
-    return filterArray;
-  }
-
   function _updateClueText(cluesTextList) {
     if (IS_DEBUG) console.log(cluesTextList);
-    let finalClueText = [];
-
     if (cluesTextList.length > 0) {
       setIsCluesRowVisible(true);
     }
-    if (cluesTextList.length <= 2) {
-      finalClueText = cluesTextList;
-    } else {
-      finalClueText = cluesTextList.slice(0, 2);
-      if (!finalClueText.includes("Please look at the other errors."))
-        finalClueText.push(strings.orderWordsOnlyTwoMessagesShown);
-    }
-    return finalClueText;
+    return capClueMessages(cluesTextList, strings.orderWordsOnlyTwoMessagesShown);
   }
 
   function _get_exercise_start_variables() {
@@ -647,8 +550,8 @@ export default function OrderWords({
     startTime,
     is_L1,
   ) {
-    const initialWords = is_L1 ? _getWordsInSentence(translatedContext) : _getWordsInSentence(exerciseContext);
-    setSolutionWords(_initializeWordProps([...initialWords], initialWords));
+    const initialWords = is_L1 ? getWordsInSentence(translatedContext) : getWordsInSentence(exerciseContext);
+    setSolutionWords(initializeWordProps([...initialWords], initialWords));
     if (!is_L1) {
       api.getConfusionWords(L2_LANG, exerciseContext, (cWords) => {
         let jsonCWords = JSON.parse(cWords);
@@ -699,7 +602,7 @@ export default function OrderWords({
     word_used,
   ) {
     exerciseWords = shuffle(exerciseWords);
-    let propWords = _initializeWordProps(exerciseWords, initialWords);
+    let propWords = initializeWordProps(exerciseWords, initialWords);
     setWordsReferenceStatus(propWords);
     setConfuseWords(apiConfuseWords);
     setPosSelected(pos_picked);
@@ -731,7 +634,7 @@ export default function OrderWords({
     let updatedReferenceStatus = [...wordsReferenceStatus];
     let newUserSolutionWordArray = [...userSolutionWordArray];
 
-    let wordSelected = _getWordById(selectedChoice, updatedReferenceStatus);
+    let wordSelected = getWordById(selectedChoice, updatedReferenceStatus);
 
     // Add the Word to the userSolutionArea
     if (!wordSelected.inUse) {
@@ -767,7 +670,7 @@ export default function OrderWords({
     let message = messageToAPI + SOLUTION;
     // Construct the Sentence to show the solution.
     let solutionWord = [...solutionWords];
-    _setAllInWordsStatus(solutionWord, "correct");
+    setAllInWordsStatus(solutionWord, "correct");
     setUserSolutionWordArray(solutionWord);
     notifyIncorrectAnswer(bookmarksToStudy[0]);
     setIsCorrect(true);
@@ -845,16 +748,16 @@ export default function OrderWords({
     setHintCounter(hintCounter + 1);
 
     // Check if the solution is already the same
-    let filterPunctuationSolArray = _getWordsFromWordProps(solutionWords);
-    let newUserSolutionWordArray = _filterPlaceholders([...userSolutionWordArray]);
+    let filterPunctuationSolArray = getWordsFromWordProps(solutionWords);
+    let newUserSolutionWordArray = filterPlaceholders([...userSolutionWordArray], wordsReferenceStatus.length);
 
     // Get the Constructed Sentence
-    let userSolutionSentence = _getWordsFromWordProps(newUserSolutionWordArray).join(" ");
+    let userSolutionSentence = getWordsFromWordProps(newUserSolutionWordArray).join(" ");
 
     if (userSolutionSentence === filterPunctuationSolArray.join(" ")) {
       setIsCluesRowVisible(false);
       setIsCorrect(true);
-      _setAllInWordsStatus(newUserSolutionWordArray, "correct");
+      setAllInWordsStatus(newUserSolutionWordArray, "correct");
       setUserSolutionWordArray(newUserSolutionWordArray);
       let concatMessage = messageToAPI + CORRECT;
       notifyCorrectAnswer(bookmarksToStudy[0]);
@@ -896,12 +799,12 @@ export default function OrderWords({
         errorTypesList.push(wordProp.error_type);
         if (wordProp.error_type.slice(0, 2) === "M:" && !wordProp["hasPlaceholders"]) {
           if (wordProp["missBefore"]) {
-            newUserSolutionWordArray.push(_constructPlaceholderWordProp(placeholderCounter--, "✎"));
+            newUserSolutionWordArray.push(constructPlaceholderWordProp(placeholderCounter--, "✎"));
           }
           wordProp["hasPlaceholders"] = true;
           newUserSolutionWordArray.push({ ...wordProp });
           if (!wordProp["missBefore"]) {
-            newUserSolutionWordArray.push(_constructPlaceholderWordProp(placeholderCounter--, "✎"));
+            newUserSolutionWordArray.push(constructPlaceholderWordProp(placeholderCounter--, "✎"));
           }
           wordWasPushed = true;
         } else {
