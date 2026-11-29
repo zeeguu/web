@@ -36,3 +36,6 @@ export const AfterFinishingLaterThisWeek = {
 
 // No date the API can promise (e.g. this was yesterday's lesson)
 export const AfterFinishingNoDate = { args: { type: "topic", subject: "ordering at a café", done: true } };
+
+// On the screens without a lesson: a sentence under the heading
+export const Inline = { args: { type: "situation", subject: "Talking with elderly neighbour lady", inline: true } };

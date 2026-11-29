@@ -59,3 +59,25 @@ export const ChangeLink = styled.span`
   font-weight: 600;
   color: var(--orange-text);
 `;
+
+// inline: one sentence under a heading, on the screens without a lesson
+export const InlineLine = styled.p`
+  margin: 0 0 24px;
+  max-width: 300px;
+  color: var(--text-secondary);
+`;
+
+export const InlineSubject = styled.span`
+  color: var(--text-primary);
+  font-weight: 600;
+`;
+
+export const InlineChange = styled.button`
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--orange-text);
+  cursor: pointer;
+`;

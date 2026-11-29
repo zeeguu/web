@@ -13,7 +13,6 @@ import { AUDIO_STATUS, GENERATION_PROGRESS } from "./AudioLessonConstants";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
 import NextLessonRow from "./NextLessonRow";
-import { AudioSettingsLink } from "./TodayEpisodeCard.sc";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
@@ -639,7 +638,8 @@ export default function TodayAudio() {
   let primaryLabel;
   let primaryAction;
   // Only the states whose button generates directly ("active", "off") show the
-  // Next lesson row; the others' button already opens the settings dialog.
+  // next lesson, as the one line between heading and button: what the button
+  // will make, and a way to change it. The others' button opens the dialog.
   let showSettingsPill = false;
   let secondaryLabel = null;
   let secondaryAction = null;
@@ -653,8 +653,7 @@ export default function TodayAudio() {
     // Off only stops the lesson being made for them each day: they can still
     // make one whenever they want, so that is the main button here.
     heading = "Daily lessons are off";
-    body = "Make a lesson whenever you want, or turn daily lessons back on.";
-    primaryLabel = "Generate a lesson";
+    primaryLabel = "Generate now";
     primaryAction = () => startGeneration(dailyType, dailySuggestion);
     secondaryLabel = "Turn daily lessons back on";
     secondaryAction = turnOnDailyLessons;
@@ -666,8 +665,7 @@ export default function TodayAudio() {
     // cron won't necessarily run again today, so offer to make it now rather than
     // promise a date.
     heading = "No lesson yet today";
-    body = "Make today's lesson now, or it'll be ready on your next day.";
-    primaryLabel = "Generate today's lesson";
+    primaryLabel = "Generate now";
     primaryAction = () => startGeneration(dailyType, dailySuggestion);
     showSettingsPill = true;
   } else {
@@ -697,22 +695,18 @@ export default function TodayAudio() {
       >
         <img src="/static/images/elephants/headphones.png" alt="" style={{ height: "120px" }} />
         <h2 style={{ color: zeeguuOrange, margin: "8px 0" }}>{heading}</h2>
-        <p style={{ color: "var(--text-secondary)", maxWidth: "300px", marginBottom: "24px" }}>{body}</p>
+        {showSettingsPill ? (
+          <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} inline />
+        ) : (
+          <p style={{ color: "var(--text-secondary)", maxWidth: "300px", marginBottom: "24px" }}>{body}</p>
+        )}
         <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
           {primaryLabel}
         </BannerButton>
-        {showSettingsPill && (
-          <div style={{ marginTop: "16px", width: "100%", maxWidth: "320px" }}>
-            <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} />
-          </div>
-        )}
         {secondaryLabel && (
           <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
             {secondaryLabel}
           </SubtleTextButton>
-        )}
-        {subStatus && subStatus !== "not_subscribed" && (
-          <AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>
         )}
       </div>
       {settingsDialog}

@@ -8,6 +8,9 @@ import {
   NextLessonLabel,
   NextLessonSubject,
   ChangeLink,
+  InlineLine,
+  InlineSubject,
+  InlineChange,
 } from "./NextLessonRow.sc";
 
 // The subject as the learner chose it. a0: named from the A0 list only for an
@@ -44,8 +47,22 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // done: the current lesson is finished. The row then says when the next one
 // comes (comingUpLabel) and stands out, since the next lesson is now the
 // natural thing to think about.
-export default function NextLessonRow({ type, subject, a0, onClick, done = false, nextDate = null }) {
+//
+// inline: a sentence instead of a card ("Next: café · Change"), for the
+// screens without a lesson, where it sits between a heading and the Generate
+// button and a card competed with that button.
+export default function NextLessonRow({ type, subject, a0, onClick, done = false, nextDate = null, inline = false }) {
   const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
+  if (inline) {
+    return (
+      <InlineLine>
+        Next: <InlineSubject>{label}</InlineSubject> ·{" "}
+        <InlineChange type="button" onClick={onClick} aria-label={`Change the next lesson: ${label}`}>
+          Change
+        </InlineChange>
+      </InlineLine>
+    );
+  }
   return (
     <NextLessonButton type="button" $done={done} onClick={onClick} aria-label={`Next lesson: ${label}. Change`}>
       <NextLessonText>
