@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 import { UserContext } from "../../src/contexts/UserContext";
 import DailyLessonSettingsDialog from "../../src/dailyAudio/DailyLessonSettingsDialog";
@@ -7,7 +8,15 @@ import DailyLessonSettingsDialog from "../../src/dailyAudio/DailyLessonSettingsD
 /**
  * At A0 every daily lesson is a situation, so the dialog offers no other type.
  */
-function setup(level, { initialType = null, initialSuggestion = "", preferences = {}, saveFails = false } = {}) {
+function setup(
+  level,
+  {
+    initialType = null,
+    initialSuggestion = "",
+    preferences = { audio_lesson_character: "man" },
+    saveFails = false,
+  } = {},
+) {
   const calls = [];
   const api = {
     checkDailyLessonFeasibility: vi.fn((ok) => ok({ feasible: true })),
@@ -26,16 +35,18 @@ function setup(level, { initialType = null, initialSuggestion = "", preferences 
   const onSubmit = vi.fn(() => calls.push("situation"));
   const onDismiss = vi.fn();
   render(
-    <UserContext.Provider value={{ userDetails: { learned_language: "da", da_cefr_level: level } }}>
-      <DailyLessonSettingsDialog
-        api={api}
-        initialType={initialType}
-        initialSuggestion={initialSuggestion}
-        alreadySubscribed={false}
-        onSubmit={onSubmit}
-        onDismiss={onDismiss}
-      />
-    </UserContext.Provider>,
+    <MemoryRouter>
+      <UserContext.Provider value={{ userDetails: { learned_language: "da", da_cefr_level: level } }}>
+        <DailyLessonSettingsDialog
+          api={api}
+          initialType={initialType}
+          initialSuggestion={initialSuggestion}
+          alreadySubscribed={false}
+          onSubmit={onSubmit}
+          onDismiss={onDismiss}
+        />
+      </UserContext.Provider>
+    </MemoryRouter>,
   );
   return { api, onSubmit, onDismiss, calls };
 }
@@ -62,7 +73,7 @@ describe("DailyLessonSettingsDialog", () => {
 
   it("at A0 recommends the current situation and the next three not had yet", () => {
     setup(0, { initialType: "situation", initialSuggestion: "ordering at a café" });
-    expect(screen.getAllByRole("radio", { name: /^(?!A man|A woman|Either)/ }).map((r) => r.textContent)).toEqual([
+    expect(screen.getAllByRole("radio", { name: /^(?!A man|A woman)/ }).map((r) => r.textContent)).toEqual([
       "☕ At the café · 3",
       "👋 Hello and introductions",
       "🤷 I don't understand",
@@ -121,16 +132,57 @@ describe("DailyLessonSettingsDialog", () => {
     expect(onSubmit).toHaveBeenCalledWith("situation", "at the post office", true);
   });
 
-  it("at A0 shows the saved role, and saving only a new role leaves the situation alone", async () => {
-    const { api, onSubmit, onDismiss } = setup(0, {
+  it("at A0 does not ask for the role once it is chosen: that is in Settings > Audio lessons", async () => {
+    const { api } = setup(0, {
       initialType: "situation",
       initialSuggestion: "at a café",
       preferences: { audio_lesson_character: "woman" },
     });
-    await screen.findByText("In the dialogues you speak as");
-    expect(screen.getByRole("radio", { name: "A woman" }).getAttribute("aria-checked")).toBe("true");
-    expect(screen.queryByText("Save settings")).toBeNull();
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
+  });
 
+  it("offers only A man and A woman", async () => {
+    setup(0, { preferences: {} });
+    await screen.findByText("In the dialogues you speak as");
+    expect(screen.getAllByRole("radio", { name: /^(A man|A woman|Either)$/ }).map((r) => r.textContent)).toEqual([
+      "A man",
+      "A woman",
+    ]);
+  });
+
+  it.each([[{}], [{ audio_lesson_character: "either" }]])(
+    "with no role chosen (%o) selects none, asks for one, and saves nothing until then",
+    async (preferences) => {
+      const { api, onSubmit, calls } = setup(0, { preferences });
+      await screen.findByText(/Choose one/);
+      expect(screen.getByRole("radio", { name: "A man" }).getAttribute("aria-checked")).toBe("false");
+      expect(screen.getByRole("radio", { name: "A woman" }).getAttribute("aria-checked")).toBe("false");
+
+      fireEvent.click(screen.getByRole("radio", { name: /Hello/ }));
+      const save = screen.getByText("Save settings");
+      expect(save.disabled).toBe(true);
+      fireEvent.click(save);
+      expect(api.saveUserPreferences).not.toHaveBeenCalled();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      // Picking one saves it, before the situation.
+      fireEvent.click(screen.getByRole("radio", { name: "A woman" }));
+      expect(screen.queryByText(/Choose one/)).toBeNull();
+      fireEvent.click(screen.getByText("Save settings"));
+      expect(api.saveUserPreferences).toHaveBeenCalledWith(
+        { audio_lesson_character: "woman" },
+        expect.any(Function),
+        expect.any(Function),
+      );
+      expect(calls).toEqual(["preferences", "situation"]);
+    },
+  );
+
+  it("with no role chosen, picking one alone is a change to save", async () => {
+    const { api } = setup(0, { initialType: "situation", initialSuggestion: "at a café", preferences: {} });
+    await screen.findByText(/Choose one/);
+    expect(screen.queryByText("Save settings")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "A man" }));
     fireEvent.click(screen.getByText("Save settings"));
     expect(api.saveUserPreferences).toHaveBeenCalledWith(
@@ -138,51 +190,33 @@ describe("DailyLessonSettingsDialog", () => {
       expect.any(Function),
       expect.any(Function),
     );
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(onDismiss).toHaveBeenCalled();
-  });
-
-  it("starts on Either, and saves the role before the situation", async () => {
-    const { calls } = setup(0);
-    await waitFor(() =>
-      expect(screen.getByRole("radio", { name: "Either" }).getAttribute("aria-checked")).toBe("true"),
-    );
-    fireEvent.click(screen.getByRole("radio", { name: "A woman" }));
-    fireEvent.click(screen.getByRole("radio", { name: /Hello/ }));
-    fireEvent.click(screen.getByText("Save settings"));
-    expect(calls).toEqual(["preferences", "situation"]);
   });
 
   it("says so when the role could not be saved, and goes no further", async () => {
-    const { onSubmit, onDismiss } = setup(0, { saveFails: true });
+    const { onSubmit, onDismiss } = setup(0, { preferences: {}, saveFails: true });
     await screen.findByText("In the dialogues you speak as");
-    fireEvent.click(screen.getByRole("radio", { name: "A man" }));
+    fireEvent.click(screen.getByRole("radio", { name: "A woman" }));
     fireEvent.click(screen.getByText("Save settings"));
     expect(screen.getByRole("alert").textContent).toMatch(/Could not save/);
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
-  it("at A0 shows the lesson length and saves a new one", async () => {
-    const { api } = setup(0, {
-      initialType: "situation",
-      initialSuggestion: "ordering at a café",
-      preferences: { audio_lesson_minutes: "10" },
-    });
-    await waitFor(() => expect(screen.getByText("about 10 minutes")).toBeTruthy());
-    const slider = screen.getByRole("slider");
-    fireEvent.change(slider, { target: { value: 15 } });
-    expect(screen.getByText("about 15 minutes")).toBeTruthy();
-    fireEvent.click(screen.getByText("Save settings"));
-    expect(api.saveUserPreferences).toHaveBeenCalledWith(
-      { audio_lesson_minutes: "15" },
-      expect.any(Function),
-      expect.any(Function),
-    );
+  it("links to the audio lesson settings, and closes on the way there", () => {
+    const { onDismiss } = setup(1);
+    fireEvent.click(screen.getByText(/Audio lesson settings/));
+    expect(onDismiss).toHaveBeenCalled();
   });
 
-  it("shows no lesson length above A0", () => {
-    setup(1);
-    expect(screen.queryByRole("slider")).toBeNull();
-  });
+  it.each([0, 1])(
+    "shows no lesson length or time to answer at level %i: they are in Settings > Audio lessons",
+    (level) => {
+      setup(level, {
+        preferences: { audio_lesson_character: "man", audio_lesson_minutes: "10", audio_lesson_answer_time: "0" },
+      });
+      expect(screen.queryByRole("slider")).toBeNull();
+      expect(screen.queryByText(/Lesson length/)).toBeNull();
+    expect(screen.queryByText(/Time to answer: /)).toBeNull(); // only the link to the settings page
+    },
+  );
 });

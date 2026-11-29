@@ -1,4 +1,8 @@
 import React, { useState, useMemo, useEffect, useContext } from "react";
+import TopWordProgress, { learnedByThisAnswer } from "../exercises/components/TopWordProgress";
+import LearnedWordCard from "../exercises/components/LearnedWordCard";
+import { canLearnWithThisExercise } from "../exercises/ExerciseTypeConstants";
+import { getExerciseTypeConstant } from "../exercises/exerciseTypes/exerciseTypeNames";
 import { useParams } from "react-router-dom";
 import { SpeechContext } from "../contexts/SpeechContext";
 import { APIContext } from "../contexts/APIContext";
@@ -6,6 +10,7 @@ import { useFeedbackContext } from "../contexts/FeedbackContext";
 import { NarrowColumn } from "../components/ColumnWidth.sc";
 import { PrivateRouteWithLayout } from "../PrivateRouteWithLayout";
 import WordProgressBar from "../exercises/progressBars/WordProgressBar";
+import ExerciseLinksContext from "../exercises/ExerciseLinksContext";
 import * as s from "../exercises/Exercises.sc";
 
 // Import all exercise components
@@ -16,6 +21,8 @@ import MultipleChoiceL2toL1 from "../exercises/exerciseTypes/multipleChoiceL2toL
 import ListenChooseMeaning from "../exercises/exerciseTypes/listenChooseMeaning/ListenChooseMeaning";
 import RecallWord from "../exercises/exerciseTypes/recallTest/RecallWord";
 import RecallMeaning from "../exercises/exerciseTypes/recallTest/RecallMeaning";
+import FlashcardWord from "../exercises/exerciseTypes/recallTest/FlashcardWord";
+import FlashcardMeaning from "../exercises/exerciseTypes/recallTest/FlashcardMeaning";
 import FindWordInContextCloze from "../exercises/exerciseTypes/findWordInContextCloze/FindWordInContextCloze";
 import Match from "../exercises/exerciseTypes/match/Match";
 import SpellWhatYouHear from "../exercises/exerciseTypes/spellWhatYouHear/SpellWhatYouHear";
@@ -67,6 +74,8 @@ const EXERCISE_COMPONENTS = {
   FindWordInContext: FindWordInContext,
   RecallWord: RecallWord,
   RecallMeaning: RecallMeaning,
+  FlashcardWord: FlashcardWord,
+  FlashcardMeaning: FlashcardMeaning,
 };
 
 function createBookmarkFromUrl(word, translation, context, lang = "en") {
@@ -104,6 +113,7 @@ export default function IndividualExercise() {
   const [isExerciseOver, setIsExerciseOver] = useState(false);
   const [isCorrect, setIsCorrect] = useState(null);
   const [isShowSolution, setIsShowSolution] = useState(false);
+  const [linksUnderInput, setLinksUnderInput] = useState(false);
   const [message, setMessage] = useState("");
   const [exerciseLoaded, setExerciseLoaded] = useState(false);
   const [exerciseMessageToAPI, setExerciseMessageToAPI] = useState({});
@@ -334,44 +344,67 @@ export default function IndividualExercise() {
       ? multipleBookmarks
       : [bookmark];
 
+  // The URL names the component ("Match", "FlashcardWord"), not the type constant
+  const internalExerciseType = getExerciseTypeConstant(exerciseType);
+  const wordLearned = learnedByThisAnswer({
+    exerciseType: internalExerciseType,
+    bookmark,
+    message,
+    isCorrect,
+    isExerciseOver,
+  });
+
   return (
     <APIContext.Provider value={api}>
       <SpeechContext.Provider value={mockSpeech}>
         <NarrowColumn>
           <s.ExercisesColumn>
-            <s.ExForm>
-              <ExerciseComponent
-                bookmarksToStudy={bookmarksToUse}
-                selectedExerciseBookmark={bookmark}
-                exerciseMessageToAPI={exerciseMessageToAPI[bookmark?.id] || ""}
-                notifyCorrectAnswer={notifyCorrectAnswer}
-                notifyExerciseCompleted={notifyExerciseCompleted}
-                notifyIncorrectAnswer={notifyIncorrectAnswer}
-                notifyOfUserAttempt={notifyOfUserAttempt}
-                setExerciseType={() => {}}
-                reload={false}
-                setIsCorrect={setIsCorrect}
-                isExerciseOver={isExerciseOver}
-                isShowSolution={isShowSolution}
-                resetSubSessionTimer={() => {}}
-                setSelectedExerciseBookmark={() => {}}
-                moveToNextExercise={() => {}}
-                bookmarkProgressBar={
+            <s.ExForm className={wordLearned ? "wordLearned" : undefined}>
+              <TopWordProgress
+                exerciseType={internalExerciseType}
+                progressBar={
                   isExerciseOver ? (
-                    <WordProgressBar bookmark={bookmark} message={message} isGreyedOutBar={false} />
+                    <WordProgressBar
+                      bookmark={bookmark}
+                      message={message}
+                      isGreyedOutBar={false}
+                      canLearn={canLearnWithThisExercise(bookmark, internalExerciseType)}
+                    />
                   ) : null
                 }
-                onExerciseLoaded={() => setExerciseLoaded(true)}
-                onExampleUpdated={(data) => {
-                  console.log("Example updated:", data);
-                  // Handle the updated example in the individual exercise component
-                }}
+                learned={wordLearned}
               />
+              {wordLearned && <LearnedWordCard bookmark={bookmark} />}
+              <ExerciseLinksContext.Provider value={{ setLinksUnderInput }}>
+                <ExerciseComponent
+                  bookmarksToStudy={bookmarksToUse}
+                  selectedExerciseBookmark={bookmark}
+                  exerciseMessageToAPI={exerciseMessageToAPI[bookmark?.id] || ""}
+                  notifyCorrectAnswer={notifyCorrectAnswer}
+                  notifyExerciseCompleted={notifyExerciseCompleted}
+                  notifyIncorrectAnswer={notifyIncorrectAnswer}
+                  notifyOfUserAttempt={notifyOfUserAttempt}
+                  notifyShowSolution={showSolution}
+                  setExerciseType={() => {}}
+                  reload={false}
+                  setIsCorrect={setIsCorrect}
+                  isExerciseOver={isExerciseOver}
+                  isShowSolution={isShowSolution}
+                  resetSubSessionTimer={() => {}}
+                  setSelectedExerciseBookmark={() => {}}
+                  moveToNextExercise={() => {}}
+                  onExerciseLoaded={() => setExerciseLoaded(true)}
+                  onExampleUpdated={(data) => {
+                    console.log("Example updated:", data);
+                    // Handle the updated example in the individual exercise component
+                  }}
+                />
+              </ExerciseLinksContext.Provider>
               {/* Gate on the exercise having real content — see note in
                   ExerciseSession.js for why. */}
               {exerciseLoaded && bookmark?.context_tokenized && (
               <NextNavigation
-                exerciseType={exerciseType}
+                exerciseType={internalExerciseType}
                 bookmarkMessagesToAPI={exerciseMessageToAPI}
                 exerciseBookmarks={bookmarksToUse}
                 exerciseBookmark={bookmark}
@@ -384,6 +417,7 @@ export default function IndividualExercise() {
                 nextButtonText="More"
                 onReportClick={() => setReportDialogOpen(true)}
                 isReported={isReported}
+                linksUnderInput={linksUnderInput}
               />
               )}
             </s.ExForm>

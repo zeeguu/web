@@ -15,8 +15,9 @@ import {
 } from "./LessonView.sc";
 import { wordsAsTile } from "./audioUtils";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
-import ShareLessonButton from "./ShareLessonButton";
-import LessonFeedbackBox from "./LessonFeedbackBox";
+import LessonActionRow from "./LessonActionRow";
+import { useLessonDialogue } from "./LessonDialogue";
+import LessonFeedbackBox, { takesFeedback } from "./LessonFeedbackBox";
 
 export default function LessonPlaybackView({
   lessonData,
@@ -30,14 +31,20 @@ export default function LessonPlaybackView({
   setCurrentPlaybackTime,
   header,
   footer,
-  onOpenSettings,
 }) {
+  const dialogue = useLessonDialogue(api, lessonData);
   const [openFeedback, setOpenFeedback] = useState(false);
   // Confetti when the learner reaches the end, once, not on every visit to a
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
   // page above the feedback questions.
   const [celebrating, setCelebrating] = useState(false);
-  const words = lessonData.words || [];
+  // A word the learner no longer has comes back as {origin, translation}
+  // (older API versions sent only that), and <Word> reads from/to.
+  const words = (lessonData.words || []).map((word) => ({
+    from: word.origin,
+    to: word.translation,
+    ...word,
+  }));
 
   // Callers (e.g. the daily episode card) can replace the default title block
   // with their own header; otherwise we show the plain title + topic line.
@@ -113,16 +120,13 @@ export default function LessonPlaybackView({
             width: "100%",
             marginBottom: "20px",
             maxWidth: "600px",
-            margin: "0 auto 20px auto",
+            // Close to the dialogue's card when it is open
+            margin: dialogue.shown ? "0 auto" : "0 auto 20px auto",
           }}
         >
-          <ShareLessonButton
-            api={api}
-            lessonId={lessonData.lesson_id}
-            title={lessonData.title}
-            shareUuid={lessonData.share_uuid}
-          />
+          <LessonActionRow api={api} lesson={lessonData} dialogue={dialogue} />
         </CustomAudioPlayer>
+        {dialogue.content}
 
         {celebrating && (
           <Confetti
@@ -134,15 +138,8 @@ export default function LessonPlaybackView({
           />
         )}
 
-        {/* Only A0 lessons can be tuned: the other levels' prompts have no
-            pace or repetition to change. */}
-        {lessonData.is_completed && lessonData.cefr_level === "A0" && lessonData.lesson_id && (
-          <LessonFeedbackBox
-            lessonData={lessonData}
-            setLessonData={setLessonData}
-            api={api}
-            onOpenSettings={onOpenSettings}
-          />
+        {lessonData.is_completed && takesFeedback(lessonData) && lessonData.lesson_id && (
+          <LessonFeedbackBox lessonData={lessonData} setLessonData={setLessonData} api={api} />
         )}
 
         {words && words.length > 0 && (

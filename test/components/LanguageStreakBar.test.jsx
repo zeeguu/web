@@ -13,9 +13,10 @@ import { UserContext } from "../../src/contexts/UserContext";
 describe("LanguageStreakBar while switching", () => {
   afterEach(() => vi.useRealTimers());
 
-  function renderBar() {
+  function renderBar(logged = []) {
     const saves = [];
     const api = {
+      logUserActivity: (...args) => logged.push(args),
       getAllLanguageStreaks: (cb) =>
         cb([
           { code: "da", language: "Danish", daily_streak: 1, practiced_today: false },
@@ -64,5 +65,46 @@ describe("LanguageStreakBar while switching", () => {
     act(() => saves[0].onError());
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByAltText("Bulgarian")).toBeTruthy();
+  });
+
+  it("logs a tap on a language with where the day stood", () => {
+    const logged = [];
+    renderBar(logged);
+
+    fireEvent.click(screen.getByTitle("Bulgarian"));
+
+    const [event, articleId, value, details] = logged[0];
+    expect([event, articleId, value]).toEqual(["STREAK_BAR_TAPPED", "", "bg"]);
+    expect(JSON.parse(details)).toEqual({ current: false, practiced_today: true, ms_to_streak: null, streak: 1 });
+  });
+});
+
+describe("LanguageStreakBar with the streak count hidden", () => {
+  function renderBar(userPreferences) {
+    const api = {
+      logUserActivity: () => {},
+      getAllLanguageStreaks: (cb) =>
+        cb([{ code: "da", language: "Danish", daily_streak: 7, practiced_today: true }]),
+    };
+    render(
+      <MemoryRouter initialEntries={["/practice"]}>
+        <APIContext.Provider value={api}>
+          <UserContext.Provider value={{ userDetails: { learned_language: "da" }, userPreferences }}>
+            <LanguageStreakBar />
+          </UserContext.Provider>
+        </APIContext.Provider>
+      </MemoryRouter>,
+    );
+  }
+
+  it("shows the number by default", () => {
+    renderBar({ daily_goal_minutes: "10" });
+    expect(screen.getByText("7")).toBeTruthy();
+  });
+
+  it("keeps the flag and flame but drops the number when show_streak_count is false", () => {
+    renderBar({ daily_goal_minutes: "10", show_streak_count: "false" });
+    expect(screen.queryByText("7")).toBeNull();
+    expect(screen.getByAltText("Danish")).toBeTruthy();
   });
 });

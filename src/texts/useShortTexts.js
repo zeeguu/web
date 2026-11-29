@@ -1,69 +1,54 @@
-import { useContext, useEffect, useState } from "react";
-import { useHistory, useLocation } from "react-router-dom";
+import { useCallback, useContext, useEffect, useState } from "react";
 
 import { APIContext } from "../contexts/APIContext";
-import { readableApiError } from "../utils/misc/readableApiError";
 import strings from "../i18n/definitions";
-import { classifySharedText, takePendingSharedText, onSharedText } from "./sharedText";
 
-// The short texts the learner brings in (shared from another app, e.g. a
-// WhatsApp message), shown in Inbox with what friends share.
-// Taking a text in: a link opens as an article; any other text is kept and
-// opened in the text reader.
-//
-// Text arrives two ways: the native share sheet (index.js puts it in the
-// pending store), or the installed web app's share target (?text=, which
-// /texts passes on to here).
-export const INBOX_PATH = "/articles/shared";
-
-export default function useShortTexts() {
+// The learner's texts (shared from another app, pasted or typed into
+// Translate), listed in Translate's History with the words they searched.
+// Texts come in through TextIntake (a share) or Translate (Translate
+// interactively).
+export default function useShortTexts(pageSize = 20) {
   const api = useContext(APIContext);
-  const history = useHistory();
-  const location = useLocation();
-
   const [texts, setTexts] = useState(null);
-  const [isAdding, setIsAdding] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.getShortTexts(setTexts, () => setTexts([]));
-  }, [api]);
-
-  function bring(text, url = "") {
-    const brought = classifySharedText(text, url);
-    if (brought.kind === "article") {
-      history.push("/shared-article?url=" + encodeURIComponent(brought.url));
-      return;
-    }
-    if (brought.kind !== "text") return;
-
-    setError("");
-    setIsAdding(true);
-    api.addShortText(
-      brought.text,
-      {},
-      ({ id }) => history.push(`/texts/read?id=${id}`),
-      (errorMessage) => {
-        setIsAdding(false);
-        setError(readableApiError(errorMessage, strings.couldNotReadText));
+    api.getShortTexts(
+      (page) => {
+        setTexts(page);
+        setHasMore(page.length === pageSize);
       },
+      () => {
+        setTexts([]);
+        setHasMore(false);
+      },
+      { limit: pageSize, offset: 0 },
     );
-  }
+  }, [api, pageSize]);
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    if (params.has("text") || params.has("url")) {
-      // Out of the URL straight away: it would otherwise sit in the history
-      // and in error reports.
-      history.replace(INBOX_PATH);
-      bring(params.get("text"), params.get("url"));
-    }
-
-    const pending = takePendingSharedText();
-    if (pending) bring(pending);
-    return onSharedText((text) => bring(text));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const loadMore = useCallback(
+    () =>
+      new Promise((resolve) => {
+        const offset = texts ? texts.length : 0;
+        api.getShortTexts(
+          (page) => {
+            setTexts((current) => {
+              const seen = new Set((current || []).map((t) => t.id));
+              return [...(current || []), ...page.filter((t) => !seen.has(t.id))];
+            });
+            setHasMore(page.length === pageSize);
+            resolve();
+          },
+          () => {
+            setHasMore(false);
+            resolve();
+          },
+          { limit: pageSize, offset },
+        );
+      }),
+    [api, pageSize, texts],
+  );
 
   function forget(id) {
     api.forgetShortText(
@@ -73,5 +58,5 @@ export default function useShortTexts() {
     );
   }
 
-  return { texts, isAdding, error, forget };
+  return { texts, error, hasMore, loadMore, forget };
 }

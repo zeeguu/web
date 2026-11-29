@@ -6,7 +6,7 @@ import LanguageSettings from "./Pages/LanguageSettings";
 import FeedPreferences from "./Pages/FeedPreferences";
 import FeedView from "./Pages/FeedView";
 import ReadingSettings from "./Pages/ReadingSettings";
-import ExerciseTypePreferences from "./Pages/AudioAndPronunciation";
+import PracticeStyle from "./Pages/PracticeStyle";
 import MyClassrooms from "./Pages/MyClassrooms/MyClassrooms";
 import DeleteAccount from "./Pages/DeleteAccount";
 import ChangeEmail from "./Pages/ChangeEmail";
@@ -17,6 +17,7 @@ import Labs from "./Pages/Labs";
 import Developer from "./Pages/Developer";
 import AikiMode from "./Pages/AikiMode";
 import DailyGoal from "./Pages/DailyGoal";
+import AudioLessons from "./Pages/AudioLessons";
 
 export default function SettingsRouter({ setUser }) {
   return (
@@ -29,7 +30,7 @@ export default function SettingsRouter({ setUser }) {
 
       <PrivateRoute path="/account_settings/language_settings" setUser={setUser} component={LanguageSettings} />
 
-      <PrivateRoute path="/account_settings/exercise_types" component={ExerciseTypePreferences} />
+      <PrivateRoute path="/account_settings/exercise_types" component={PracticeStyle} />
 
       <PrivateRoute path="/account_settings/exercise_scheduling" component={ExerciseSchedulingPreferences} />
 
@@ -54,6 +55,8 @@ export default function SettingsRouter({ setUser }) {
       <PrivateRoute path="/account_settings/aiki" component={AikiMode} />
 
       <PrivateRoute path="/account_settings/daily_goal" component={DailyGoal} />
+
+      <PrivateRoute path="/account_settings/audio_lessons" component={AudioLessons} />
     </Switch>
   );
 }
