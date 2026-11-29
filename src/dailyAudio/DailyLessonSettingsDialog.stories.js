@@ -1,0 +1,45 @@
+import { fn, userEvent, within } from "storybook/test";
+import { UserContext } from "../contexts/UserContext";
+import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
+
+// A fake API answering the few calls the dialog makes.
+const api = {
+  checkDailyLessonFeasibility: (ok) => ok({ feasible: true }),
+  getUserPreferences: () => Promise.resolve({ audio_lesson_character: "man" }),
+  getAudioLessonSituations: (language, ok) => ok([]),
+  saveUserPreferences: (prefs, ok) => ok("OK"),
+};
+
+export default {
+  title: "Audio lessons/DailyLessonSettingsDialog",
+  component: DailyLessonSettingsDialog,
+  args: {
+    api,
+    initialType: "situation",
+    initialSuggestion: "Talking with elderly neighbour lady",
+    alreadySubscribed: true,
+    onSubmit: fn(),
+    onTurnOff: fn(),
+    onDismiss: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <UserContext.Provider value={{ userDetails: { learned_language: "da", da_cefr_level: "B1" } }}>
+        <Story />
+      </UserContext.Provider>
+    ),
+  ],
+};
+
+// Nothing changed yet: the button just closes
+export const Unchanged = {};
+
+// A change to save: the button becomes the orange "Save settings"
+export const Changed = {
+  play: async ({ canvasElement }) => {
+    const screen = within(canvasElement.ownerDocument.body);
+    const subject = screen.getByRole("textbox");
+    await userEvent.clear(subject);
+    await userEvent.type(subject, "At the doctor's");
+  },
+};

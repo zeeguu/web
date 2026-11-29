@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Dialog } from "../components/DialogWrapper";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
 import { PillRow, SelectablePill } from "./SuggestionSelector.sc";
-import { BannerButton } from "./SharedLessonView.sc";
+import Button from "../pages/_pages_shared/Button.sc";
 import { SubtleTextButton } from "./LessonView.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
@@ -51,8 +51,8 @@ export default function DailyLessonSettingsDialog({
   const types = a0 ? ["situation"] : undefined;
 
   // The primary button is always meaningful: with no pending change it's a
-  // neutral "Close" that just dismisses; once the user edits something it
-  // morphs into the active orange "Save settings". No dead greyed-out slab.
+  // "Close" that just dismisses; once the user edits something it morphs into
+  // the active orange "Save settings". No dead greyed-out slab.
   const [pillType, setPillType] = useState(a0 ? "situation" : initialType ? backendToPill(initialType) : "topic");
   // Per-type subject so switching pills — or to Vocabulary and back — never
   // clobbers what was typed for Topic vs Situation.
@@ -138,34 +138,26 @@ export default function DailyLessonSettingsDialog({
     );
   };
 
-  const buttonStyle = { width: "100%", padding: "12px", fontSize: "1rem", fontWeight: 600 };
-
-  // Unchanged → neutral "Close"; changed → orange "Save settings". Reserving the
+  // Unchanged → "Close"; changed → orange "Save settings". Reserving the
   // brand orange for the action that actually persists makes "there's something
-  // to save" legible at a glance.
+  // to save" legible at a glance. Both are the shared pill Button: "Close" is
+  // its grey outline variant, which reads as a button and not as another field
+  // (a flat grey box looked just like the text input above it).
   // With changes but no character chosen yet, "Save settings" shows but stays
   // disabled, so what was picked is not lost to a "Close"; the hint by the
   // character pills says why.
   const primaryButton = canSave ? (
-    <BannerButton onClick={handleSaveClick} style={buttonStyle}>
+    <Button className="full-width-btn small" onClick={handleSaveClick}>
       Save settings
-    </BannerButton>
+    </Button>
   ) : hasChanges ? (
-    <BannerButton disabled style={{ ...buttonStyle, opacity: 0.5, cursor: "default" }}>
+    <Button className="full-width-btn small" disabled style={{ opacity: 0.5, cursor: "default" }}>
       Save settings
-    </BannerButton>
+    </Button>
   ) : (
-    <BannerButton
-      onClick={onDismiss}
-      style={{
-        ...buttonStyle,
-        background: "var(--bg-secondary)",
-        color: "var(--text-primary)",
-        border: "1px solid var(--border-light)",
-      }}
-    >
+    <Button className="full-width-btn small grey" onClick={onDismiss}>
       Close
-    </BannerButton>
+    </Button>
   );
 
   return (
