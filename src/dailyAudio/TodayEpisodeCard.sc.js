@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { Link } from "react-router-dom";
 import { zeeguuRed } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
@@ -64,4 +65,14 @@ export const FooterMessage = styled.p`
 // Title wrapper for lesson title
 export const LessonTitleWrapper = styled.div`
   margin-top: 8px;
+`;
+
+// At the very bottom of the Listen page: the general audio lesson preferences
+// (daily on/off, time to answer, repetition), apart from the next lesson's.
+export const AudioSettingsLink = styled(Link)`
+  display: inline-block;
+  margin-top: 32px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-decoration: none;
 `;

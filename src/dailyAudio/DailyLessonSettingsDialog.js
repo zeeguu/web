@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Dialog } from "../components/DialogWrapper";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
 import { PillRow, SelectablePill } from "./SuggestionSelector.sc";
@@ -174,8 +173,8 @@ export default function DailyLessonSettingsDialog({
     >
       {/* What the next lesson is about, and only that. Whether lessons come
           daily at all, and how they are said, are general audio lesson
-          preferences: Settings > Audio lessons, linked at the bottom. The
-          first time, this sets up the daily lessons themselves. */}
+          preferences: Settings > Audio lessons, linked at the bottom of the
+          Listen page. The first time, this sets up the daily lessons. */}
       <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
         {!alreadySubscribed ? "Your daily lessons" : a0 ? "Next situation" : "Next lesson"}
       </h2>
@@ -236,25 +235,6 @@ export default function DailyLessonSettingsDialog({
           </p>
         )}
       </div>
-      {/* The general preferences: one plain row, not small print. */}
-      <Link
-        to="/account_settings/audio_lessons"
-        onClick={onDismiss}
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginTop: "20px",
-          paddingTop: "14px",
-          borderTop: "1px solid var(--border-light)",
-          color: "var(--text-primary)",
-          textDecoration: "none",
-          fontSize: "0.95rem",
-        }}
-      >
-        Audio lesson settings
-        <span aria-hidden="true">›</span>
-      </Link>
     </Dialog>
   );
 }

@@ -13,6 +13,7 @@ import { AUDIO_STATUS, GENERATION_PROGRESS } from "./AudioLessonConstants";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
 import NextLessonRow from "./NextLessonRow";
+import { AudioSettingsLink } from "./TodayEpisodeCard.sc";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
@@ -709,6 +710,9 @@ export default function TodayAudio() {
           <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
             {secondaryLabel}
           </SubtleTextButton>
+        )}
+        {subStatus && subStatus !== "not_subscribed" && (
+          <AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>
         )}
       </div>
       {settingsDialog}

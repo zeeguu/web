@@ -1,13 +1,16 @@
 import styled from "styled-components";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import strings from "../i18n/definitions";
 import { shareLessonLink } from "./shareLessonLink";
 
 // The lesson's actions, in the player, on today's lesson and on an opened past
 // lesson alike: show its dialogue (useLessonDialogue, whose text goes under the
-// player) and share it. Two matching buttons on one row.
-export default function LessonActionRow({ api, lesson, dialogue }) {
+// player), share it, and, where onDelete is given, delete it. One word each,
+// so all three fit on one row on a phone. Whether the dialogue is open shows
+// in its button's colour (and aria-expanded), not in a longer label.
+export default function LessonActionRow({ api, lesson, dialogue, onDelete }) {
   if (!lesson?.lesson_id) return null;
   return (
     <ActionRow>
@@ -17,9 +20,10 @@ export default function LessonActionRow({ api, lesson, dialogue }) {
           aria-expanded={dialogue.shown}
           aria-busy={dialogue.loading}
           onClick={dialogue.toggle}
+          $active={dialogue.shown}
         >
           <ChatBubbleOutlineRoundedIcon style={{ fontSize: "1rem" }} />
-          {dialogue.shown ? strings.hideTheDialogue : strings.showTheDialogue}
+          {strings.dialogue}
         </ActionButton>
       )}
       <ActionButton
@@ -29,6 +33,12 @@ export default function LessonActionRow({ api, lesson, dialogue }) {
         <IosShareRoundedIcon style={{ fontSize: "1rem" }} />
         Share
       </ActionButton>
+      {onDelete && (
+        <ActionButton type="button" onClick={onDelete}>
+          <DeleteOutlineRoundedIcon style={{ fontSize: "1rem" }} />
+          {strings.delete}
+        </ActionButton>
+      )}
     </ActionRow>
   );
 }
@@ -49,6 +59,7 @@ const ActionButton = styled.button`
   background: none;
   font-family: inherit;
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: ${({ $active }) => ($active ? "var(--text-primary)" : "var(--text-secondary)")};
+  font-weight: ${({ $active }) => ($active ? 600 : 400)};
   cursor: pointer;
 `;

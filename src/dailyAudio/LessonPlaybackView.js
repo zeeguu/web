@@ -10,9 +10,8 @@ import {
   LessonTitle,
   LessonMetadata,
   CompletionCheck,
-  SubtleTextButton,
-  LessonActions,
 } from "./LessonView.sc";
+import ReportIcon from "../components/Icons/ReportIcon";
 import { wordsAsTile } from "./audioUtils";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
 import LessonActionRow from "./LessonActionRow";
@@ -34,6 +33,15 @@ export default function LessonPlaybackView({
 }) {
   const dialogue = useLessonDialogue(api, lessonData);
   const [openFeedback, setOpenFeedback] = useState(false);
+  function deleteLesson() {
+    if (window.confirm("Delete this lesson?")) {
+      api.deleteTodaysLesson(
+        () => window.location.reload(),
+        (err) => alert("Failed to delete: " + err.message),
+        lessonData.lesson_id,
+      );
+    }
+  }
   // Confetti when the learner reaches the end, once, not on every visit to a
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
   // page above the feedback questions.
@@ -69,7 +77,14 @@ export default function LessonPlaybackView({
 
   return (
     <LessonWrapper>
-      {header || defaultHeader}
+      {/* The flag reports a problem with this lesson (FeedbackModal). Top right,
+          beside the title: it is about the lesson as a whole, and rarely needed. */}
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+        <div style={{ flex: 1, minWidth: 0 }}>{header || defaultHeader}</div>
+        <div style={{ flexShrink: 0, color: "var(--text-secondary)" }}>
+          <ReportIcon onClick={() => setOpenFeedback(true)} ariaLabel="Report a problem with this lesson" />
+        </div>
+      </div>
 
       {error && <div style={{ color: "red", marginBottom: "20px" }}>{error}</div>}
 
@@ -124,7 +139,7 @@ export default function LessonPlaybackView({
             margin: dialogue.shown ? "0 auto" : "0 auto 20px auto",
           }}
         >
-          <LessonActionRow api={api} lesson={lessonData} dialogue={dialogue} />
+          <LessonActionRow api={api} lesson={lessonData} dialogue={dialogue} onDelete={deleteLesson} />
         </CustomAudioPlayer>
         {dialogue.content}
 
@@ -155,22 +170,6 @@ export default function LessonPlaybackView({
 
         {footer}
 
-        <LessonActions>
-          <SubtleTextButton onClick={() => setOpenFeedback(true)}>Feedback</SubtleTextButton>
-          <SubtleTextButton
-            onClick={() => {
-              if (window.confirm("Delete this lesson?")) {
-                api.deleteTodaysLesson(
-                  () => window.location.reload(),
-                  (err) => alert("Failed to delete: " + err.message),
-                  lessonData.lesson_id,
-                );
-              }
-            }}
-          >
-            Delete lesson
-          </SubtleTextButton>
-        </LessonActions>
 
         <FeedbackModal
           prefixMsg={

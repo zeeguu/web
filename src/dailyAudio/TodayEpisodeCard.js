@@ -4,7 +4,14 @@ import { LessonTitle, LessonMetadata, CompletionCheck } from "./LessonView.sc";
 import { LessonTypeChip, chipLabel } from "./lessonTypeChip";
 import NextLessonRow from "./NextLessonRow";
 import { completionChecks } from "./audioUtils";
-import { NewPill, DateLineWrapper, FooterWrapper, FooterMessage, LessonTitleWrapper } from "./TodayEpisodeCard.sc";
+import {
+  NewPill,
+  DateLineWrapper,
+  FooterWrapper,
+  FooterMessage,
+  LessonTitleWrapper,
+  AudioSettingsLink,
+} from "./TodayEpisodeCard.sc";
 
 // Design-B "episode card" header: the title (with one ✓ per listen), then a
 // single category chip — "Type: subject" — like the past-lessons list. The
@@ -102,6 +109,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
           onClick={onChangeTopic}
         />
       )}
+      <div>
+        <AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>
+      </div>
     </FooterWrapper>
   );
 

@@ -202,12 +202,6 @@ describe("DailyLessonSettingsDialog", () => {
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
-  it("links to the audio lesson settings, and closes on the way there", () => {
-    const { onDismiss } = setup(1);
-    fireEvent.click(screen.getByText(/Audio lesson settings/));
-    expect(onDismiss).toHaveBeenCalled();
-  });
-
   it.each([0, 1])(
     "shows no lesson length or time to answer at level %i: they are in Settings > Audio lessons",
     (level) => {
