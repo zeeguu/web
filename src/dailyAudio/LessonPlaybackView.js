@@ -10,8 +10,10 @@ import {
   LessonTitle,
   LessonMetadata,
   CompletionCheck,
+  BottomRow,
+  ReportButton,
 } from "./LessonView.sc";
-import ReportIcon from "../components/Icons/ReportIcon";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { wordsAsTile } from "./audioUtils";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
 import LessonActionRow from "./LessonActionRow";
@@ -30,6 +32,7 @@ export default function LessonPlaybackView({
   setCurrentPlaybackTime,
   header,
   footer,
+  bottomLeft,
 }) {
   const dialogue = useLessonDialogue(api, lessonData);
   const [openFeedback, setOpenFeedback] = useState(false);
@@ -77,14 +80,7 @@ export default function LessonPlaybackView({
 
   return (
     <LessonWrapper>
-      {/* The flag reports a problem with this lesson (FeedbackModal). Top right,
-          beside the title: it is about the lesson as a whole, and rarely needed. */}
-      <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
-        <div style={{ flex: 1, minWidth: 0 }}>{header || defaultHeader}</div>
-        <div style={{ flexShrink: 0, color: "var(--text-secondary)" }}>
-          <ReportIcon onClick={() => setOpenFeedback(true)} ariaLabel="Report a problem with this lesson" />
-        </div>
-      </div>
+      {header || defaultHeader}
 
       {error && <div style={{ color: "red", marginBottom: "20px" }}>{error}</div>}
 
@@ -169,6 +165,17 @@ export default function LessonPlaybackView({
         )}
 
         {footer}
+
+        {/* Last row: the page's own link on the left (e.g. audio lesson
+            settings), and on the right a way to report a problem with this
+            lesson (FeedbackModal). Rarely needed, so out of the way. */}
+        <BottomRow>
+          <span>{bottomLeft}</span>
+          <ReportButton type="button" onClick={() => setOpenFeedback(true)}>
+            <FlagOutlinedIcon style={{ fontSize: "1rem" }} />
+            Report
+          </ReportButton>
+        </BottomRow>
 
 
         <FeedbackModal

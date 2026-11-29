@@ -10,6 +10,9 @@ export default {
 
 export const Topic = { args: { type: "topic", subject: "talking to a professor colleague" } };
 
+// This lesson is unfinished, and new ones wait until it is listened to
+export const Waiting = { args: { type: "topic", subject: "talking to a professor colleague", waiting: true } };
+
 export const A0Situation = { args: { type: "situation", subject: "ordering at a café", a0: true } };
 
 export const Vocabulary = { args: { type: "three_words_lesson", subject: "" } };

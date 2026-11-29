@@ -49,29 +49,22 @@ export const DateLineWrapper = styled.span`
 `;
 
 // Date text styling
-// Footer container for engagement hints and settings button
+// Footer container: the Next lesson row
 export const FooterWrapper = styled.div`
   margin-top: 24px;
   text-align: center;
 `;
 
-// Engagement hint and paused message
-export const FooterMessage = styled.p`
-  margin: 0 0 12px;
-  font-size: ${(props) => (props.$small ? "13px" : "14px")};
-  color: var(--text-secondary);
-`;
-
 // Title wrapper for lesson title
 export const LessonTitleWrapper = styled.div`
   margin-top: 8px;
+  /* Room before the player, now that no topic chip sits between them */
+  margin-bottom: 20px;
 `;
 
 // At the very bottom of the Listen page: the general audio lesson preferences
 // (daily on/off, time to answer, repetition), apart from the next lesson's.
 export const AudioSettingsLink = styled(Link)`
-  display: inline-block;
-  margin-top: 32px;
   font-size: 0.9rem;
   color: var(--text-secondary);
   text-decoration: none;

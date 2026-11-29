@@ -52,7 +52,19 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // without a lesson, where it sits between a heading and the Generate button
 // and a card competed with that button. No "Next:" before the subject: right
 // above "Generate now" it is plain what the subject is for.
-export default function NextLessonRow({ type, subject, a0, onClick, done = false, nextDate = null, inline = false }) {
+//
+// waiting: this lesson is unfinished and new ones are held until it is
+// listened to (the API's `paused`), so the next one comes after this one.
+export default function NextLessonRow({
+  type,
+  subject,
+  a0,
+  onClick,
+  done = false,
+  waiting = false,
+  nextDate = null,
+  inline = false,
+}) {
   const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
   if (inline) {
     return (
@@ -67,7 +79,9 @@ export default function NextLessonRow({ type, subject, a0, onClick, done = false
   return (
     <NextLessonButton type="button" $done={done} onClick={onClick} aria-label={`Next lesson: ${label}. Change`}>
       <NextLessonText>
-        <NextLessonLabel>{done ? comingUpLabel(nextDate) : "Next lesson"}</NextLessonLabel>
+        <NextLessonLabel>
+          {done ? comingUpLabel(nextDate) : waiting ? "After this one" : "Next lesson"}
+        </NextLessonLabel>
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
       </NextLessonText>
       <ChangeLink>

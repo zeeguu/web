@@ -48,3 +48,8 @@ export const Finished = {
     lessonData: { ...lesson, is_completed: true, listened_count: 1, next_lesson_date: null },
   },
 };
+
+// Not finished, and new lessons wait until it is listened to
+export const Waiting = {
+  args: { lessonData: { ...lesson, paused: true, pause_position_seconds: 40 } },
+};
