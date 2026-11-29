@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import { blue400 } from "./colors";
 
 // Quiet metadata strip used under article titles in both the recommendation
 // list (ArticlePreview) and the reader header (ArticleStatInfo). Children
@@ -30,7 +29,7 @@ const MetaItem = styled.span`
 `;
 
 const MetaLink = styled.a`
-  color: var(--link-color, ${blue400});
+  color: var(--link-color);
   text-decoration: none;
   &:hover { text-decoration: underline; }
 

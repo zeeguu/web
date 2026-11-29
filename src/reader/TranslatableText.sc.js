@@ -579,8 +579,8 @@ const TranslatableText = styled.div`
  * ======================================================================== */
 
 const pulseUnderline = keyframes`
-  0%, 100% { border-bottom-color: var(--cloze-underline, #999); }
-  50% { border-bottom-color: var(--cloze-underline-pulse, #999); }
+  0%, 100% { border-bottom-color: var(--cloze-underline); }
+  50% { border-bottom-color: var(--cloze-underline-pulse); }
 `;
 
 const ClozeWrapper = styled.span`
