@@ -55,7 +55,7 @@ describe("DailyLessonSettingsDialog", () => {
   it("offers all three types above A0, and no role", () => {
     const { api } = setup(1);
     expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Vocabulary", "Topic", "Situation"]);
-    expect(screen.getByRole("heading", { name: "Your daily lessons" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Daily lessons" })).toBeTruthy();
     expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
     expect(api.getUserPreferences).not.toHaveBeenCalled();
   });
@@ -63,7 +63,7 @@ describe("DailyLessonSettingsDialog", () => {
   it("offers only situations at A0, from a list, even to someone who had chosen a topic", () => {
     const { api, onSubmit } = setup(0, { initialType: "topic", initialSuggestion: "football" });
     expect(screen.queryByRole("radio", { name: "Topic" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Your daily lessons" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Daily lessons" })).toBeTruthy();
     expect(api.checkDailyLessonFeasibility).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("radio", { name: /I don't understand/ }));

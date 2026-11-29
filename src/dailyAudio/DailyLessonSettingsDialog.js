@@ -171,12 +171,12 @@ export default function DailyLessonSettingsDialog({
         boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
       }}
     >
-      {/* What the next lesson is about, and only that. Whether lessons come
-          daily at all, and how they are said, are general audio lesson
-          preferences: Settings > Audio lessons, linked at the bottom of the
-          Listen page. The first time, this sets up the daily lessons. */}
+      {/* What the daily lessons are about, and only that: the same name as the
+          "Daily lessons: <subject>" line that opens it. Whether they come at
+          all, and how they are said, are general audio lesson preferences:
+          Settings > Audio lessons, linked at the bottom of the Listen page. */}
       <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
-        {!alreadySubscribed ? "Your daily lessons" : a0 ? "Next situation" : "Next lesson"}
+        Daily lessons
       </h2>
 
       {a0 ? (

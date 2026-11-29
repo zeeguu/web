@@ -45,5 +45,5 @@ export const Inline = { args: { type: "situation", subject: "Talking with elderl
 
 // Under a lesson not yet finished: a quiet line, with what it is
 export const InlineUnderLesson = {
-  args: { type: "situation", subject: "Talking with elderly neighbour lady", inline: true, lead: "Next lesson:" },
+  args: { type: "situation", subject: "Talking with elderly neighbour lady", inline: true, lead: "Daily lessons:" },
 };

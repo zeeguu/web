@@ -53,8 +53,8 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // and a card competed with that button. No "Next:" before the subject: right
 // above "Generate now" it is plain what the subject is for.
 // lead: words before the subject, for the inline line under a lesson not yet
-// finished ("Next lesson:"): there it sits under another lesson's title, so it
-// needs saying whose subject it is. Smaller there, as a side note; the card
+// finished ("Daily lessons:"): there it sits under another lesson's title, so
+// it needs saying whose subject it is. Smaller there, as a side note; the card
 // comes once the lesson is finished.
 //
 // waiting: this lesson is unfinished and new ones are held until it is

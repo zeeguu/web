@@ -57,20 +57,15 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
 export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
-  // The Next lesson row names the saved preference (nextLesson), not this
-  // lesson's topic, and opens the dialog. `paused` is the API's engagement gate:
-  // this lesson waits, and no new one is made until they listen to it. That
-  // used to be a sentence of its own above the row; the row now says it in its
-  // label ("After this one"). Once this lesson is finished the
-  // row says when the next one comes, from the API's next_lesson_date.
-  // With daily lessons off nothing comes by itself, so the row neither says
-  // "After this one" nor "Coming up…": it just names the next lesson.
+  // Under the player: the daily lessons' saved subject (nextLesson), not this
+  // lesson's topic, and a way to change it (the dialog). Before this lesson is
+  // finished that is the setting, so one quiet line names it so:
+  // "Daily lessons: <subject> · Change". Once it is finished, the next lesson
+  // is what matters: the card, saying when it comes (the API's
+  // next_lesson_date). With daily lessons off nothing comes by itself, so
+  // then it stays the quiet line.
   const dailyOn = lessonData.subscription_status !== "off";
-  // Before this lesson is finished the next one is a side note: one quiet line.
-  // Once it is finished, the next lesson is what matters: the card, saying
-  // when it comes.
   const done = dailyOn && !!lessonData.is_completed;
-  const waiting = dailyOn && !!lessonData.paused && !lessonData.is_completed;
   const footer = (
     <FooterWrapper>
       {nextLesson &&
@@ -89,7 +84,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
             subject={nextLesson.subject}
             a0={nextLesson.a0}
             inline
-            lead={waiting ? "After this one:" : "Next lesson:"}
+            lead="Daily lessons:"
             onClick={onChangeTopic}
           />
         ))}
