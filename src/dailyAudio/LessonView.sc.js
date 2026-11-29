@@ -32,23 +32,9 @@ export const SubtleTextButton = styled.button`
   text-decoration: underline;
 `;
 
-// The page's last row: a link on the left, Report on the right
+// The page's last row, centred: e.g. the audio lesson settings link
 export const BottomRow = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  justify-content: center;
   margin-top: 32px;
-`;
-
-export const ReportButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  cursor: pointer;
 `;

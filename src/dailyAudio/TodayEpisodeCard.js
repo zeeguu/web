@@ -89,7 +89,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
         />
       }
       footer={footer}
-      bottomLeft={<AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>}
+      bottom={<AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>}
     />
   );
 }

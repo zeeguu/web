@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { fn, userEvent, within } from "storybook/test";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 
 // A fake API answering the few calls the lesson screen makes on its own
@@ -52,4 +52,11 @@ export const Finished = {
 // Not finished, and new lessons wait until it is listened to
 export const Waiting = {
   args: { lessonData: { ...lesson, paused: true, pause_position_seconds: 40 } },
+};
+
+// The ⋯ menu open: the rare actions, Report and Delete
+export const MoreActions = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "More actions" }));
+  },
 };

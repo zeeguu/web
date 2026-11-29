@@ -11,9 +11,7 @@ import {
   LessonMetadata,
   CompletionCheck,
   BottomRow,
-  ReportButton,
 } from "./LessonView.sc";
-import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import { wordsAsTile } from "./audioUtils";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
 import LessonActionRow from "./LessonActionRow";
@@ -32,7 +30,7 @@ export default function LessonPlaybackView({
   setCurrentPlaybackTime,
   header,
   footer,
-  bottomLeft,
+  bottom,
 }) {
   const dialogue = useLessonDialogue(api, lessonData);
   const [openFeedback, setOpenFeedback] = useState(false);
@@ -135,7 +133,13 @@ export default function LessonPlaybackView({
             margin: dialogue.shown ? "0 auto" : "0 auto 20px auto",
           }}
         >
-          <LessonActionRow api={api} lesson={lessonData} dialogue={dialogue} onDelete={deleteLesson} />
+          <LessonActionRow
+            api={api}
+            lesson={lessonData}
+            dialogue={dialogue}
+            onDelete={deleteLesson}
+            onReport={() => setOpenFeedback(true)}
+          />
         </CustomAudioPlayer>
         {dialogue.content}
 
@@ -166,16 +170,7 @@ export default function LessonPlaybackView({
 
         {footer}
 
-        {/* Last row: the page's own link on the left (e.g. audio lesson
-            settings), and on the right a way to report a problem with this
-            lesson (FeedbackModal). Rarely needed, so out of the way. */}
-        <BottomRow>
-          <span>{bottomLeft}</span>
-          <ReportButton type="button" onClick={() => setOpenFeedback(true)}>
-            <FlagOutlinedIcon style={{ fontSize: "1rem" }} />
-            Report
-          </ReportButton>
-        </BottomRow>
+        {bottom && <BottomRow>{bottom}</BottomRow>}
 
 
         <FeedbackModal
