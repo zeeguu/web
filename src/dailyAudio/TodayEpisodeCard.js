@@ -1,17 +1,17 @@
 import React from "react";
 import LessonPlaybackView from "./LessonPlaybackView";
-import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { LessonTitle, LessonMetadata, CompletionCheck } from "./LessonView.sc";
-import { LessonTypeChipButton, ChipText, chipLabel } from "./lessonTypeChip";
+import { LessonTypeChip, chipLabel } from "./lessonTypeChip";
+import NextLessonRow from "./NextLessonRow";
 import { completionChecks } from "./audioUtils";
 import { NewPill, DateLineWrapper, FooterWrapper, FooterMessage, LessonTitleWrapper } from "./TodayEpisodeCard.sc";
 
 // Design-B "episode card" header: the title (with one ✓ per listen), then a
-// single category chip — "Type: subject ⚙" — like the past-lessons list. The
-// chip opens the lesson settings: it already names what they change, so it
-// stands in for a separate settings button. No date: the current lesson is
-// the one to finish, whether it came today or yesterday.
-function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
+// single category chip — "Type: subject" — like the past-lessons list. The
+// chip only describes THIS lesson; it is not a settings button (that is the
+// "Next lesson" row under the player). No date: the current lesson is the one
+// to finish, whether it came today or yesterday.
+function EpisodeHeader({ lessonData, currentPlaybackTime }) {
   // "NEW" only while today's lesson is untouched — it answers "have I started
   // this?" and disappears the moment they begin playing. Two signals: the live
   // playback time hides it instantly on first play this session; the stored
@@ -44,14 +44,7 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
       </LessonTitleWrapper>
 
       <LessonMetadata>
-        <LessonTypeChipButton
-          onClick={onOpenSettings}
-          aria-label={`Lesson settings: ${subject}`}
-          $type={lessonData.lesson_type}
-        >
-          <ChipText>{subject}</ChipText>
-          <SettingsRoundedIcon style={{ fontSize: "0.9rem", flexShrink: 0 }} />
-        </LessonTypeChipButton>
+        <LessonTypeChip $type={lessonData.lesson_type}>{subject}</LessonTypeChip>
       </LessonMetadata>
     </>
   );
@@ -62,7 +55,7 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // "Listen halfway to keep daily lessons coming automatically." — shown only
@@ -89,7 +82,8 @@ export default function TodayEpisodeCard({ onChangeTopic, ...playbackProps }) {
   // lesson: tomorrow" line is tautological (it's daily, of course it's
   // tomorrow), so we don't render it. `paused` is the API's engagement gate: a
   // waiting lesson the learner hasn't engaged with, so new ones are held.
-  // The settings open from the chip in the header.
+  // The settings open from the "Next lesson" row, which names the saved
+  // preference (nextLesson), not this lesson's topic.
   const footer = (
     <FooterWrapper>
       {/* Not once it is finished: that is exactly what it asked for. */}
@@ -98,6 +92,15 @@ export default function TodayEpisodeCard({ onChangeTopic, ...playbackProps }) {
       )}
       {showEngagementHint && (
         <FooterMessage $small>Listen halfway to keep daily lessons coming automatically.</FooterMessage>
+      )}
+      {nextLesson && (
+        <NextLessonRow
+          type={nextLesson.type}
+          subject={nextLesson.subject}
+          a0={nextLesson.a0}
+          done={!!lessonData.is_completed}
+          onClick={onChangeTopic}
+        />
       )}
     </FooterWrapper>
   );
@@ -109,7 +112,6 @@ export default function TodayEpisodeCard({ onChangeTopic, ...playbackProps }) {
         <EpisodeHeader
           lessonData={lessonData}
           currentPlaybackTime={playbackProps.currentPlaybackTime}
-          onOpenSettings={onChangeTopic}
         />
       }
       footer={footer}

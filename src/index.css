@@ -82,6 +82,10 @@
      so a filled orange control carries the same ink as body text. */
   --orange-btn-text: #333333;
 
+  /* Orange text on a page or card ("Change ›"). The brand orange is too
+     faint as text on a light ground, so light uses zeeguuDarkOrange. */
+  --orange-text: #9c7130;
+
   --player-icon-color: #1a1a2e;
 
   --cefr-bar-color: #16a34a;
@@ -161,6 +165,7 @@
   --exercise-card-bg: #2a2a48;
   --continue-card-bg: #222240;
   --orange-btn-text: #3d2800;
+  --orange-text: #ffbb54;
 
   --player-icon-color: #ffbb54;
 

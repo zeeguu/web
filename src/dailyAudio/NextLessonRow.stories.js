@@ -1,0 +1,22 @@
+import { fn } from "storybook/test";
+import NextLessonRow from "./NextLessonRow";
+
+export default {
+  title: "Audio lessons/NextLessonRow",
+  component: NextLessonRow,
+  args: { onClick: fn() },
+  decorators: [(Story) => <div style={{ maxWidth: 400, padding: 16 }}><Story /></div>],
+};
+
+export const Topic = { args: { type: "topic", subject: "talking to a professor colleague" } };
+
+export const A0Situation = { args: { type: "situation", subject: "ordering at a café", a0: true } };
+
+export const Vocabulary = { args: { type: "three_words_lesson", subject: "" } };
+
+export const LongTopic = {
+  args: { type: "topic", subject: "asking a colleague whether I can borrow the lab equipment over the weekend" },
+};
+
+// After the current lesson is finished
+export const AfterFinishing = { args: { type: "topic", subject: "ordering at a café", done: true } };

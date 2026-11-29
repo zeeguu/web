@@ -12,7 +12,7 @@ import { useIsOffline } from "../contexts/ConnectivityContext";
 import { AUDIO_STATUS, GENERATION_PROGRESS } from "./AudioLessonConstants";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
-import DailyLessonSettingsPill from "./DailyLessonSettingsPill";
+import NextLessonRow from "./NextLessonRow";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
@@ -465,7 +465,7 @@ export default function TodayAudio() {
     if (cameOnline && connectionError) loadToday();
   }, [isOffline, connectionError, loadToday]);
 
-  // The subject the dialog opens on, and the settings pill names: the saved
+  // The subject the dialog opens on, and the "Next lesson" row names: the saved
   // preference; if none is stored yet (e.g. a lesson generated before
   // preferences existed), today's lesson's own, so the learner always sees
   // their current subject. Vocabulary has none.
@@ -641,6 +641,7 @@ export default function TodayAudio() {
           currentPlaybackTime={currentPlaybackTime}
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
+          nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
         />
         {settingsDialog}
       </>
@@ -713,12 +714,9 @@ export default function TodayAudio() {
           {primaryLabel}
         </BannerButton>
         {showSettingsPill && (
-          <DailyLessonSettingsPill
-            onClick={() => setSettingsOpen(true)}
-            subject={pillSubject}
-            a0={a0}
-            style={{ marginTop: "16px" }}
-          />
+          <div style={{ marginTop: "16px", width: "100%", maxWidth: "320px" }}>
+            <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} />
+          </div>
         )}
       </div>
       {settingsDialog}
