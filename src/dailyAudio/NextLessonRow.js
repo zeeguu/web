@@ -48,15 +48,16 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // comes (comingUpLabel) and stands out, since the next lesson is now the
 // natural thing to think about.
 //
-// inline: a sentence instead of a card ("Next: café · Change"), for the
-// screens without a lesson, where it sits between a heading and the Generate
-// button and a card competed with that button.
+// inline: one line instead of a card ("café · Change"), for the screens
+// without a lesson, where it sits between a heading and the Generate button
+// and a card competed with that button. No "Next:" before the subject: right
+// above "Generate now" it is plain what the subject is for.
 export default function NextLessonRow({ type, subject, a0, onClick, done = false, nextDate = null, inline = false }) {
   const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
   if (inline) {
     return (
       <InlineLine>
-        Next: <InlineSubject>{label}</InlineSubject> ·{" "}
+        <InlineSubject>{label}</InlineSubject> ·{" "}
         <InlineChange type="button" onClick={onClick} aria-label={`Change the next lesson: ${label}`}>
           Change
         </InlineChange>
