@@ -62,7 +62,7 @@ export const ChangeLink = styled.span`
 
 // inline: one sentence under a heading, on the screens without a lesson
 export const InlineLine = styled.p`
-  margin: 0 0 24px;
+  margin: 0 0 32px;
   max-width: 300px;
   color: var(--text-secondary);
 `;

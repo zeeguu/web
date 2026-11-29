@@ -680,7 +680,12 @@ export default function TodayAudio() {
     <>
       <div
         style={{
-          padding: "20px",
+          // More padding below than above: the "Current | Past Lessons" tabs
+          // sit above this box but are not counted in its height, so centred
+          // in it the block sat low. border-box keeps the padding inside the
+          // height, so it lifts the block without making the page scroll.
+          padding: "20px 20px 7rem",
+          boxSizing: "border-box",
           textAlign: "center",
           display: "flex",
           flexDirection: "column",
@@ -694,7 +699,7 @@ export default function TodayAudio() {
         }}
       >
         <img src="/static/images/elephants/headphones.png" alt="" style={{ height: "120px" }} />
-        <h2 style={{ color: zeeguuOrange, margin: "8px 0" }}>{heading}</h2>
+        <h2 style={{ color: zeeguuOrange, margin: "16px 0 12px" }}>{heading}</h2>
         {showSettingsPill ? (
           <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} inline />
         ) : (
