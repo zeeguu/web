@@ -205,18 +205,6 @@ export default function TodayAudio() {
     );
   }
 
-  function turnOffDailyLessons() {
-    api.setDailySubscriptionEnabled(
-      lang,
-      false,
-      () => {
-        toast.success("Daily lessons turned off");
-        refreshToday();
-      },
-      () => toast.error("Couldn't turn daily lessons off. Please try again."),
-    );
-  }
-
   // Poll for progress while a generation is in flight (started here, or a cron
   // run we adopted on mount). No localStorage flag — `isGenerating` is the only
   // trigger now that the backend owns "should there be a lesson today".
@@ -482,14 +470,6 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
-      onTurnOff={
-        subscription?.subscription_status === "active"
-          ? () => {
-              turnOffDailyLessons();
-              setSettingsOpen(false);
-            }
-          : null
-      }
       onDismiss={() => setSettingsOpen(false)}
     />
   );
@@ -657,9 +637,11 @@ export default function TodayAudio() {
   let body;
   let primaryLabel;
   let primaryAction;
-  // Only the "active" state's button generates directly; the others already
-  // open the settings dialog (or turn lessons back on), so they need no pill.
+  // Only the states whose button generates directly ("active", "off") show the
+  // Next lesson row; the others' button already opens the settings dialog.
   let showSettingsPill = false;
+  let secondaryLabel = null;
+  let secondaryAction = null;
 
   if (error) {
     heading = "Let's try a different topic";
@@ -667,10 +649,15 @@ export default function TodayAudio() {
     primaryLabel = "Change daily topic";
     primaryAction = () => setSettingsOpen(true);
   } else if (subStatus === "off") {
+    // Off only stops the lesson being made for them each day: they can still
+    // make one whenever they want, so that is the main button here.
     heading = "Daily lessons are off";
-    body = "Turn them back on and a fresh lesson will be waiting on your next day.";
-    primaryLabel = "Turn on daily lessons";
-    primaryAction = turnOnDailyLessons;
+    body = "Make a lesson whenever you want, or turn daily lessons back on.";
+    primaryLabel = "Generate a lesson";
+    primaryAction = () => startGeneration(dailyType, dailySuggestion);
+    secondaryLabel = "Turn daily lessons back on";
+    secondaryAction = turnOnDailyLessons;
+    showSettingsPill = true;
   } else if (subStatus === "active") {
     // A waiting (engagement-paused) lesson arrives as lessonData with paused=true
     // and is handled by the episode card, so this no-lesson path means "subscribed
@@ -717,6 +704,11 @@ export default function TodayAudio() {
           <div style={{ marginTop: "16px", width: "100%", maxWidth: "320px" }}>
             <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} />
           </div>
+        )}
+        {secondaryLabel && (
+          <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
+            {secondaryLabel}
+          </SubtleTextButton>
         )}
       </div>
       {settingsDialog}

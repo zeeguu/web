@@ -4,7 +4,6 @@ import { Dialog } from "../components/DialogWrapper";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
 import { PillRow, SelectablePill } from "./SuggestionSelector.sc";
 import Button from "../pages/_pages_shared/Button.sc";
-import { SubtleTextButton } from "./LessonView.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
@@ -41,7 +40,6 @@ export default function DailyLessonSettingsDialog({
   initialSuggestion,
   alreadySubscribed,
   onSubmit,
-  onTurnOff,
   onDismiss,
 }) {
   // At A0 every lesson is a situation the learner learns to get through (see
@@ -174,11 +172,12 @@ export default function DailyLessonSettingsDialog({
         boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
       }}
     >
-      {/* Section heading, not a dialog title: it names what the pills below
-          control. Future settings (frequency, delivery time…) become their own
-          labeled sections stacked below — or tabs — without rewording this. */}
+      {/* What the next lesson is about, and only that. Whether lessons come
+          daily at all, and how they are said, are general audio lesson
+          preferences: Settings > Audio lessons, linked at the bottom. The
+          first time, this sets up the daily lessons themselves. */}
       <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
-        {a0 ? "Daily situation" : "Daily lesson type"}
+        {!alreadySubscribed ? "Your daily lessons" : a0 ? "Next situation" : "Next lesson"}
       </h2>
 
       {a0 ? (
@@ -236,25 +235,26 @@ export default function DailyLessonSettingsDialog({
             Could not save. Please try again.
           </p>
         )}
-        {canSave && alreadySubscribed && (
-          <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-            Applies from your next lesson.
-          </p>
-        )}
-        {/* How lessons are said is not about the next lesson: it has its own
-            page. Linked here, where the learner looks for lesson settings. */}
-        <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-          Time to answer, repetition:{" "}
-          <Link to="/account_settings/audio_lessons" onClick={onDismiss} style={{ color: "var(--text-secondary)" }}>
-            Audio lesson settings ›
-          </Link>
-        </p>
-        {onTurnOff && (
-          <SubtleTextButton onClick={onTurnOff} style={{ marginTop: "8px" }}>
-            Turn off daily lessons
-          </SubtleTextButton>
-        )}
       </div>
+      {/* The general preferences: one plain row, not small print. */}
+      <Link
+        to="/account_settings/audio_lessons"
+        onClick={onDismiss}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: "20px",
+          paddingTop: "14px",
+          borderTop: "1px solid var(--border-light)",
+          color: "var(--text-primary)",
+          textDecoration: "none",
+          fontSize: "0.95rem",
+        }}
+      >
+        Audio lesson settings
+        <span aria-hidden="true">›</span>
+      </Link>
     </Dialog>
   );
 }

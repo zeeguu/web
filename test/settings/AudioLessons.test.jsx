@@ -41,8 +41,10 @@ const B1_SETTINGS = {
   },
 };
 
-function renderPage({ level = 3, preferences = LOADED, settings = B1_SETTINGS } = {}) {
+function renderPage({ level = 3, preferences = LOADED, settings = B1_SETTINGS, subscription = null } = {}) {
   const api = {
+    getDailySubscription: vi.fn((lang, ok) => ok(subscription || { lesson_type: null, enabled: false })),
+    setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok?.()),
     saveUserPreferences: vi.fn((prefs, ok) => ok?.()),
     getAudioLessonSettings: vi.fn((ok, fail) => (settings ? ok(settings) : fail?.())),
   };
@@ -100,5 +102,20 @@ describe("AudioLessons", () => {
     renderPage({ settings: null });
     expect(screen.queryByText("Time to answer")).toBeNull();
     expect(screen.queryByText("Repetition")).toBeNull();
+  });
+
+  it("turns daily lessons off, for the language being learned", () => {
+    const api = renderPage({ subscription: { lesson_type: "topic", enabled: true } });
+    expect(screen.getByRole("radiogroup", { name: /^Daily lessons in / })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "On" }).checked).toBe(true);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function));
+    expect(screen.getByRole("radio", { name: "Off" }).checked).toBe(true);
+  });
+
+  it("shows no daily lessons switch before they are set up", () => {
+    renderPage();
+    expect(screen.queryByRole("radiogroup", { name: /Daily lessons/ })).toBeNull();
   });
 });

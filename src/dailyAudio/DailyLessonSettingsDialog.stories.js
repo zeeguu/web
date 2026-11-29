@@ -19,7 +19,6 @@ export default {
     initialSuggestion: "Talking with elderly neighbour lady",
     alreadySubscribed: true,
     onSubmit: fn(),
-    onTurnOff: fn(),
     onDismiss: fn(),
   },
   decorators: [
