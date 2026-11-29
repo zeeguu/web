@@ -42,3 +42,8 @@ export const AfterFinishingNoDate = { args: { type: "topic", subject: "ordering 
 
 // On the screens without a lesson: a sentence under the heading
 export const Inline = { args: { type: "situation", subject: "Talking with elderly neighbour lady", inline: true } };
+
+// Under a lesson not yet finished: a quiet line, with what it is
+export const InlineUnderLesson = {
+  args: { type: "situation", subject: "Talking with elderly neighbour lady", inline: true, lead: "Next lesson:" },
+};

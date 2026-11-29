@@ -66,19 +66,33 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   // With daily lessons off nothing comes by itself, so the row neither says
   // "After this one" nor "Coming up…": it just names the next lesson.
   const dailyOn = lessonData.subscription_status !== "off";
+  // Before this lesson is finished the next one is a side note: one quiet line.
+  // Once it is finished, the next lesson is what matters: the card, saying
+  // when it comes.
+  const done = dailyOn && !!lessonData.is_completed;
+  const waiting = dailyOn && !!lessonData.paused && !lessonData.is_completed;
   const footer = (
     <FooterWrapper>
-      {nextLesson && (
-        <NextLessonRow
-          type={nextLesson.type}
-          subject={nextLesson.subject}
-          a0={nextLesson.a0}
-          done={dailyOn && !!lessonData.is_completed}
-          waiting={dailyOn && !!lessonData.paused && !lessonData.is_completed}
-          nextDate={lessonData.next_lesson_date}
-          onClick={onChangeTopic}
-        />
-      )}
+      {nextLesson &&
+        (done ? (
+          <NextLessonRow
+            type={nextLesson.type}
+            subject={nextLesson.subject}
+            a0={nextLesson.a0}
+            done
+            nextDate={lessonData.next_lesson_date}
+            onClick={onChangeTopic}
+          />
+        ) : (
+          <NextLessonRow
+            type={nextLesson.type}
+            subject={nextLesson.subject}
+            a0={nextLesson.a0}
+            inline
+            lead={waiting ? "After this one:" : "Next lesson:"}
+            onClick={onChangeTopic}
+          />
+        ))}
     </FooterWrapper>
   );
 

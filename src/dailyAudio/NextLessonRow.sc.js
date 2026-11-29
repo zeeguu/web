@@ -61,15 +61,18 @@ export const ChangeLink = styled.span`
 `;
 
 // inline: one sentence under a heading, on the screens without a lesson
+// $quiet: under a lesson not yet finished, where it is a side note: smaller,
+// and centred in the full width rather than in a narrow column
 export const InlineLine = styled.p`
-  margin: 0 0 32px;
-  max-width: 300px;
+  margin: ${({ $quiet }) => ($quiet ? "0 auto" : "0 0 32px")};
+  max-width: ${({ $quiet }) => ($quiet ? "none" : "300px")};
+  font-size: ${({ $quiet }) => ($quiet ? "0.9rem" : "inherit")};
   color: var(--text-secondary);
 `;
 
 export const InlineSubject = styled.span`
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: ${({ $quiet }) => ($quiet ? 500 : 600)};
 `;
 
 export const InlineChange = styled.button`
