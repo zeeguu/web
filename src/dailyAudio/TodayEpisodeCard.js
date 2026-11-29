@@ -99,6 +99,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
           subject={nextLesson.subject}
           a0={nextLesson.a0}
           done={!!lessonData.is_completed}
+          nextDate={lessonData.next_lesson_date}
           onClick={onChangeTopic}
         />
       )}

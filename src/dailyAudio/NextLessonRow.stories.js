@@ -18,5 +18,21 @@ export const LongTopic = {
   args: { type: "topic", subject: "asking a colleague whether I can borrow the lab equipment over the weekend" },
 };
 
+const inDays = (n) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 // After the current lesson is finished
-export const AfterFinishing = { args: { type: "topic", subject: "ordering at a café", done: true } };
+export const AfterFinishing = {
+  args: { type: "topic", subject: "ordering at a café", done: true, nextDate: inDays(1) },
+};
+
+// Weekday schedule: the next lesson is a few days away
+export const AfterFinishingLaterThisWeek = {
+  args: { type: "topic", subject: "ordering at a café", done: true, nextDate: inDays(3) },
+};
+
+// No date the API can promise (e.g. this was yesterday's lesson)
+export const AfterFinishingNoDate = { args: { type: "topic", subject: "ordering at a café", done: true } };

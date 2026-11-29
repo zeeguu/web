@@ -18,6 +18,21 @@ export function subjectLabel(subject, a0 = false) {
   return situation ? `${situation.emoji} ${situation.label}` : subject.trim();
 }
 
+// The label once the current lesson is finished. nextDate is the API's
+// next_lesson_date ("YYYY-MM-DD", the learner's local day), which follows their
+// weekday schedule and is null when no date can honestly be promised (lessons
+// off, paused, or no lesson made today yet). Then we say "next", not a day.
+export function comingUpLabel(nextDate, now = new Date()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextDate || "");
+  if (!m) return "Coming up next";
+  const day = new Date(+m[1], +m[2] - 1, +m[3]);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((day - today) / 86400000);
+  if (days === 1) return "Coming up tomorrow";
+  if (days > 1 && days < 7) return `Coming up ${day.toLocaleDateString("en", { weekday: "long" })}`;
+  return "Coming up next";
+}
+
 // What the next lesson will be about, and the way to change it.
 //
 // This is deliberately separate from the current lesson's topic chip. The two
@@ -26,14 +41,15 @@ export function subjectLabel(subject, a0 = false) {
 // topic, so it looked as if the change had not been saved. Here the row shows
 // the saved preference, so a change shows up the moment it is made.
 //
-// done: the current lesson is finished. The row then says "Coming up next" and
-// stands out, since the next lesson is now the natural thing to think about.
-export default function NextLessonRow({ type, subject, a0, onClick, done = false }) {
+// done: the current lesson is finished. The row then says when the next one
+// comes (comingUpLabel) and stands out, since the next lesson is now the
+// natural thing to think about.
+export default function NextLessonRow({ type, subject, a0, onClick, done = false, nextDate = null }) {
   const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
   return (
     <NextLessonButton type="button" $done={done} onClick={onClick} aria-label={`Next lesson: ${label}. Change`}>
       <NextLessonText>
-        <NextLessonLabel>{done ? "Coming up next" : "Next lesson"}</NextLessonLabel>
+        <NextLessonLabel>{done ? comingUpLabel(nextDate) : "Next lesson"}</NextLessonLabel>
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
       </NextLessonText>
       <ChangeLink>
