@@ -12,7 +12,8 @@ import SourceItem from "./SourceItem";
 import RedirectionNotificationModal from "../components/redirect_notification/RedirectionNotificationModal";
 import Feature from "../features/Feature";
 import strings from "../i18n/definitions";
-import { kioskExpandLabel } from "../kiosk/showMoreLabels";
+import KioskArticleCard from "./KioskArticleCard";
+import ArticleCardOverflow from "./ArticleCardOverflow";
 import ReadingCompletionProgress from "./ReadingCompletionProgress";
 import ArticlePreviewOverlay from "./ArticlePreviewOverlay";
 import { APIContext } from "../contexts/APIContext";
@@ -24,18 +25,12 @@ import { articleSourceLabel, aiProvenanceLabel, sourceMasthead } from "../utils/
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import SubjectRoundedIcon from "@mui/icons-material/SubjectRounded";
-import { Menu, MenuItem } from "@mui/material";
-import { ReportBrokenArticleDialog } from "../reader/ReportBrokenArticle";
 import { showUndoToast } from "../components/UndoToast";
-import { reportDialogPaperStyles } from "../components/ReportDialog.styles";
 import BookmarkBorderRoundedIcon from "@mui/icons-material/BookmarkBorderRounded";
 import BookmarkRoundedIcon from "@mui/icons-material/BookmarkRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-
-// Logged with a report made from a card, as the reader logs WEB_READER.
-const ARTICLE_LIST_SOURCE = "ARTICLE_LIST";
 
 export default function ArticlePreview({
   article,
@@ -262,39 +257,6 @@ export default function ArticlePreview({
     }
   }
 
-  // Hide and Report are rare, so they live behind an overflow rather than
-  // standing beside Save on every card. Shared by every card shape.
-  const overflowMenu = (
-    <Menu
-      anchorEl={overflowAnchor}
-      open={Boolean(overflowAnchor)}
-      onClose={() => setOverflowAnchor(null)}
-      onClick={(e) => e.stopPropagation()}
-      // Same app surface as the report dialog it opens; MUI's own is white.
-      slotProps={{ paper: { sx: reportDialogPaperStyles } }}
-    >
-      <MenuItem
-        onClick={(e) => {
-          e.stopPropagation();
-          setOverflowAnchor(null);
-          handleHideArticle();
-        }}
-      >
-        Hide from feed
-      </MenuItem>
-      <MenuItem
-        onClick={(e) => {
-          e.stopPropagation();
-          setOverflowAnchor(null);
-          setReportMounted(true);
-          setReportOpen(true);
-        }}
-      >
-        Report…
-      </MenuItem>
-    </Menu>
-  );
-
   // The server already leaves reported articles out of this learner's feed;
   // the card leaves once the dialog has closed, not under the thank-you.
   function leaveAfterReport() {
@@ -303,22 +265,23 @@ export default function ArticlePreview({
     toast("Thanks! Article reported and hidden");
   }
 
-  // The dialog renders in a portal, but React still bubbles its clicks up to the
-  // card, which would open the article -- hence the stopPropagation wrapper.
-  // Not mounted until first opened: every card has one.
-  const reportDialog = reportMounted && (
-    <span onClick={(e) => e.stopPropagation()}>
-      <ReportBrokenArticleDialog
-        articleID={article.id}
-        sourceID={article.source_id}
-        UMR_SOURCE={ARTICLE_LIST_SOURCE}
-        open={reportOpen}
-        onClose={({ reported }) => {
-          setReportOpen(false);
-          if (reported) leaveAfterReport();
-        }}
-      />
-    </span>
+  const overflowElements = (
+    <ArticleCardOverflow
+      article={article}
+      anchorEl={overflowAnchor}
+      onCloseMenu={() => setOverflowAnchor(null)}
+      onHide={handleHideArticle}
+      reportMounted={reportMounted}
+      reportOpen={reportOpen}
+      onOpenReport={() => {
+        setReportMounted(true);
+        setReportOpen(true);
+      }}
+      onCloseReport={({ reported }) => {
+        setReportOpen(false);
+        if (reported) leaveAfterReport();
+      }}
+    />
   );
 
   function overflowButton(enabled) {
@@ -477,45 +440,18 @@ export default function ArticlePreview({
     publishedTimeSlot = <MetaItem>{publishedAgo}</MetaItem>;
   }
 
-  // Kiosk mode: a non-interactive summary card. Plain (non-translatable)
-  // title + image + summary, and the ONLY interaction is "Show more" to
-  // expand a clamped summary. No opening, saving, hiding, or meta links.
   if (kioskMode) {
     return (
-      <s.ArticlePreview>
-        <s.TitleContainer>
-          <s.Title>{article.title}</s.Title>
-        </s.TitleContainer>
-        <s.ArticleContent>
-          {hasImage && (
-            <s.ImageWithOverlay>
-              <img
-                alt=""
-                src={article.img_url}
-                loading="lazy"
-                decoding="async"
-                onError={() => setImageFailed(true)}
-                style={{ display: "block" }}
-              />
-            </s.ImageWithOverlay>
-          )}
-          {!dontShowSummary && article.summary && (
-            <s.Summary>
-              {isSummaryExpanded ? (
-                article.summary
-              ) : (
-                <s.ClampedSummary ref={clampedSummaryRef}>{article.summary}</s.ClampedSummary>
-              )}
-              {(isSummaryExpanded || summaryOverflows) && (
-                <s.SummaryToggle type="button" onClick={() => setIsSummaryExpanded((v) => !v)}>
-                  {kioskExpandLabel(article.language, isSummaryExpanded)}
-                  <span aria-hidden="true">{isSummaryExpanded ? "▴" : "▾"}</span>
-                </s.SummaryToggle>
-              )}
-            </s.Summary>
-          )}
-        </s.ArticleContent>
-      </s.ArticlePreview>
+      <KioskArticleCard
+        article={article}
+        hasImage={hasImage}
+        onImageError={() => setImageFailed(true)}
+        dontShowSummary={dontShowSummary}
+        isSummaryExpanded={isSummaryExpanded}
+        onToggleSummary={() => setIsSummaryExpanded((v) => !v)}
+        clampedSummaryRef={clampedSummaryRef}
+        summaryOverflows={summaryOverflows}
+      />
     );
   }
 
@@ -789,8 +725,7 @@ export default function ArticlePreview({
             </>
           )}
         </s.PreviewCardClickable>
-        {overflowMenu}
-        {reportDialog}
+        {overflowElements}
 
         {/* Mounted only while open: each card renders one of these, so mounting
             eagerly would run the overlay's prefs fetch per card. Its interactive
@@ -963,8 +898,7 @@ export default function ArticlePreview({
             })()}
         </s.ContentColumn>
       </s.ArticleContent>
-      {overflowMenu}
-      {reportDialog}
+      {overflowElements}
 
       {inSavedView && (
         <div
