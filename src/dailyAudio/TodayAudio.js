@@ -12,7 +12,7 @@ import { useIsOffline } from "../contexts/ConnectivityContext";
 import { AUDIO_STATUS, GENERATION_PROGRESS } from "./AudioLessonConstants";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
-import DailyLessonSettingsPill from "./DailyLessonSettingsPill";
+import NextLessonRow from "./NextLessonRow";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
@@ -202,18 +202,6 @@ export default function TodayAudio() {
         refreshToday();
       },
       () => toast.error("Couldn't turn daily lessons back on. Please try again."),
-    );
-  }
-
-  function turnOffDailyLessons() {
-    api.setDailySubscriptionEnabled(
-      lang,
-      false,
-      () => {
-        toast.success("Daily lessons turned off");
-        refreshToday();
-      },
-      () => toast.error("Couldn't turn daily lessons off. Please try again."),
     );
   }
 
@@ -465,7 +453,7 @@ export default function TodayAudio() {
     if (cameOnline && connectionError) loadToday();
   }, [isOffline, connectionError, loadToday]);
 
-  // The subject the dialog opens on, and the settings pill names: the saved
+  // The subject the dialog opens on, and the "Next lesson" row names: the saved
   // preference; if none is stored yet (e.g. a lesson generated before
   // preferences existed), today's lesson's own, so the learner always sees
   // their current subject. Vocabulary has none.
@@ -482,14 +470,6 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
-      onTurnOff={
-        subscription?.subscription_status === "active"
-          ? () => {
-              turnOffDailyLessons();
-              setSettingsOpen(false);
-            }
-          : null
-      }
       onDismiss={() => setSettingsOpen(false)}
     />
   );
@@ -641,6 +621,7 @@ export default function TodayAudio() {
           currentPlaybackTime={currentPlaybackTime}
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
+          nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
         />
         {settingsDialog}
       </>
@@ -656,9 +637,12 @@ export default function TodayAudio() {
   let body;
   let primaryLabel;
   let primaryAction;
-  // Only the "active" state's button generates directly; the others already
-  // open the settings dialog (or turn lessons back on), so they need no pill.
+  // Only the states whose button generates directly ("active", "off") show the
+  // next lesson, as the one line between heading and button: what the button
+  // will make, and a way to change it. The others' button opens the dialog.
   let showSettingsPill = false;
+  let secondaryLabel = null;
+  let secondaryAction = null;
 
   if (error) {
     heading = "Let's try a different topic";
@@ -666,10 +650,14 @@ export default function TodayAudio() {
     primaryLabel = "Change daily topic";
     primaryAction = () => setSettingsOpen(true);
   } else if (subStatus === "off") {
+    // Off only stops the lesson being made for them each day: they can still
+    // make one whenever they want, so that is the main button here.
     heading = "Daily lessons are off";
-    body = "Turn them back on and a fresh lesson will be waiting on your next day.";
-    primaryLabel = "Turn on daily lessons";
-    primaryAction = turnOnDailyLessons;
+    primaryLabel = "Generate now";
+    primaryAction = () => startGeneration(dailyType, dailySuggestion);
+    secondaryLabel = "Turn daily lessons back on";
+    secondaryAction = turnOnDailyLessons;
+    showSettingsPill = true;
   } else if (subStatus === "active") {
     // A waiting (engagement-paused) lesson arrives as lessonData with paused=true
     // and is handled by the episode card, so this no-lesson path means "subscribed
@@ -677,8 +665,7 @@ export default function TodayAudio() {
     // cron won't necessarily run again today, so offer to make it now rather than
     // promise a date.
     heading = "No lesson yet today";
-    body = "Make today's lesson now, or it'll be ready on your next day.";
-    primaryLabel = "Generate today's lesson";
+    primaryLabel = "Generate now";
     primaryAction = () => startGeneration(dailyType, dailySuggestion);
     showSettingsPill = true;
   } else {
@@ -693,7 +680,12 @@ export default function TodayAudio() {
     <>
       <div
         style={{
-          padding: "20px",
+          // More padding below than above: the "Current | Past Lessons" tabs
+          // sit above this box but are not counted in its height, so centred
+          // in it the block sat low. border-box keeps the padding inside the
+          // height, so it lifts the block without making the page scroll.
+          padding: "20px 20px 7rem",
+          boxSizing: "border-box",
           textAlign: "center",
           display: "flex",
           flexDirection: "column",
@@ -707,18 +699,19 @@ export default function TodayAudio() {
         }}
       >
         <img src="/static/images/elephants/headphones.png" alt="" style={{ height: "120px" }} />
-        <h2 style={{ color: zeeguuOrange, margin: "8px 0" }}>{heading}</h2>
-        <p style={{ color: "var(--text-secondary)", maxWidth: "300px", marginBottom: "24px" }}>{body}</p>
+        <h2 style={{ color: zeeguuOrange, margin: "16px 0 12px" }}>{heading}</h2>
+        {showSettingsPill ? (
+          <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} inline />
+        ) : (
+          <p style={{ color: "var(--text-secondary)", maxWidth: "300px", marginBottom: "24px" }}>{body}</p>
+        )}
         <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
           {primaryLabel}
         </BannerButton>
-        {showSettingsPill && (
-          <DailyLessonSettingsPill
-            onClick={() => setSettingsOpen(true)}
-            subject={pillSubject}
-            a0={a0}
-            style={{ marginTop: "16px" }}
-          />
+        {secondaryLabel && (
+          <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
+            {secondaryLabel}
+          </SubtleTextButton>
         )}
       </div>
       {settingsDialog}

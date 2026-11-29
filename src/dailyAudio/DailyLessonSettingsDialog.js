@@ -1,10 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Dialog } from "../components/DialogWrapper";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
 import { PillRow, SelectablePill } from "./SuggestionSelector.sc";
-import { BannerButton } from "./SharedLessonView.sc";
-import { SubtleTextButton } from "./LessonView.sc";
+import Button from "../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
@@ -41,7 +39,6 @@ export default function DailyLessonSettingsDialog({
   initialSuggestion,
   alreadySubscribed,
   onSubmit,
-  onTurnOff,
   onDismiss,
 }) {
   // At A0 every lesson is a situation the learner learns to get through (see
@@ -51,8 +48,8 @@ export default function DailyLessonSettingsDialog({
   const types = a0 ? ["situation"] : undefined;
 
   // The primary button is always meaningful: with no pending change it's a
-  // neutral "Close" that just dismisses; once the user edits something it
-  // morphs into the active orange "Save settings". No dead greyed-out slab.
+  // "Close" that just dismisses; once the user edits something it morphs into
+  // the active orange "Save settings". No dead greyed-out slab.
   const [pillType, setPillType] = useState(a0 ? "situation" : initialType ? backendToPill(initialType) : "topic");
   // Per-type subject so switching pills — or to Vocabulary and back — never
   // clobbers what was typed for Topic vs Situation.
@@ -138,34 +135,26 @@ export default function DailyLessonSettingsDialog({
     );
   };
 
-  const buttonStyle = { width: "100%", padding: "12px", fontSize: "1rem", fontWeight: 600 };
-
-  // Unchanged → neutral "Close"; changed → orange "Save settings". Reserving the
+  // Unchanged → "Close"; changed → orange "Save settings". Reserving the
   // brand orange for the action that actually persists makes "there's something
-  // to save" legible at a glance.
+  // to save" legible at a glance. Both are the shared pill Button: "Close" is
+  // its grey outline variant, which reads as a button and not as another field
+  // (a flat grey box looked just like the text input above it).
   // With changes but no character chosen yet, "Save settings" shows but stays
   // disabled, so what was picked is not lost to a "Close"; the hint by the
   // character pills says why.
   const primaryButton = canSave ? (
-    <BannerButton onClick={handleSaveClick} style={buttonStyle}>
+    <Button className="full-width-btn small" onClick={handleSaveClick}>
       Save settings
-    </BannerButton>
+    </Button>
   ) : hasChanges ? (
-    <BannerButton disabled style={{ ...buttonStyle, opacity: 0.5, cursor: "default" }}>
+    <Button className="full-width-btn small" disabled style={{ opacity: 0.5, cursor: "default" }}>
       Save settings
-    </BannerButton>
+    </Button>
   ) : (
-    <BannerButton
-      onClick={onDismiss}
-      style={{
-        ...buttonStyle,
-        background: "var(--bg-secondary)",
-        color: "var(--text-primary)",
-        border: "1px solid var(--border-light)",
-      }}
-    >
+    <Button className="full-width-btn small grey" onClick={onDismiss}>
       Close
-    </BannerButton>
+    </Button>
   );
 
   return (
@@ -182,11 +171,12 @@ export default function DailyLessonSettingsDialog({
         boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
       }}
     >
-      {/* Section heading, not a dialog title: it names what the pills below
-          control. Future settings (frequency, delivery time…) become their own
-          labeled sections stacked below — or tabs — without rewording this. */}
+      {/* What the next lesson is about, and only that. Whether lessons come
+          daily at all, and how they are said, are general audio lesson
+          preferences: Settings > Audio lessons, linked at the bottom of the
+          Listen page. The first time, this sets up the daily lessons. */}
       <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
-        {a0 ? "Daily situation" : "Daily lesson type"}
+        {!alreadySubscribed ? "Your daily lessons" : a0 ? "Next situation" : "Next lesson"}
       </h2>
 
       {a0 ? (
@@ -243,24 +233,6 @@ export default function DailyLessonSettingsDialog({
           >
             Could not save. Please try again.
           </p>
-        )}
-        {canSave && alreadySubscribed && (
-          <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-            Applies from your next lesson.
-          </p>
-        )}
-        {/* How lessons are said is not about the next lesson: it has its own
-            page. Linked here, where the learner looks for lesson settings. */}
-        <p style={{ margin: "8px 0 0", fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-          Time to answer, repetition:{" "}
-          <Link to="/account_settings/audio_lessons" onClick={onDismiss} style={{ color: "var(--text-secondary)" }}>
-            Audio lesson settings ›
-          </Link>
-        </p>
-        {onTurnOff && (
-          <SubtleTextButton onClick={onTurnOff} style={{ marginTop: "8px" }}>
-            Turn off daily lessons
-          </SubtleTextButton>
         )}
       </div>
     </Dialog>

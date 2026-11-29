@@ -32,9 +32,9 @@ export const SubtleTextButton = styled.button`
   text-decoration: underline;
 `;
 
-export const LessonActions = styled.div`
-  margin-top: 40px;
+// The page's last row, centred: e.g. the audio lesson settings link
+export const BottomRow = styled.div`
   display: flex;
   justify-content: center;
-  gap: 16px;
+  margin-top: 32px;
 `;

@@ -1,17 +1,22 @@
 import React from "react";
 import LessonPlaybackView from "./LessonPlaybackView";
-import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
-import { LessonTitle, LessonMetadata, CompletionCheck } from "./LessonView.sc";
-import { LessonTypeChipButton, ChipText, chipLabel } from "./lessonTypeChip";
+import { LessonTitle, CompletionCheck } from "./LessonView.sc";
+import NextLessonRow from "./NextLessonRow";
 import { completionChecks } from "./audioUtils";
-import { NewPill, DateLineWrapper, FooterWrapper, FooterMessage, LessonTitleWrapper } from "./TodayEpisodeCard.sc";
+import {
+  NewPill,
+  DateLineWrapper,
+  FooterWrapper,
+  LessonTitleWrapper,
+  AudioSettingsLink,
+} from "./TodayEpisodeCard.sc";
 
-// Design-B "episode card" header: the title (with one ✓ per listen), then a
-// single category chip — "Type: subject ⚙" — like the past-lessons list. The
-// chip opens the lesson settings: it already names what they change, so it
-// stands in for a separate settings button. No date: the current lesson is
-// the one to finish, whether it came today or yesterday.
-function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
+// Design-B "episode card" header: the title (with one ✓ per listen), and no
+// topic chip: the title already says what the lesson is about, and a chip made
+// two subjects on one screen (this lesson's and the Next lesson row's), which
+// was confusing. No date: the current lesson is the one to finish, whether it
+// came today or yesterday.
+function EpisodeHeader({ lessonData, currentPlaybackTime }) {
   // "NEW" only while today's lesson is untouched — it answers "have I started
   // this?" and disappears the moment they begin playing. Two signals: the live
   // playback time hides it instantly on first play this session; the stored
@@ -21,8 +26,6 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
     lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
   const playedSeconds = Math.max(storedSeconds, currentPlaybackTime || 0);
   const showNew = !lessonData.paused && !lessonData.is_completed && playedSeconds === 0;
-  const subject =
-    chipLabel(lessonData.lesson_type) + (lessonData.canonical_suggestion ? `: ${lessonData.canonical_suggestion}` : "");
   return (
     <>
       {showNew && (
@@ -42,17 +45,6 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
           )}
         </LessonTitle>
       </LessonTitleWrapper>
-
-      <LessonMetadata>
-        <LessonTypeChipButton
-          onClick={onOpenSettings}
-          aria-label={`Lesson settings: ${subject}`}
-          $type={lessonData.lesson_type}
-        >
-          <ChipText>{subject}</ChipText>
-          <SettingsRoundedIcon style={{ fontSize: "0.9rem", flexShrink: 0 }} />
-        </LessonTypeChipButton>
-      </LessonMetadata>
     </>
   );
 }
@@ -62,42 +54,30 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, onOpenSettings }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
-  // "Listen halfway to keep daily lessons coming automatically." — shown only
-  // when the learner has STARTED this lesson but hasn't reached the 50%
-  // engagement threshold. That threshold only gates the AUTOMATIC daily delivery
-  // (the nightly cron pauses when the last lesson wasn't engaged with); the
-  // learner can always manually generate a new one, so the copy is about the
-  // auto-cadence, NOT a hard unlock. Uses the furthest position reached
-  // (max_position_seconds — the same monotonic measure the backend gates on),
-  // plus the live playhead, so a rewind doesn't make the hint reappear after
-  // they've already passed halfway.
-  const duration = lessonData.duration_seconds || 0;
-  const furthest = Math.max(
-    lessonData.max_position_seconds || 0,
-    lessonData.pause_position_seconds || 0,
-    playbackProps.currentPlaybackTime || 0,
-  );
-  // Not when `paused` — that state shows its own "Daily lessons paused" line
-  // (and the ⏸ header), so adding this would be a third overlapping message.
-  const showEngagementHint =
-    !lessonData.paused && !lessonData.is_completed && duration > 0 && furthest > 0 && furthest < 0.5 * duration;
-
-  // The only status worth showing is "paused" — for daily lessons, a "next
-  // lesson: tomorrow" line is tautological (it's daily, of course it's
-  // tomorrow), so we don't render it. `paused` is the API's engagement gate: a
-  // waiting lesson the learner hasn't engaged with, so new ones are held.
-  // The settings open from the chip in the header.
+  // The Next lesson row names the saved preference (nextLesson), not this
+  // lesson's topic, and opens the dialog. `paused` is the API's engagement gate:
+  // this lesson waits, and no new one is made until they listen to it. That
+  // used to be a sentence of its own above the row; the row now says it in its
+  // label ("After this one"). Once this lesson is finished the
+  // row says when the next one comes, from the API's next_lesson_date.
+  // With daily lessons off nothing comes by itself, so the row neither says
+  // "After this one" nor "Coming up…": it just names the next lesson.
+  const dailyOn = lessonData.subscription_status !== "off";
   const footer = (
     <FooterWrapper>
-      {/* Not once it is finished: that is exactly what it asked for. */}
-      {lessonData.paused && !lessonData.is_completed && (
-        <FooterMessage>Finish this lesson to have a new one tomorrow!</FooterMessage>
-      )}
-      {showEngagementHint && (
-        <FooterMessage $small>Listen halfway to keep daily lessons coming automatically.</FooterMessage>
+      {nextLesson && (
+        <NextLessonRow
+          type={nextLesson.type}
+          subject={nextLesson.subject}
+          a0={nextLesson.a0}
+          done={dailyOn && !!lessonData.is_completed}
+          waiting={dailyOn && !!lessonData.paused && !lessonData.is_completed}
+          nextDate={lessonData.next_lesson_date}
+          onClick={onChangeTopic}
+        />
       )}
     </FooterWrapper>
   );
@@ -109,10 +89,10 @@ export default function TodayEpisodeCard({ onChangeTopic, ...playbackProps }) {
         <EpisodeHeader
           lessonData={lessonData}
           currentPlaybackTime={playbackProps.currentPlaybackTime}
-          onOpenSettings={onChangeTopic}
         />
       }
       footer={footer}
+      bottom={<AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>}
     />
   );
 }

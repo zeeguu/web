@@ -10,8 +10,7 @@ import {
   LessonTitle,
   LessonMetadata,
   CompletionCheck,
-  SubtleTextButton,
-  LessonActions,
+  BottomRow,
 } from "./LessonView.sc";
 import { wordsAsTile } from "./audioUtils";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
@@ -31,9 +30,19 @@ export default function LessonPlaybackView({
   setCurrentPlaybackTime,
   header,
   footer,
+  bottom,
 }) {
   const dialogue = useLessonDialogue(api, lessonData);
   const [openFeedback, setOpenFeedback] = useState(false);
+  function deleteLesson() {
+    if (window.confirm("Delete this lesson?")) {
+      api.deleteTodaysLesson(
+        () => window.location.reload(),
+        (err) => alert("Failed to delete: " + err.message),
+        lessonData.lesson_id,
+      );
+    }
+  }
   // Confetti when the learner reaches the end, once, not on every visit to a
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
   // page above the feedback questions.
@@ -124,7 +133,13 @@ export default function LessonPlaybackView({
             margin: dialogue.shown ? "0 auto" : "0 auto 20px auto",
           }}
         >
-          <LessonActionRow api={api} lesson={lessonData} dialogue={dialogue} />
+          <LessonActionRow
+            api={api}
+            lesson={lessonData}
+            dialogue={dialogue}
+            onDelete={deleteLesson}
+            onReport={() => setOpenFeedback(true)}
+          />
         </CustomAudioPlayer>
         {dialogue.content}
 
@@ -155,22 +170,7 @@ export default function LessonPlaybackView({
 
         {footer}
 
-        <LessonActions>
-          <SubtleTextButton onClick={() => setOpenFeedback(true)}>Feedback</SubtleTextButton>
-          <SubtleTextButton
-            onClick={() => {
-              if (window.confirm("Delete this lesson?")) {
-                api.deleteTodaysLesson(
-                  () => window.location.reload(),
-                  (err) => alert("Failed to delete: " + err.message),
-                  lessonData.lesson_id,
-                );
-              }
-            }}
-          >
-            Delete lesson
-          </SubtleTextButton>
-        </LessonActions>
+        {bottom && <BottomRow>{bottom}</BottomRow>}
 
         <FeedbackModal
           prefixMsg={
