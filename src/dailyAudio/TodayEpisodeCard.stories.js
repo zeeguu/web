@@ -57,6 +57,6 @@ export const Waiting = {
 // The ⋯ menu open: the rare actions, Report and Delete
 export const MoreActions = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "More actions" }));
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "More" }));
   },
 };

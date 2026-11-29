@@ -12,7 +12,8 @@ import { shareLessonLink } from "./shareLessonLink";
 // lesson alike: show its dialogue (useLessonDialogue, whose text goes under the
 // player) and share it, one word each. Whether the dialogue is open shows in
 // its button's colour (and aria-expanded), not in a longer label.
-// The rare actions, where given (onDelete, onReport), sit behind a ⋯ menu, as
+// The rare actions, where given (onDelete, onReport), sit behind "⋯ More"
+// (icon and word, like the other two, and like the tab bar's More), as
 // Hide and Report do on the Read page's cards: out of the way, and Delete not
 // a single stray tap away.
 export default function LessonActionRow({ api, lesson, dialogue, onDelete, onReport }) {
@@ -47,11 +48,11 @@ export default function LessonActionRow({ api, lesson, dialogue, onDelete, onRep
         <>
           <ActionButton
             type="button"
-            aria-label="More actions"
             aria-haspopup="menu"
             onClick={(e) => setMenuAnchor(e.currentTarget)}
           >
-            <MoreHorizRoundedIcon style={{ fontSize: "1.2rem" }} />
+            <MoreHorizRoundedIcon style={{ fontSize: "1rem" }} />
+            {strings.more}
           </ActionButton>
           <Menu
             anchorEl={menuAnchor}
