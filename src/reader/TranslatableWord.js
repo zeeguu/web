@@ -9,6 +9,12 @@ import Feature from "../features/Feature";
 import EditBookmarkModal from "../words/EditBookmarkModal";
 import ExplanationModal from "./ExplanationModal";
 import { matchTranslationCase } from "./translationCase";
+import {
+  getSplitMweMarker,
+  getWordClass,
+  hasMWEPartnersInSameSentence,
+  isPartOfSolution,
+} from "./wordTokenClasses";
 
 
 export default function TranslatableWord({
@@ -355,147 +361,48 @@ export default function TranslatableWord({
     setShowingAlterMenu(false);
   }
 
-  // Check if this word has MWE partners in the same sentence
-  function hasMWEPartnersInSameSentence() {
-    if (!word.token.mwe_group_id) return false;
-    return word.findMWEPartners().length > 1;
-  }
-
-  // Check if this word is part of the solution expression (for exercises)
-  function isPartOfSolution() {
-    return solutionWordIds && solutionWordIds.includes(word.id);
-  }
-
   function handleMouseEnter() {
     // Solution expression highlighting for exercises (multi-word bookmarks)
-    if (isPartOfSolution() && setHighlightSolutionExpression) {
+    if (isPartOfSolution(word, solutionWordIds) && setHighlightSolutionExpression) {
       setHighlightSolutionExpression(true);
       return; // Don't also do MWE highlighting
     }
     // Regular MWE highlighting for reader
     const groupId = word.token?.mwe_group_id;
-    if (hasMWEPartnersInSameSentence() && setHighlightedMWEGroupId) {
+    if (hasMWEPartnersInSameSentence(word) && setHighlightedMWEGroupId) {
       setHighlightedMWEGroupId(groupId);
     }
   }
 
   function handleMouseLeave() {
     // Solution expression highlighting for exercises
-    if (isPartOfSolution() && setHighlightSolutionExpression) {
+    if (isPartOfSolution(word, solutionWordIds) && setHighlightSolutionExpression) {
       setHighlightSolutionExpression(false);
       return;
     }
     // Regular MWE highlighting for reader
-    if (hasMWEPartnersInSameSentence() && setHighlightedMWEGroupId) {
+    if (hasMWEPartnersInSameSentence(word) && setHighlightedMWEGroupId) {
       setHighlightedMWEGroupId(null);
     }
   }
 
-  // Check if this word is part of a translated MWE
-  function isTranslatedMWE() {
-    if (word.token.mwe_group_id && mweGroupsWithTranslations?.has(word.token.mwe_group_id)) return true;
-    if (word.mweExpression && word.translation) return true;
-    if (word.isMwePartner && word.mweExpression) return true;
-    return false;
-  }
-
-  // Get color class for separated MWEs (mwe-color-0 through mwe-color-4)
-  function getMWEColorClass() {
-    if (!word.token.mwe_is_separated) return "";
-    if (word.token.mwe_group_id && mweGroupColorMap) {
-      const colorIndex = mweGroupColorMap[word.token.mwe_group_id];
-      if (colorIndex !== undefined) return `mwe-color-${colorIndex}`;
-    }
-    return word.mweExpression ? "mwe-color-0" : "";
-  }
-
-  // The number of a split expression, shown after the last word of each of its
-  // parts: blev¹ "offentligt ydmyget¹. Colors alone didn't say the parts belong
-  // together. Null for every other word.
-  function splitMweMarker() {
-    const groupId = word.token.mwe_group_id;
-    if (!groupId || !word.token.mwe_is_separated) return null;
-    const marker = splitMweMarkers?.[groupId];
-    if (!marker) return null;
-    let next = word.next;
-    while (next && next.skipRender) next = next.next;
-    if (next && next.token.mwe_group_id === groupId) return null;
-    return marker;
-  }
+  const splitMarker = getSplitMweMarker(word, splitMweMarkers);
 
   // After a marker, the space goes in an inline-block, which the word's
   // underline doesn't reach: otherwise it reads "en¹ _".
   function spaceAfter(space) {
-    if (!space || !splitMweMarker()) return space;
+    if (!space || !splitMarker) return space;
     return <span className="splitMweSpace">{space}</span>;
   }
 
-  // Get CSS classes for special tokens (punctuation, numbers, symbols)
-  function getSpecialTokenClasses(word) {
-    const classes = [];
-    if (word.token.is_like_num) classes.push("number");
-
-    if (word.token.has_space !== undefined) {
-      // Stanza tokenizer
-      if (word.token.is_punct || word.token.is_like_symbol) classes.push("no-hover");
-    } else {
-      // NLTK tokenizer
-      if (word.token.is_punct) {
-        classes.push("punct", "no-hover");
-      }
-      if (word.token.is_left_punct ||
-          (word.token.is_punct && word.prev && [":", ".", ","].includes(word.prev.word.trim()))) {
-        classes.push("left-punct");
-      }
-      if (["–", "—", "\u201c", "\u2019", '"'].includes(word.word.trim())) {
-        classes.push("no-margin");
-      }
-    }
-    return classes;
-  }
-
-  // Get MWE-related CSS classes
-  function getMWEClasses(word) {
-    const classes = [];
-    const groupId = word.token?.mwe_group_id;
-    if (!groupId) return classes;
-
-    const translated = isTranslatedMWE();
-    const colorClass = getMWEColorClass();
-    const isHighlighted = highlightedMWEGroupId === groupId && hasMWEPartnersInSameSentence();
-    const isLoading = loadingMWEGroupId === groupId;
-
-    if (translated) {
-      classes.push(colorClass || "mwe-adjacent");
-      // The whole expression's translation sits on its first word; see
-      // mwe-split-head in TranslatableText.sc.js.
-      if (word.token.mwe_is_separated && word.translation) classes.push("mwe-split-head");
-    } else {
-      classes.push("mwe-hover-hint", colorClass);
-    }
-
-    if (isLoading) classes.push("mwe-loading", colorClass);
-    if (isHighlighted) {
-      classes.push("mwe-hover-active");
-      if (!translated) classes.push(colorClass);
-    }
-
-    return classes;
-  }
-
-  // Get CSS classes for solution expression highlighting in exercises
-  function getSolutionHighlightClasses() {
-    if (highlightSolutionExpression && isPartOfSolution()) {
-      return ["solution-hover-active"];
-    }
-    return [];
-  }
-
-  function getWordClass(word) {
-    return [...getSpecialTokenClasses(word), ...getMWEClasses(word), ...getSolutionHighlightClasses()].filter(Boolean).join(" ");
-  }
-
-  const wordClass = getWordClass(word);
+  const wordClass = getWordClass(word, {
+    mweGroupsWithTranslations,
+    mweGroupColorMap,
+    highlightedMWEGroupId,
+    loadingMWEGroupId,
+    highlightSolutionExpression,
+    solutionWordIds,
+  });
 
   // Joins the learner made, marked where they are so the one they mean can be
   // broken. Shown with the translation, as the word's "focused" state, which
@@ -540,9 +447,9 @@ export default function TranslatableWord({
           onMouseLeave={handleMouseLeave}
         >
           {word.word}
-          {splitMweMarker() && (
+          {splitMarker && (
             <sup className="splitMweMarker" aria-hidden="true">
-              {splitMweMarker()}
+              {splitMarker}
             </sup>
           )}
           {spaceAfter(word.token.has_space === true && !word.word.endsWith("-") && !word.next?.word?.startsWith("-") ? " " : "")}
@@ -622,9 +529,9 @@ export default function TranslatableWord({
                 : word.word}
             </span>
           )}
-          {!isWordTranslating && splitMweMarker() && (
+          {!isWordTranslating && splitMarker && (
             <sup className="splitMweMarker" aria-hidden="true">
-              {splitMweMarker()}
+              {splitMarker}
             </sup>
           )}
           {/* The space between words sits outside the underlined span:
