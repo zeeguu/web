@@ -104,7 +104,12 @@ function assignBookmarks(currentBookmarks, currentExercises) {
     if (!suitableExerciseFound) {
       // Fallback to default sequence if no suitable exercises are found
       console.error("Couldn't find a sequence, resorting to default sequence.");
-      return assignBookmarksToDefaultSequence(currentBookmarks, currentExercises);
+      // The fallback takes what it can; the words it leaves wait for another
+      // session. Emptied here, or assignBookmarksToLevels would hand the same
+      // words back forever.
+      const fallback = assignBookmarksToDefaultSequence(currentBookmarks, currentExercises);
+      currentBookmarks.splice(0);
+      return fallback;
     }
 
     return exerciseList;
@@ -159,8 +164,10 @@ function assignBookmarksToDefaultSequence(bookmarks, exerciseTypesList) {
   let exerciseSequence = [];
   let exerciseType_i = 0;
   let bookmark_i = 0;
+  // A full round of types that all need more words than are left ends it.
+  let typesTriedSinceLastFit = 0;
 
-  while (bookmark_i < bookmarks.length) {
+  while (bookmark_i < bookmarks.length && typesTriedSinceLastFit < exerciseTypesList.length) {
     let currExRequiredBookmarks = exerciseTypesList[exerciseType_i].requiredBookmarks;
 
     if (
@@ -174,6 +181,9 @@ function assignBookmarksToDefaultSequence(bookmarks, exerciseTypesList) {
       };
       exerciseSequence.push(exercise);
       bookmark_i += currExRequiredBookmarks;
+      typesTriedSinceLastFit = 0;
+    } else {
+      typesTriedSinceLastFit++;
     }
     exerciseType_i++;
     if (exerciseType_i === exerciseTypesList.length) exerciseType_i = 0;
