@@ -762,10 +762,11 @@ let WordLearnedLine = styled.div`
 
 // Report and Share: small gray icons in the card's top-right corner, out of
 // the way of the exercise and of Next.
+// Top-right by default (Share, Report); $left for the practice-style gear.
 let CornerIcons = styled.div`
   position: absolute;
   top: 0.5rem;
-  right: 0.5rem;
+  ${({ $left }) => ($left ? "left: 0.5rem;" : "right: 0.5rem;")}
   z-index: 1;
   display: flex;
   gap: 0.25rem;

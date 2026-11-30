@@ -87,6 +87,9 @@ function assignBookmarks(currentBookmarks, currentExercises) {
         let exercise = {
           type: selectedExerciseType.type,
           bookmarks: bookmarksForExercise,
+          // The first testedCount bookmarks are the ones tested; the rest
+          // only fill the exercise and get their own turn later.
+          testedCount: testedBookmarks.length,
         };
         exerciseList.push(exercise);
         suitableExerciseFound = true;
@@ -167,6 +170,7 @@ function assignBookmarksToDefaultSequence(bookmarks, exerciseTypesList) {
       let exercise = {
         type: exerciseTypesList[exerciseType_i].type,
         bookmarks: bookmarks.slice(bookmark_i, bookmark_i + currExRequiredBookmarks),
+        testedCount: currExRequiredBookmarks,
       };
       exerciseSequence.push(exercise);
       bookmark_i += currExRequiredBookmarks;
@@ -256,7 +260,7 @@ function sprinkleRecallTests(
     const recallTest = byLevel[exercise.bookmarks[0].level];
     if (!recallTest || disabledTypes.includes(recallTest.exerciseType)) return exercise;
     if (random() >= RECALL_TEST_CHANCE) return exercise;
-    return { type: recallTest.type, bookmarks: exercise.bookmarks };
+    return { ...exercise, type: recallTest.type };
   });
 }
 

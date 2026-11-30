@@ -17,6 +17,8 @@ import {
   assignBookmarksToA0Exercises,
   sprinkleRecallTests,
 } from "./assignBookmarksToExercises";
+import { rebuildRemainingSession } from "./rebuildRemainingSession";
+import PracticeStyleGear from "./components/PracticeStyleGear";
 import NextNavigation from "./exerciseTypes/NextNavigation";
 import { SpeechContext } from "../contexts/SpeechContext";
 import { EXTENDED_SEQUENCE, EXTENDED_SEQUENCE_NO_AUDIO } from "./exerciseSequenceTypes";
@@ -195,15 +197,21 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     }
     const fetched = fetchedRef.current;
     if (!fetched || fetched.configKey === sessionConfigKey) return;
-    // Don't rebuild once the learner has started answering or moved past card 0.
-    if (
+    const hasStarted =
       currentIndexRef.current > 0 ||
       isExerciseOverRef.current ||
-      Object.keys(exerciseMessageForAPIRef.current).length > 0
-    ) {
+      Object.keys(exerciseMessageForAPIRef.current).length > 0;
+    if (!hasStarted) {
+      initializeExercisesForBookmarks(fetched.bookmarks, fetched.gen);
       return;
     }
-    initializeExercisesForBookmarks(fetched.bookmarks, fetched.gen);
+    // Changed from the gear mid-session: the exercises so far stay, including
+    // the one on screen, and the words still to come follow the new settings.
+    if (isA0Ref.current || !fullExerciseProgression) return;
+    fetchedRef.current = { ...fetched, configKey: sessionConfigKey };
+    setFullExerciseProgression(
+      rebuildRemainingSession(fullExerciseProgression, currentIndexRef.current, buildForCurrentPreferences),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionConfigKey]);
 
@@ -216,25 +224,13 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       return;
     }
 
-    const prefs = userPreferencesRef.current;
     // A0: they know their words only by ear, so every exercise is listening,
     // and none asks them to type (see assignBookmarksToA0Exercises).
     let exerciseSession;
     if (isA0Ref.current) {
       exerciseSession = assignBookmarksToA0Exercises(bookmarks);
     } else {
-      const { sequence, sprinkleOptions } = selectExerciseSequence({
-        baseSequence: getExerciseSequenceType(),
-        disabledTypes: disabledTypesRef.current,
-        enabledFamilies: parseExerciseFamilies(prefs?.exercise_families),
-        selfGradeFlashcards: prefs?.flashcard_self_grade === "true",
-      });
-      exerciseSession = sprinkleRecallTests(
-        assignBookmarksToExercises(bookmarks, sequence),
-        Math.random,
-        disabledTypesRef.current,
-        sprinkleOptions,
-      );
+      exerciseSession = buildForCurrentPreferences(bookmarks);
     }
     if (exerciseSession.length === 0) {
       setIsOutOfWordsToday(true);
@@ -250,6 +246,22 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
 
     // Session is now created by useExerciseSession hook when fullExerciseProgression is set
     setIsSessionLoading(false);
+  }
+
+  function buildForCurrentPreferences(bookmarks) {
+    const prefs = userPreferencesRef.current;
+    const { sequence, sprinkleOptions } = selectExerciseSequence({
+      baseSequence: getExerciseSequenceType(),
+      disabledTypes: disabledTypesRef.current,
+      enabledFamilies: parseExerciseFamilies(prefs?.exercise_families),
+      selfGradeFlashcards: prefs?.flashcard_self_grade === "true",
+    });
+    return sprinkleRecallTests(
+      assignBookmarksToExercises(bookmarks, sequence),
+      Math.random,
+      disabledTypesRef.current,
+      sprinkleOptions,
+    );
   }
 
   function resetExerciseSessionState() {
@@ -601,6 +613,8 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             .filter(Boolean)
             .join(" ") || undefined}
         >
+          {/* A0 sessions are all listening, whatever the practice style. */}
+          {!isA0Ref.current && !isSoftKeyboardOpen && <PracticeStyleGear />}
           <TopWordProgress
             exerciseType={currentExerciseType}
             progressBar={wordProgressBar}
