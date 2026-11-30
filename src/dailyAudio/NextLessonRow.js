@@ -8,7 +8,6 @@ import {
   NextLessonLabel,
   NextLessonSubject,
   ChangeLink,
-  QuietChevron,
   InlineLine,
   InlineSubject,
   InlineChange,
@@ -54,8 +53,8 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // and a card competed with that button. No "Next:" before the subject: right
 // above "Generate now" it is plain what the subject is for.
 // quiet: before the current lesson is finished, the row is the setting, so
-// it says "Daily lessons", has no box and only a chevron: the same row as the
-// card it becomes once the lesson is finished, minus the emphasis.
+// it says "Daily lessons" and has no box: the same row as the card it becomes
+// once the lesson is finished, minus the emphasis. Both end in "Change ›".
 //
 // waiting: this lesson is unfinished and new ones are held until it is
 // listened to (the API's `paused`), so the next one comes after this one.
@@ -95,16 +94,10 @@ export default function NextLessonRow({
         </NextLessonLabel>
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
       </NextLessonText>
-      {quiet ? (
-        <QuietChevron>
-          <ChevronRightRoundedIcon style={{ fontSize: "1.4rem" }} />
-        </QuietChevron>
-      ) : (
-        <ChangeLink>
-          Change
-          <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
-        </ChangeLink>
-      )}
+      <ChangeLink>
+        Change
+        <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
+      </ChangeLink>
     </NextLessonButton>
   );
 }

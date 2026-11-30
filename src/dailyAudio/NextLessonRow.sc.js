@@ -54,13 +54,7 @@ export const NextLessonSubject = styled.span`
   overflow: hidden;
 `;
 
-// Only the chevron, on the quiet row: the whole row is the button
-export const QuietChevron = styled.span`
-  display: inline-flex;
-  flex-shrink: 0;
-  color: var(--text-muted);
-`;
-
+// The row's end, on the quiet row and the card alike
 export const ChangeLink = styled.span`
   display: inline-flex;
   align-items: center;
