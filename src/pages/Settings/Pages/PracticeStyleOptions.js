@@ -22,6 +22,7 @@ import {
 } from "../../../exercises/practiceGrid";
 import Tag from "../../_pages_shared/Tag.sc";
 import * as s from "./ReadingSettings.sc";
+import { SectionContainer, SectionHeading } from "./FeedPreferences.sc";
 
 const PREF_AUDIO_EXERCISES = "audio_exercises";
 const PREF_VARY_EXERCISE_CONTEXTS = "vary_exercise_contexts";
@@ -33,13 +34,13 @@ const PRACTICE_CONFIG_KEY = "practice_config";
 // One row per choice of the practice grid: what it is about, then its two
 // chips side by side at equal width, the same on every screen.
 const GridRow = styled.div`
-  margin-bottom: 0.75em;
+  margin-bottom: 1.25rem;
 `;
 
 const GridRowLabel = styled.div`
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  margin-bottom: 0.3em;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
 `;
 
 const GridChips = styled.div`
@@ -67,8 +68,15 @@ const ChipDetail = styled.span`
   opacity: 0.75;
 `;
 
+// The sections as the cards of the other settings pages (Notifications).
+const SettingsCards = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+`;
+
 const GridSummary = styled.p`
-  margin: 0.4em 0 0;
+  margin: 0;
   font-size: 0.875rem;
   line-height: 1.4;
   color: var(--text-secondary);
@@ -387,7 +395,7 @@ export default function PracticeStyleOptions() {
         <Tag
           key={choice}
           type="button"
-          className={on ? "selected" : ""}
+          className={on ? "soft selected" : ""}
           aria-pressed={on}
           onClick={() => handleTogglePracticeChoice(choice)}
         >
@@ -406,65 +414,58 @@ export default function PracticeStyleOptions() {
 
   return (
     <s.PageBody>
-      {practiceConfig !== null && (
-        <s.Section>
-          <s.SectionHeader>What to practice</s.SectionHeader>
-          {renderChoiceRow("Words", [
-            [SENTENCES, "In sentences"],
-            [WORDS, "On their own"],
-          ])}
-          {renderChoiceRow("Direction", [
-            [UNDERSTAND, "Understand", `${learnedCode} → ${nativeCode}`],
-            [PRODUCE, "Produce", `${nativeCode} → ${learnedCode}`],
-          ])}
-          {renderChoiceRow("Answer by", [
-            [TAP, "Tapping"],
-            [TYPE, "Typing"],
-          ])}
-          <GridSummary aria-live="polite">
-            You'll get: {describePracticeGrid(practiceConfig, learnedCode, nativeCode)}
-          </GridSummary>
-          {lastChoiceRefused && <s.SizeDescription>Keep at least one choice on in each row.</s.SizeDescription>}
-        </s.Section>
-      )}
+      <SettingsCards>
+        {practiceConfig !== null && (
+          <SectionContainer>
+            <SectionHeading>How to practice</SectionHeading>
+            {renderChoiceRow("Words", [
+              [SENTENCES, "In sentences"],
+              [WORDS, "On their own"],
+            ])}
+            {renderChoiceRow("Direction", [
+              [UNDERSTAND, "Understand", `${learnedCode} → ${nativeCode}`],
+              [PRODUCE, "Produce", `${nativeCode} → ${learnedCode}`],
+            ])}
+            {renderChoiceRow("Answer by", [
+              [TAP, "Tapping"],
+              [TYPE, "Typing"],
+            ])}
+            <GridSummary aria-live="polite">
+              You'll get: {describePracticeGrid(practiceConfig, learnedCode, nativeCode)}
+            </GridSummary>
+            {lastChoiceRefused && <s.SizeDescription>Keep at least one choice on in each row.</s.SizeDescription>}
+          </SectionContainer>
+        )}
 
-      <s.Section>
-        <s.SectionHeader>Audio</s.SectionHeader>
-        {renderToggle({
-          key: "audio-exercises",
-          label: audioTemporarilyDisabled
-            ? "Include audio exercises (Temporarily disabled)"
-            : "Include audio exercises",
-          description: "Include listening and dictation exercises in your practice sessions.",
-          checked: audioChecked,
-          onToggle: handleToggleAudioExercises,
-        })}
-      </s.Section>
-
-      {varyExerciseContexts !== null && (
-        <s.Section>
-          <s.SectionHeader>Example sentences</s.SectionHeader>
+        <SectionContainer>
+          <SectionHeading>During practice</SectionHeading>
           {renderToggle({
-            key: "vary-contexts",
-            label: "Vary example sentences",
-            description:
-              "Show a different example sentence each time you practice a word, so you learn the word itself rather than memorizing one sentence.",
-            checked: varyExerciseContexts,
-            onToggle: handleToggleVaryContexts,
+            key: "audio-exercises",
+            label: audioTemporarilyDisabled
+              ? "Include audio exercises (Temporarily disabled)"
+              : "Include audio exercises",
+            description: "Include listening and dictation exercises in your practice sessions.",
+            checked: audioChecked,
+            onToggle: handleToggleAudioExercises,
           })}
-        </s.Section>
-      )}
-
-      <s.Section>
-        <s.SectionHeader>Pronunciation</s.SectionHeader>
-        {renderToggle({
-          key: "auto-pronounce",
-          label: "Auto-pronounce words",
-          description: "Play the pronunciation automatically after you complete an exercise.",
-          checked: Boolean(autoPronounceBookmark),
-          onToggle: toggleAutoPronounceState,
-        })}
-      </s.Section>
+          {varyExerciseContexts !== null &&
+            renderToggle({
+              key: "vary-contexts",
+              label: "Vary example sentences",
+              description:
+                "Show a different example sentence each time you practice a word, so you learn the word itself rather than memorizing one sentence.",
+              checked: varyExerciseContexts,
+              onToggle: handleToggleVaryContexts,
+            })}
+          {renderToggle({
+            key: "auto-pronounce",
+            label: "Auto-pronounce words",
+            description: "Play the pronunciation automatically after you complete an exercise.",
+            checked: Boolean(autoPronounceBookmark),
+            onToggle: toggleAutoPronounceState,
+          })}
+        </SectionContainer>
+      </SettingsCards>
 
       {saveError && <FullWidthErrorMsg>Couldn't save your preference. Please try again.</FullWidthErrorMsg>}
     </s.PageBody>

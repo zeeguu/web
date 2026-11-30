@@ -29,6 +29,13 @@ export const OutlinedBlue = {
   },
 };
 
+export const SoftSelected = {
+  args: {
+    className: "soft selected",
+    children: "Soft selected",
+  },
+};
+
 export const Selected = {
   args: {
     className: "selected",

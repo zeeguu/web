@@ -22,7 +22,13 @@ export default function PracticeStyleGear({ open, onOpen, onClose }) {
           <SettingsOutlinedIcon fontSize="small" />
         </s.CornerIconButton>
       </s.CornerIcons>
-      <Modal open={open} onClose={onClose} bottomSheetOnMobile animateIn>
+      <Modal
+        open={open}
+        onClose={onClose}
+        bottomSheetOnMobile
+        animateIn
+        wrapperBackgroundColor="var(--bg-primary)"
+      >
         <Header>
           <ModalTitle>Practice style</ModalTitle>
         </Header>

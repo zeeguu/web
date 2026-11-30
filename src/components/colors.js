@@ -7,6 +7,9 @@ let zeeguuSalmonOrange = "#f8bb86";
 let zeeguuTransparentLightOrange = "hsl(54,100%,95%)";
 let zeeguuTransparentMediumOrange = "#ffbe007a";
 let zeeguuOrange = "#ffbb54";
+// The brand orange, faint: a chosen chip that should not shout. Reads on
+// light and dark grounds alike.
+let zeeguuOrangeTint = "hsl(36, 100%, 66%, 22%)";
 let zeeguuDarkOrange = "#9c7130";
 let lightBlue = "#54cdff";
 let lighterBlue = "#CCDEFF";
@@ -117,6 +120,7 @@ export {
   zeeguuTransparentLightOrange,
   zeeguuTransparentMediumOrange,
   zeeguuOrange,
+  zeeguuOrangeTint,
   zeeguuDarkOrange,
   lightBlue,
   lighterBlue,
