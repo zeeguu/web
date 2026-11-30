@@ -47,6 +47,26 @@ describe("Rebuilding the rest of a session after the practice style changes", ()
     }
   });
 
+  it("replaces the exercise on screen too, when asked, giving its words a new one", () => {
+    const session = allFamilies(words);
+    const rebuilt = rebuildRemainingSession(session, 2, typedFlashcardsOnly, { replaceCurrent: true });
+    expect(rebuilt.slice(0, 2)).toEqual(session.slice(0, 2));
+    expect([RecallMeaning, RecallWord]).toContain(rebuilt[2].type);
+    expect(testedIds(rebuilt).sort((a, b) => a - b)).toEqual(words.map((w) => w.id));
+  });
+
+  it("keeps the exercise on screen when its words would find no new one", () => {
+    const session = allFamilies(words);
+    const nothing = () => [];
+    expect(rebuildRemainingSession(session, 2, nothing, { replaceCurrent: true }).slice(0, 3)).toEqual(
+      session.slice(0, 3),
+    );
+  });
+
+  it("records each exercise's type, so a change can tell whether it still fits", () => {
+    expect(allFamilies(words).every((ex) => typeof ex.exerciseType === "string")).toBe(true);
+  });
+
   it("a word shown only as another option in the current exercise still gets its own turn", () => {
     const [a, b, c, d] = [word(1, 1), word(2, 1), word(3, 1), word(4, 1)];
     const Other = () => null;

@@ -23,7 +23,7 @@ import NextNavigation from "./exerciseTypes/NextNavigation";
 import { SpeechContext } from "../contexts/SpeechContext";
 import { EXTENDED_SEQUENCE, EXTENDED_SEQUENCE_NO_AUDIO } from "./exerciseSequenceTypes";
 import { fetchDisabledExerciseTypes } from "./disabledExerciseTypes";
-import { gridFromPreferences, selectExerciseSequence } from "./practiceGrid";
+import { fitsGrid, gridFromPreferences, selectExerciseSequence } from "./practiceGrid";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { ExercisesCounterContext } from "./ExercisesCounterContext";
 import useShadowRef from "../hooks/useShadowRef";
@@ -214,13 +214,30 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       initializeExercisesForBookmarks(fetched.bookmarks, fetched.gen);
       return;
     }
-    // Changed from the gear mid-session: the exercises so far stay, including
-    // the one on screen, and the words still to come follow the new settings.
+    // Changed from the gear mid-session: the exercises so far stay, and the
+    // words still to come follow the new settings. The one on screen stays
+    // too, unless it is not answered yet and the new settings rule it out
+    // (typing switched off under a typing exercise).
     if (isA0Ref.current || !fullExerciseProgression) return;
     fetchedRef.current = { ...fetched, configKey: sessionConfigKey };
-    setFullExerciseProgression(
-      rebuildRemainingSession(fullExerciseProgression, currentIndexRef.current, buildForCurrentPreferences),
-    );
+    const index = currentIndexRef.current;
+    const current = fullExerciseProgression[index];
+    const currentAnswered =
+      isExerciseOverRef.current ||
+      (current?.bookmarks || []).some((bookmark) => bookmark.id in exerciseMessageForAPIRef.current);
+    const replaceCurrent =
+      Boolean(current?.exerciseType) &&
+      !currentAnswered &&
+      !fitsGrid(current.exerciseType, gridFromPreferences(userPreferencesRef.current));
+    const rebuilt = rebuildRemainingSession(fullExerciseProgression, index, buildForCurrentPreferences, {
+      replaceCurrent,
+    });
+    setFullExerciseProgression(rebuilt);
+    if (rebuilt[index] !== current) {
+      setCurrentBookmarksToStudy(rebuilt[index].bookmarks);
+      setSelectedExerciseBookmark(rebuilt[index].bookmarks[0]);
+      setSessionBuildId((id) => id + 1);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionConfigKey]);
 
