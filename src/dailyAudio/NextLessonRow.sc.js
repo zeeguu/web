@@ -34,6 +34,8 @@ export const NextLessonButton = styled.button`
 export const NextLessonText = styled.span`
   display: flex;
   flex-direction: column;
+  /* Room between the small label and the subject under it */
+  gap: 4px;
   min-width: 0;
   flex: 1;
 `;
