@@ -3,8 +3,9 @@ import { zeeguuOrange } from "../components/colors";
 
 // The whole row is the button: a big tap target on a phone. $done: the
 // current lesson is finished, so what comes next is the thing to look at.
-// $quiet: the same row with no box, before the lesson is finished; it gets
-// its box when it becomes $done, so it reads as one element waking up.
+// $quiet: the same row, filled like the player but with no border, before the
+// lesson is finished; it gets its orange border when it becomes $done, so it
+// reads as one element waking up.
 export const NextLessonButton = styled.button`
   display: flex;
   align-items: center;
@@ -17,7 +18,9 @@ export const NextLessonButton = styled.button`
   border: ${({ $done, $quiet }) =>
     $done ? `2px solid ${zeeguuOrange}` : $quiet ? "1px solid transparent" : "1px solid var(--border-light)"};
   border-radius: 12px;
-  background: ${({ $quiet }) => ($quiet ? "transparent" : "var(--bg-secondary)")};
+  /* The player card's own fill (--card-bg) when it sits under the player, so
+     the two read as one family; the finished card adds only the orange border. */
+  background: ${({ $quiet, $done }) => ($quiet || $done ? "var(--card-bg)" : "var(--bg-secondary)")};
   font: inherit;
   text-align: left;
   cursor: pointer;
