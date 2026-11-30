@@ -375,8 +375,8 @@ export default function PracticeStyleOptions() {
         {practiceConfig !== null && (
           <>
             {renderQuestion("Where do you see the word?", [
-              [SENTENCES, "In sentences", "The word inside an example sentence."],
-              [WORDS, "On their own", "Matching and flashcards."],
+              [SENTENCES, "In a sentence", "Inside an example sentence."],
+              [WORDS, "On its own", "Matching and flashcards."],
             ])}
             {renderQuestion("What skill do you want to practice?", [
               [UNDERSTAND, "Understand", `${learnedCode} → ${nativeCode}: see the word, find its meaning.`],

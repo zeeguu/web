@@ -197,9 +197,9 @@ describe("PracticeStyle", () => {
     });
 
     const toggle = (name) => screen.getByRole("checkbox", { name });
-    const sentences = await screen.findByRole("checkbox", { name: /^In sentences/ });
+    const sentences = await screen.findByRole("checkbox", { name: /^In a sentence/ });
     expect(sentences.checked).toBe(true);
-    expect(toggle(/^On their own/).checked).toBe(true);
+    expect(toggle(/^On its own/).checked).toBe(true);
     expect(toggle(/^Understand/).checked).toBe(true);
     expect(toggle(/^Produce/).checked).toBe(true);
     expect(toggle(/^Tapping/).checked).toBe(true);
@@ -254,7 +254,7 @@ describe("PracticeStyle", () => {
       contextPreferences: { practice_grid: "sentences,words,understand,produce,tap,type" },
       saveImpl: (_prefs, _onSuccess, onError) => onError(),
     });
-    const words = await screen.findByRole("checkbox", { name: /^On their own/ });
+    const words = await screen.findByRole("checkbox", { name: /^On its own/ });
     await user.click(words);
     await waitFor(() => expect(words.checked).toBe(true));
     expect(getCachedPrefs().practice_grid).toBe("sentences,words,understand,produce,tap,type");
