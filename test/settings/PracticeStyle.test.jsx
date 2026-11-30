@@ -200,8 +200,8 @@ describe("PracticeStyle", () => {
     const sentences = await screen.findByRole("button", { name: "In sentences" });
     expect(sentences.getAttribute("aria-pressed")).toBe("true");
     expect(chip("On their own").getAttribute("aria-pressed")).toBe("true");
-    expect(chip("Understand DA → EN").getAttribute("aria-pressed")).toBe("true");
-    expect(chip("Produce EN → DA").getAttribute("aria-pressed")).toBe("true");
+    expect(chip(/^Understand/).getAttribute("aria-pressed")).toBe("true");
+    expect(chip(/^Produce/).getAttribute("aria-pressed")).toBe("true");
     expect(chip("Tapping").getAttribute("aria-pressed")).toBe("true");
     expect(chip("Typing").getAttribute("aria-pressed")).toBe("true");
 
@@ -232,9 +232,9 @@ describe("PracticeStyle", () => {
         flashcard_self_grade: "false",
       },
     });
-    const produce = await screen.findByRole("button", { name: "Produce EN → DA" });
+    const produce = await screen.findByRole("button", { name: /^Produce/ });
     expect(produce.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "Understand DA → EN" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: /^Understand/ }).getAttribute("aria-pressed")).toBe("false");
     expect(screen.getByText(/you'll get: typing in sentences, EN → DA only/i)).toBeTruthy();
   });
 

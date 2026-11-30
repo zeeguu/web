@@ -30,26 +30,41 @@ const PREF_FLASHCARD_SELF_GRADE = "flashcard_self_grade";
 const PREF_PRACTICE_GRID = "practice_grid";
 const PRACTICE_CONFIG_KEY = "practice_config";
 
-// One row per choice of the practice grid: what it is about, and its two chips.
+// One row per choice of the practice grid: what it is about, then its two
+// chips side by side at equal width, the same on every screen.
 const GridRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.75rem;
-  row-gap: 0.25rem;
-  margin-bottom: 0.6em;
+  margin-bottom: 0.75em;
 `;
 
-const GridRowLabel = styled.span`
-  min-width: 6rem;
+const GridRowLabel = styled.div`
   font-size: 0.875rem;
   color: var(--text-secondary);
+  margin-bottom: 0.3em;
 `;
 
 const GridChips = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  max-width: 24rem;
+
+  & > button {
+    margin: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+`;
+
+// The languages of a direction, under its name on the chip.
+const ChipDetail = styled.span`
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.75;
 `;
 
 const GridSummary = styled.p`
@@ -366,17 +381,18 @@ export default function PracticeStyleOptions() {
   }
 
   function renderChoiceRow(label, choices) {
-    const chips = choices.map(([choice, chipLabel]) => {
+    const chips = choices.map(([choice, chipLabel, detail]) => {
       const on = practiceConfig[choice];
       return (
         <Tag
           key={choice}
           type="button"
-          className={on ? "small selected" : "small"}
+          className={on ? "selected" : ""}
           aria-pressed={on}
           onClick={() => handleTogglePracticeChoice(choice)}
         >
           {chipLabel}
+          {detail && <ChipDetail>{detail}</ChipDetail>}
         </Tag>
       );
     });
@@ -398,8 +414,8 @@ export default function PracticeStyleOptions() {
             [WORDS, "On their own"],
           ])}
           {renderChoiceRow("Direction", [
-            [UNDERSTAND, `Understand ${learnedCode} → ${nativeCode}`],
-            [PRODUCE, `Produce ${nativeCode} → ${learnedCode}`],
+            [UNDERSTAND, "Understand", `${learnedCode} → ${nativeCode}`],
+            [PRODUCE, "Produce", `${nativeCode} → ${learnedCode}`],
           ])}
           {renderChoiceRow("Answer by", [
             [TAP, "Tapping"],
