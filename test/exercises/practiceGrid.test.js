@@ -4,14 +4,13 @@ import {
   EXERCISE_GRID_PLACE,
   GRID_CHOICES,
   GRID_PAIRS,
-  describePracticeGrid,
   fitsGrid,
   gridFromFamilies,
   gridFromPreferences,
+  isCompleteGrid,
   parsePracticeGrid,
   selectExerciseSequence,
   serializePracticeGrid,
-  toggleGridChoice,
 } from "../../src/exercises/practiceGrid";
 import { buildExerciseSession } from "../../src/exercises/assignBookmarksToExercises";
 import { EXTENDED_SEQUENCE, EXTENDED_SEQUENCE_NO_AUDIO, ALL_EXERCISES } from "../../src/exercises/exerciseSequenceTypes";
@@ -72,11 +71,12 @@ describe("the practice grid", () => {
     expect(parsePracticeGrid(undefined)).toBeNull();
   });
 
-  it("will not switch off the last choice of a pair", () => {
+  it("is complete only with one of each pair on", () => {
     const flashcardsOnly = { ...DEFAULT_GRID, sentences: false, type: false };
-    expect(toggleGridChoice(flashcardsOnly, "words")).toBeNull();
-    expect(toggleGridChoice(flashcardsOnly, "tap")).toBeNull();
-    expect(toggleGridChoice(flashcardsOnly, "understand")).toEqual({ ...flashcardsOnly, understand: false });
+    expect(isCompleteGrid(flashcardsOnly)).toBe(true);
+    expect(isCompleteGrid({ ...flashcardsOnly, words: false })).toBe(false);
+    expect(isCompleteGrid({ ...flashcardsOnly, tap: false })).toBe(false);
+    expect(isCompleteGrid({ ...flashcardsOnly, understand: false })).toBe(true);
   });
 
   it("reads the saved grid, or derives it from the families of older builds", () => {
@@ -175,24 +175,8 @@ describe("cards in the session", () => {
   });
 });
 
-describe("describePracticeGrid", () => {
-  it("names what a grid brings", () => {
-    expect(describePracticeGrid(DEFAULT_GRID, "DA", "EN")).toBe(
-      "Multiple choice in sentences, typing in sentences, matching, flip cards and typed flashcards, both ways.",
-    );
-    expect(describePracticeGrid({ ...DEFAULT_GRID, sentences: false, type: false, produce: false }, "DA", "EN")).toBe(
-      "Matching and flip cards, DA → EN only.",
-    );
-    expect(describePracticeGrid({ ...DEFAULT_GRID, words: false, tap: false, understand: false }, "DA", "EN")).toBe(
-      "Typing in sentences, EN → DA only.",
-    );
-  });
-
-  it("describes every grid", () => {
-    for (const grid of ALL_GRIDS) expect(describePracticeGrid(grid)).toMatch(/^[A-Z].+\.$/);
-  });
-
-  it("covers every pair", () => {
+describe("the pairs", () => {
+  it("cover every choice", () => {
     expect(GRID_PAIRS.flat().sort()).toEqual([...GRID_CHOICES].sort());
   });
 });

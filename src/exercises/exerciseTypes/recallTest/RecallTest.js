@@ -47,6 +47,12 @@ const AnswerWord = styled(s.FlashcardAnswer)`
   cursor: ${(props) => (props.$tappable ? "pointer" : "default")};
 `;
 
+// The toggle under the typed card's prompt, centered like the prompt above it.
+const PromptPronounceRow = styled.div`
+  display: flex;
+  justify-content: center;
+`;
+
 const GradeBlock = styled.div`
   width: 100%;
   display: flex;
@@ -279,7 +285,7 @@ export default function RecallTest({
             l2Prompt={promptText}
             isExerciseOver={isExerciseOver}
           />
-          {!isExerciseOver && promptPronounceToggle}
+          {!isExerciseOver && promptPronounceToggle && <PromptPronounceRow>{promptPronounceToggle}</PromptPronounceRow>}
 
           {isExerciseOver && (
             <ContextWithExchange

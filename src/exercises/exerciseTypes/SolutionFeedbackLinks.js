@@ -74,9 +74,22 @@ export default function SolutionFeedbackLinks({
   const canShare = isExerciseOver && Boolean(shareableUrl);
 
   // Report and Share are rare, so they are two small gray icons in the
-  // card's top-right corner, out of the way of the exercise and of Next.
+  // card's top-left corner, out of the way of the exercise and of Next; the
+  // top-right is the practice style gear's.
   const cornerIcons = (onReportClick || canShare) && (
-    <s.CornerIcons>
+    <s.CornerIcons $left>
+      {onReportClick && (
+        <s.CornerIconButton
+          $large
+          type="button"
+          aria-label={isReported ? "Reported" : "Report a problem with this exercise"}
+          title={isReported ? "Reported" : "Report a problem with this exercise"}
+          disabled={isReported}
+          onClick={onReportClick}
+        >
+          {isReported ? <FlagIcon /> : <FlagOutlinedIcon />}
+        </s.CornerIconButton>
+      )}
       {canShare && (
         <s.CornerIconButton
           type="button"
@@ -87,23 +100,13 @@ export default function SolutionFeedbackLinks({
           <IosShareIcon fontSize="small" />
         </s.CornerIconButton>
       )}
-      {onReportClick && (
-        <s.CornerIconButton
-          type="button"
-          aria-label={isReported ? "Reported" : "Report a problem with this exercise"}
-          title={isReported ? "Reported" : "Report a problem with this exercise"}
-          disabled={isReported}
-          onClick={onReportClick}
-        >
-          {isReported ? <FlagIcon fontSize="small" /> : <FlagOutlinedIcon fontSize="small" />}
-        </s.CornerIconButton>
-      )}
     </s.CornerIcons>
   );
 
-  // While typing, these links sit under the keyboard and only push the
-  // sentence off screen. They come back as soon as the keyboard closes.
-  if (isSoftKeyboardOpen && !isExerciseOver) return null;
+  // While typing, the links below sit under the keyboard and only push the
+  // sentence off screen; they come back as soon as the keyboard closes. The
+  // corner icons stay, as the gear across from them does: they take no room.
+  if (isSoftKeyboardOpen && !isExerciseOver) return cornerIcons || null;
 
   // Asked in a dialog: swapping the links row for the answers moved the
   // footer around under the learner's thumb.

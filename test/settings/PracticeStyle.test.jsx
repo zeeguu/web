@@ -187,7 +187,7 @@ describe("PracticeStyle", () => {
     expect(toggle.checked).toBe(true);
   });
 
-  it("shows the families of an older api as a grid, saves practice_grid, and keeps one of each pair on", async () => {
+  it("shows the families of an older api as a grid, saves practice_grid, and saves nothing while a pair is off", async () => {
     const user = userEvent.setup();
     const { api, getCachedPrefs } = renderPage({
       contextPreferences: {
@@ -196,32 +196,41 @@ describe("PracticeStyle", () => {
       },
     });
 
-    const chip = (name) => screen.getByRole("button", { name });
-    const sentences = await screen.findByRole("button", { name: "In sentences" });
-    expect(sentences.getAttribute("aria-pressed")).toBe("true");
-    expect(chip("On their own").getAttribute("aria-pressed")).toBe("true");
-    expect(chip(/^Understand/).getAttribute("aria-pressed")).toBe("true");
-    expect(chip(/^Produce/).getAttribute("aria-pressed")).toBe("true");
-    expect(chip("Tapping").getAttribute("aria-pressed")).toBe("true");
-    expect(chip("Typing").getAttribute("aria-pressed")).toBe("true");
+    const toggle = (name) => screen.getByRole("checkbox", { name });
+    const sentences = await screen.findByRole("checkbox", { name: /^In sentences/ });
+    expect(sentences.checked).toBe(true);
+    expect(toggle(/^On their own/).checked).toBe(true);
+    expect(toggle(/^Understand/).checked).toBe(true);
+    expect(toggle(/^Produce/).checked).toBe(true);
+    expect(toggle(/^Tapping/).checked).toBe(true);
+    expect(toggle(/^Typing/).checked).toBe(true);
 
     // Flashcards only: sentences off, typing off.
     await user.click(sentences);
-    await user.click(chip("Typing"));
+    await user.click(toggle(/^Typing/));
     expect(api.saveUserPreferences).toHaveBeenLastCalledWith(
       { practice_grid: "words,understand,produce,tap" },
       expect.any(Function),
       expect.any(Function),
     );
     expect(getCachedPrefs().practice_grid).toBe("words,understand,produce,tap");
-    expect(screen.getByText(/you'll get: matching and flip cards, both ways/i)).toBeTruthy();
 
-    // The last chip of a row stays on, and nothing is saved.
+    // Both of a pair off shows, with a red note, and nothing is saved until
+    // one is back on.
     const callsBefore = api.saveUserPreferences.mock.calls.length;
-    await user.click(chip("Tapping"));
-    expect(chip("Tapping").getAttribute("aria-pressed")).toBe("true");
+    await user.click(toggle(/^Tapping/));
+    expect(toggle(/^Tapping/).checked).toBe(false);
     expect(api.saveUserPreferences.mock.calls.length).toBe(callsBefore);
-    expect(screen.getByText(/keep at least one choice on in each row/i)).toBeTruthy();
+    expect(getCachedPrefs().practice_grid).toBe("words,understand,produce,tap");
+    expect(screen.getByRole("alert").textContent).toMatch(/you need at least one turned on/i);
+
+    await user.click(toggle(/^Typing/));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(api.saveUserPreferences).toHaveBeenLastCalledWith(
+      { practice_grid: "words,understand,produce,type" },
+      expect.any(Function),
+      expect.any(Function),
+    );
   });
 
   it("reads practice_grid when the api sends it, ahead of the families", async () => {
@@ -232,10 +241,11 @@ describe("PracticeStyle", () => {
         flashcard_self_grade: "false",
       },
     });
-    const produce = await screen.findByRole("button", { name: /^Produce/ });
-    expect(produce.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: /^Understand/ }).getAttribute("aria-pressed")).toBe("false");
-    expect(screen.getByText(/you'll get: typing in sentences, EN → DA only/i)).toBeTruthy();
+    const produce = await screen.findByRole("checkbox", { name: /^Produce/ });
+    expect(produce.checked).toBe(true);
+    expect(screen.getByRole("checkbox", { name: /^Understand/ }).checked).toBe(false);
+    expect(screen.getByRole("checkbox", { name: /^Typing/ }).checked).toBe(true);
+    expect(screen.getByRole("checkbox", { name: /^Tapping/ }).checked).toBe(false);
   });
 
   it("reverts the grid to the confirmed one when its save fails", async () => {
@@ -244,9 +254,9 @@ describe("PracticeStyle", () => {
       contextPreferences: { practice_grid: "sentences,words,understand,produce,tap,type" },
       saveImpl: (_prefs, _onSuccess, onError) => onError(),
     });
-    const words = await screen.findByRole("button", { name: "On their own" });
+    const words = await screen.findByRole("checkbox", { name: /^On their own/ });
     await user.click(words);
-    await waitFor(() => expect(words.getAttribute("aria-pressed")).toBe("true"));
+    await waitFor(() => expect(words.checked).toBe(true));
     expect(getCachedPrefs().practice_grid).toBe("sentences,words,understand,produce,tap,type");
     expect(screen.getByText(/couldn't save/i)).toBeTruthy();
   });

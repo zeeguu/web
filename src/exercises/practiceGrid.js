@@ -64,7 +64,8 @@ export function fitsGrid(exerciseType, grid) {
   return Boolean(place) && place.every((choice) => grid[choice]);
 }
 
-function hasOneOfEachPair(grid) {
+// Whether the grid keeps at least one of each two on; only such a grid is saved.
+export function isCompleteGrid(grid) {
   return GRID_PAIRS.every(([a, b]) => grid[a] || grid[b]);
 }
 
@@ -78,7 +79,7 @@ export function parsePracticeGrid(raw) {
     .filter((token) => token !== "");
   if (tokens.length === 0 || tokens.some((token) => !GRID_CHOICES.includes(token))) return null;
   const grid = Object.fromEntries(GRID_CHOICES.map((choice) => [choice, tokens.includes(choice)]));
-  return hasOneOfEachPair(grid) ? grid : null;
+  return isCompleteGrid(grid) ? grid : null;
 }
 
 export function serializePracticeGrid(grid) {
@@ -111,32 +112,6 @@ export function gridFromPreferences(preferences) {
     parsePracticeGrid(preferences?.practice_grid) ||
     gridFromFamilies(preferences?.exercise_families, preferences?.flashcard_self_grade)
   );
-}
-
-// The grid with one choice switched, or null when that would leave both of a
-// pair off.
-export function toggleGridChoice(grid, choice) {
-  const next = { ...grid, [choice]: !grid[choice] };
-  return hasOneOfEachPair(next) ? next : null;
-}
-
-// "You'll get: …" -- the kinds of exercises a grid brings, in the learner's
-// words. Audio is its own switch, so it is not mentioned.
-export function describePracticeGrid(grid, learnedCode = "L2", nativeCode = "L1") {
-  const kinds = [];
-  if (grid[SENTENCES] && grid[TAP]) kinds.push("multiple choice in sentences");
-  if (grid[SENTENCES] && grid[TYPE]) kinds.push("typing in sentences");
-  if (grid[WORDS] && grid[TAP] && grid[UNDERSTAND]) kinds.push("matching");
-  if (grid[WORDS] && grid[TAP]) kinds.push("flip cards");
-  if (grid[WORDS] && grid[TYPE]) kinds.push("typed flashcards");
-
-  let direction = "both ways";
-  if (!grid[PRODUCE]) direction = `${learnedCode} → ${nativeCode} only`;
-  if (!grid[UNDERSTAND]) direction = `${nativeCode} → ${learnedCode} only`;
-
-  const list = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} and ${kinds[kinds.length - 1]}` : kinds[0];
-  const sentence = `${list}, ${direction}.`;
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }
 
 /*

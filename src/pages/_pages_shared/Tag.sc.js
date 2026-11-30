@@ -1,7 +1,6 @@
 import styled from "styled-components";
 import {
   zeeguuOrange,
-  zeeguuOrangeTint,
   blue200,
   blue500,
   blue800,
@@ -61,13 +60,6 @@ const Tag = styled.button`
     border: 1.5px solid ${zeeguuOrange};
     background-color: ${zeeguuOrange};
     color: var(--orange-btn-text);
-  }
-
-  /* For several chips chosen at once (settings): the choice shows, but a row
-     of them is not a wall of brand orange. */
-  &.soft.selected {
-    background-color: ${zeeguuOrangeTint};
-    color: var(--text-primary);
   }
 
   @media (max-width: 576px) {

@@ -59,6 +59,8 @@ export default function ToggleOption({ checked, onToggle, label, className }) {
       control={<StyledSwitch onClick={() => onToggle(!checked)} />}
       className={className}
       label={label}
+      // MUI sets its label in Roboto; take the app font like the text around it.
+      sx={{ "& .MuiFormControlLabel-label": { fontFamily: "inherit" } }}
     />
   );
 }

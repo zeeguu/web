@@ -638,8 +638,9 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             .filter(Boolean)
             .join(" ") || undefined}
         >
-          {/* A0 sessions are all listening, whatever the practice style. */}
-          {!isA0Ref.current && !isSoftKeyboardOpen && (
+          {/* A0 sessions are all listening, whatever the practice style. The
+              gear stays while typing: it sits in the corner and takes no room. */}
+          {!isA0Ref.current && (
             <PracticeStyleGear
               open={isPracticeStyleOpen}
               onOpen={() => {
