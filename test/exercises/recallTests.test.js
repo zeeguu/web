@@ -5,12 +5,9 @@ import RecallWord from "../../src/exercises/exerciseTypes/recallTest/RecallWord"
 import RecallMeaning from "../../src/exercises/exerciseTypes/recallTest/RecallMeaning";
 import FlashcardWord from "../../src/exercises/exerciseTypes/recallTest/FlashcardWord";
 import FlashcardMeaning from "../../src/exercises/exerciseTypes/recallTest/FlashcardMeaning";
-import {
-  FAMILY_FLASHCARDS_MEANING,
-  FAMILY_FLASHCARDS_WORD,
-  FAMILY_MULTIPLE_CHOICE,
-  FAMILY_TYPING,
-} from "../../src/exercises/exerciseFamilies";
+import { DEFAULT_GRID } from "../../src/exercises/practiceGrid";
+
+const grid = (overrides) => ({ ...DEFAULT_GRID, ...overrides });
 
 // Now and then a word is tested on its own: one side of it, no context, no hint.
 const Other = () => null;
@@ -40,7 +37,7 @@ describe("Recall tests", () => {
   });
 });
 
-describe("buildExerciseSession with exercise families", () => {
+describe("buildExerciseSession with a practice grid", () => {
   const bookmarks = [1, 2, 3, 4].map((level) => ({
     id: level,
     from: `word${level}`,
@@ -49,11 +46,10 @@ describe("buildExerciseSession with exercise families", () => {
     level,
   }));
 
-  it("runs a single flashcard family across all four levels", () => {
+  it("runs flip cards of one direction across all four levels", () => {
     const session = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-      enabledFamilies: new Set([FAMILY_FLASHCARDS_MEANING]),
-      selfGradeFlashcards: true,
+      grid: grid({ sentences: false, produce: false, type: false }),
     });
     expect(session.map((e) => e.type)).toEqual([
       FlashcardMeaning,
@@ -63,19 +59,18 @@ describe("buildExerciseSession with exercise families", () => {
     ]);
   });
 
-  it("splits meaning (levels 1-2) and word (levels 3-4) when both flashcard families are on", () => {
+  it("splits meaning (levels 1-2) and word (levels 3-4) for typed flashcards both ways", () => {
     const session = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-      enabledFamilies: new Set([FAMILY_FLASHCARDS_MEANING, FAMILY_FLASHCARDS_WORD]),
-      selfGradeFlashcards: false,
+      grid: grid({ sentences: false, tap: false }),
     });
     expect(session.map((e) => e.type)).toEqual([RecallMeaning, RecallMeaning, RecallWord, RecallWord]);
   });
 
-  it("falls back across levels when only multiple choice or only typing is enabled", () => {
+  it("falls back across levels with sentences only, tapped or typed", () => {
     const mcOnly = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-      enabledFamilies: new Set([FAMILY_MULTIPLE_CHOICE]),
+      grid: grid({ words: false, type: false }),
       random: () => 0,
     });
     expect(mcOnly).toHaveLength(4);
@@ -83,23 +78,17 @@ describe("buildExerciseSession with exercise families", () => {
 
     const typingOnly = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-      enabledFamilies: new Set([FAMILY_TYPING]),
+      grid: grid({ words: false, tap: false }),
       random: () => 0,
     });
     expect(typingOnly).toHaveLength(4);
     expect(typingOnly.every((e) => ![RecallMeaning, RecallWord, FlashcardMeaning, FlashcardWord].includes(e.type))).toBe(true);
   });
 
-  it("uses tap-to-flip flashcards for sprinkled recall tests when self-grade is on", () => {
+  it("uses tap-to-flip flashcards for sprinkled recall tests when typing is off", () => {
     const session = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-      enabledFamilies: new Set([
-        FAMILY_MULTIPLE_CHOICE,
-        FAMILY_TYPING,
-        FAMILY_FLASHCARDS_MEANING,
-        FAMILY_FLASHCARDS_WORD,
-      ]),
-      selfGradeFlashcards: true,
+      grid: grid({ type: false }),
       random: () => 0,
     });
     expect(session.map((e) => e.type)).toContain(FlashcardMeaning);
@@ -110,8 +99,7 @@ describe("buildExerciseSession with exercise families", () => {
     const session = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
       disabledTypes: ["Flashcard_L1W_from_L2W"],
-      enabledFamilies: new Set([FAMILY_FLASHCARDS_MEANING]),
-      selfGradeFlashcards: true,
+      grid: grid({ sentences: false, produce: false, type: false }),
     });
     expect(session.map((e) => e.type)).toEqual([RecallMeaning, RecallMeaning, RecallMeaning, RecallMeaning]);
   });
@@ -119,8 +107,7 @@ describe("buildExerciseSession with exercise families", () => {
   it("does not cross-swap gap-filled level-3 word flashcards into meaning cards", () => {
     const session = buildExerciseSession(bookmarks, {
       baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-      enabledFamilies: new Set([FAMILY_MULTIPLE_CHOICE, FAMILY_FLASHCARDS_MEANING, FAMILY_FLASHCARDS_WORD]),
-      selfGradeFlashcards: true,
+      grid: grid({ type: false }),
       random: () => 0,
     });
     const level3 = session.find((e) => e.bookmarks[0].level === 3);

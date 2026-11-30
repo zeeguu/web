@@ -781,6 +781,23 @@ let CornerIconButton = styled.button`
   display: flex;
   align-items: center;
 
+  /* The ones used often enough to need a thumb-sized target: a 24px icon in
+     a 44px button (Apple's minimum tap target). On the left it is pulled to
+     the edge, so the flag sits under the language flag of the top bar; on the
+     right it is not, so the gear sits under the avatar. */
+  ${({ $large }) =>
+    $large &&
+    `
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-top: -8px;
+    &:first-child {
+      margin-left: -8px;
+    }
+  `}
+
   &:disabled {
     cursor: default;
   }

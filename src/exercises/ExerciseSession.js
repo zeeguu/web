@@ -23,7 +23,7 @@ import NextNavigation from "./exerciseTypes/NextNavigation";
 import { SpeechContext } from "../contexts/SpeechContext";
 import { EXTENDED_SEQUENCE, EXTENDED_SEQUENCE_NO_AUDIO } from "./exerciseSequenceTypes";
 import { fetchDisabledExerciseTypes } from "./disabledExerciseTypes";
-import { parseExerciseFamilies, selectExerciseSequence } from "./exerciseFamilies";
+import { fitsGrid, gridFromPreferences, selectExerciseSequence } from "./practiceGrid";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { ExercisesCounterContext } from "./ExercisesCounterContext";
 import useShadowRef from "../hooks/useShadowRef";
@@ -183,10 +183,11 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   const audioExercisesPref = userPreferences?.audio_exercises || "";
   const exerciseFamiliesPref = userPreferences?.exercise_families || "";
   const flashcardSelfGradePref = userPreferences?.flashcard_self_grade || "";
+  const practiceGridPref = userPreferences?.practice_grid || "";
   // The audio switch in Practice style and "No audio" change only session
   // storage, not the preferences: read it too, so both rebuild what's left.
   const audioThisSession = SessionStorage.isAudioExercisesEnabled();
-  const sessionConfigKey = `${isA0Ref.current}|${audioExercisesPref}|${audioThisSession}|${exerciseFamiliesPref}|${flashcardSelfGradePref}`;
+  const sessionConfigKey = `${isA0Ref.current}|${audioExercisesPref}|${audioThisSession}|${exerciseFamiliesPref}|${flashcardSelfGradePref}|${practiceGridPref}`;
   const sessionConfigKeyRef = useShadowRef(sessionConfigKey);
   const userPreferencesRef = useShadowRef(userPreferences);
   const isExerciseOverRef = useShadowRef(isExerciseOver);
@@ -213,13 +214,30 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       initializeExercisesForBookmarks(fetched.bookmarks, fetched.gen);
       return;
     }
-    // Changed from the gear mid-session: the exercises so far stay, including
-    // the one on screen, and the words still to come follow the new settings.
+    // Changed from the gear mid-session: the exercises so far stay, and the
+    // words still to come follow the new settings. The one on screen stays
+    // too, unless it is not answered yet and the new settings rule it out
+    // (typing switched off under a typing exercise).
     if (isA0Ref.current || !fullExerciseProgression) return;
     fetchedRef.current = { ...fetched, configKey: sessionConfigKey };
-    setFullExerciseProgression(
-      rebuildRemainingSession(fullExerciseProgression, currentIndexRef.current, buildForCurrentPreferences),
-    );
+    const index = currentIndexRef.current;
+    const current = fullExerciseProgression[index];
+    const currentAnswered =
+      isExerciseOverRef.current ||
+      (current?.bookmarks || []).some((bookmark) => bookmark.id in exerciseMessageForAPIRef.current);
+    const replaceCurrent =
+      Boolean(current?.exerciseType) &&
+      !currentAnswered &&
+      !fitsGrid(current.exerciseType, gridFromPreferences(userPreferencesRef.current));
+    const rebuilt = rebuildRemainingSession(fullExerciseProgression, index, buildForCurrentPreferences, {
+      replaceCurrent,
+    });
+    setFullExerciseProgression(rebuilt);
+    if (rebuilt[index] !== current) {
+      setCurrentBookmarksToStudy(rebuilt[index].bookmarks);
+      setSelectedExerciseBookmark(rebuilt[index].bookmarks[0]);
+      setSessionBuildId((id) => id + 1);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionConfigKey]);
 
@@ -261,8 +279,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     const { sequence, sprinkleOptions } = selectExerciseSequence({
       baseSequence: getExerciseSequenceType(),
       disabledTypes: disabledTypesRef.current,
-      enabledFamilies: parseExerciseFamilies(prefs?.exercise_families),
-      selfGradeFlashcards: prefs?.flashcard_self_grade === "true",
+      grid: gridFromPreferences(prefs),
     });
     return sprinkleRecallTests(
       assignBookmarksToExercises(bookmarks, sequence),
@@ -621,8 +638,9 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             .filter(Boolean)
             .join(" ") || undefined}
         >
-          {/* A0 sessions are all listening, whatever the practice style. */}
-          {!isA0Ref.current && !isSoftKeyboardOpen && (
+          {/* A0 sessions are all listening, whatever the practice style. The
+              gear stays while typing: it sits in the corner and takes no room. */}
+          {!isA0Ref.current && (
             <PracticeStyleGear
               open={isPracticeStyleOpen}
               onOpen={() => {

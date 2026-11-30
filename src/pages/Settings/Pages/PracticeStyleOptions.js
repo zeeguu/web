@@ -6,39 +6,34 @@ import SessionStorage from "../../../assorted/SessionStorage";
 import ToggleOption from "../../../components/Toggles/ToggleOption";
 import FullWidthErrorMsg from "../../../components/FullWidthErrorMsg.sc";
 import useBookmarkAutoPronounce from "../../../hooks/useBookmarkAutoPronounce";
+import { parseExerciseFamilies } from "../../../exercises/exerciseFamilies";
 import {
-  FAMILY_FLASHCARDS_MEANING,
-  FAMILY_FLASHCARDS_WORD,
-  FAMILY_MULTIPLE_CHOICE,
-  FAMILY_TYPING,
-  parseExerciseFamilies,
-  serializeExerciseFamilies,
-} from "../../../exercises/exerciseFamilies";
+  PRODUCE,
+  SENTENCES,
+  TAP,
+  TYPE,
+  UNDERSTAND,
+  WORDS,
+  gridFromFamilies,
+  parsePracticeGrid,
+  serializePracticeGrid,
+  isCompleteGrid,
+} from "../../../exercises/practiceGrid";
 import * as s from "./ReadingSettings.sc";
+import { SectionContainer, SectionHeading } from "./FeedPreferences.sc";
 
 const PREF_AUDIO_EXERCISES = "audio_exercises";
 const PREF_VARY_EXERCISE_CONTEXTS = "vary_exercise_contexts";
 const PREF_EXERCISE_FAMILIES = "exercise_families";
 const PREF_FLASHCARD_SELF_GRADE = "flashcard_self_grade";
+const PREF_PRACTICE_GRID = "practice_grid";
 const PRACTICE_CONFIG_KEY = "practice_config";
 
-const LabelTitle = styled.span`
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-`;
-
-const DirectionPill = styled.span`
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background-color: ${({ $active }) => ($active ? "rgba(255, 187, 84, 0.22)" : "var(--bg-tertiary)")};
-  color: ${({ $active }) => ($active ? "var(--text-primary)" : "var(--text-muted)")};
+// The sections as the cards of the other settings pages (Notifications).
+const SettingsCards = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 `;
 
 function shortLangCode(code, fallback) {
@@ -52,36 +47,22 @@ function parseStrictBool(value) {
   return null;
 }
 
-// Derive the 4 UI switches (3 practice formats + 1 cross-cutting typing switch)
-// from the stored `exercise_families` + `flashcard_self_grade` preferences.
-// Returns null until the API has sent valid `exercise_families`.
+// The learner's practice grid: as the api sends it, or (from an api that does
+// not send it yet) what their exercise families amount to. Null until the api
+// has sent either, so a web deploy ahead of the api never shows placebo toggles.
 function parsePracticeConfig(preferences) {
-  const families = parseExerciseFamilies(preferences?.[PREF_EXERCISE_FAMILIES]);
-  if (!families) return null;
-  const sentences = families.has(FAMILY_MULTIPLE_CHOICE) || families.has(FAMILY_TYPING);
-  const flashcardsMeaning = families.has(FAMILY_FLASHCARDS_MEANING);
-  const flashcardsWord = families.has(FAMILY_FLASHCARDS_WORD);
-  const selfGrade = parseStrictBool(preferences?.[PREF_FLASHCARD_SELF_GRADE]) === true;
-  const typing = !selfGrade && (!sentences || families.has(FAMILY_TYPING));
-  return { sentences, flashcardsMeaning, flashcardsWord, typing };
+  const grid = parsePracticeGrid(preferences?.[PREF_PRACTICE_GRID]);
+  if (grid) return grid;
+  if (!parseExerciseFamilies(preferences?.[PREF_EXERCISE_FAMILIES])) return null;
+  return gridFromFamilies(preferences[PREF_EXERCISE_FAMILIES], preferences[PREF_FLASHCARD_SELF_GRADE]);
 }
 
-function serializePracticeConfig(config) {
-  const families = new Set();
-  if (config.sentences) {
-    families.add(FAMILY_MULTIPLE_CHOICE);
-    if (config.typing) families.add(FAMILY_TYPING);
-  }
-  if (config.flashcardsMeaning) families.add(FAMILY_FLASHCARDS_MEANING);
-  if (config.flashcardsWord) families.add(FAMILY_FLASHCARDS_WORD);
+function cachedPracticeConfig(preferences) {
   return {
-    [PREF_EXERCISE_FAMILIES]: serializeExerciseFamilies(families),
-    [PREF_FLASHCARD_SELF_GRADE]: config.typing ? "false" : "true",
+    [PREF_PRACTICE_GRID]: preferences?.[PREF_PRACTICE_GRID],
+    [PREF_EXERCISE_FAMILIES]: preferences?.[PREF_EXERCISE_FAMILIES],
+    [PREF_FLASHCARD_SELF_GRADE]: preferences?.[PREF_FLASHCARD_SELF_GRADE],
   };
-}
-
-function enabledFormatCount(config) {
-  return Number(config.sentences) + Number(config.flashcardsMeaning) + Number(config.flashcardsWord);
 }
 
 function isServerAudioEnabled(preferences) {
@@ -116,6 +97,9 @@ export default function PracticeStyleOptions() {
   );
   const [practiceConfig, setPracticeConfig] = useState(() => parsePracticeConfig(userPreferences));
   const [saveError, setSaveError] = useState(false);
+  // The grid as the learner has switched it, while it leaves both of a pair
+  // off; such a grid is shown but not saved (null otherwise).
+  const [unsavedGrid, setUnsavedGrid] = useState(null);
   const [autoPronounceBookmark, , toggleAutoPronounceState] = useBookmarkAutoPronounce();
 
   const mountedRef = useRef(true);
@@ -139,10 +123,7 @@ export default function PracticeStyleOptions() {
     },
     [PRACTICE_CONFIG_KEY]: {
       value: parsePracticeConfig(userPreferences),
-      cached: {
-        [PREF_EXERCISE_FAMILIES]: userPreferences?.[PREF_EXERCISE_FAMILIES],
-        [PREF_FLASHCARD_SELF_GRADE]: userPreferences?.[PREF_FLASHCARD_SELF_GRADE],
-      },
+      cached: cachedPracticeConfig(userPreferences),
     },
     [PREF_AUDIO_EXERCISES]: {
       serverOn: isServerAudioEnabled(userPreferences),
@@ -195,16 +176,10 @@ export default function PracticeStyleOptions() {
           setPracticeConfig(config);
           confirmedRef.current[PRACTICE_CONFIG_KEY] = {
             value: config,
-            cached: {
-              [PREF_EXERCISE_FAMILIES]: preferences[PREF_EXERCISE_FAMILIES],
-              [PREF_FLASHCARD_SELF_GRADE]: preferences[PREF_FLASHCARD_SELF_GRADE],
-            },
+            cached: cachedPracticeConfig(preferences),
           };
-          if (preferences[PREF_EXERCISE_FAMILIES] !== undefined) {
-            updates[PREF_EXERCISE_FAMILIES] = preferences[PREF_EXERCISE_FAMILIES];
-          }
-          if (preferences[PREF_FLASHCARD_SELF_GRADE] !== undefined) {
-            updates[PREF_FLASHCARD_SELF_GRADE] = preferences[PREF_FLASHCARD_SELF_GRADE];
+          for (const [key, value] of Object.entries(cachedPracticeConfig(preferences))) {
+            if (value !== undefined) updates[key] = value;
           }
         }
         if (setUserPreferences && Object.keys(updates).length > 0) {
@@ -267,13 +242,22 @@ export default function PracticeStyleOptions() {
     );
   }
 
-  function handleUpdatePracticeConfig(field, nextValue) {
+  function handleTogglePracticeChoice(choice) {
     if (!practiceConfig) return;
-    const nextConfig = { ...practiceConfig, [field]: nextValue };
-    // Always keep at least one practice format enabled so sessions are never empty.
-    if (enabledFormatCount(nextConfig) === 0) return;
+    const shown = unsavedGrid || practiceConfig;
+    const nextConfig = { ...shown, [choice]: !shown[choice] };
+    // Both of a pair off would leave sessions empty: shown, said so in red,
+    // and not saved until one is back on.
+    if (!isCompleteGrid(nextConfig)) {
+      setUnsavedGrid(nextConfig);
+      return;
+    }
+    setUnsavedGrid(null);
+    if (serializePracticeGrid(nextConfig) === serializePracticeGrid(practiceConfig)) return;
 
-    const payload = serializePracticeConfig(nextConfig);
+    // The api translates the grid into exercise_families for app builds that
+    // only know those.
+    const payload = { [PREF_PRACTICE_GRID]: serializePracticeGrid(nextConfig) };
     const seq = ++saveSeqRef.current[PRACTICE_CONFIG_KEY];
 
     touchedKeysRef.current.add(PRACTICE_CONFIG_KEY);
@@ -292,7 +276,7 @@ export default function PracticeStyleOptions() {
       () => {
         if (saveSeqRef.current[PRACTICE_CONFIG_KEY] !== seq) return;
         const confirmed = confirmedRef.current[PRACTICE_CONFIG_KEY];
-        updateCachedPreferences(confirmed.cached, payload);
+        updateCachedPreferences({ [PREF_PRACTICE_GRID]: confirmed.cached[PREF_PRACTICE_GRID] }, payload);
         if (!mountedRef.current) return;
         setPracticeConfig(confirmed.value);
         setSaveError(true);
@@ -345,7 +329,7 @@ export default function PracticeStyleOptions() {
   const learnedCode = shortLangCode(userDetails?.learned_language, "L2");
   const nativeCode = shortLangCode(userDetails?.native_language, "L1");
 
-  function renderToggle({ key, label, description, checked, onToggle, tag }) {
+  function renderToggle({ key, label, description, checked, onToggle }) {
     return (
       <s.OptionRow key={key}>
         <ToggleOption
@@ -354,16 +338,7 @@ export default function PracticeStyleOptions() {
           className={checked ? "selected" : ""}
           label={
             <s.OptionText>
-              <s.OptionLabel>
-                <LabelTitle>
-                  <span>{label}</span>
-                  {tag && (
-                    <DirectionPill aria-hidden="true" $active={checked}>
-                      {tag}
-                    </DirectionPill>
-                  )}
-                </LabelTitle>
-              </s.OptionLabel>
+              <s.OptionLabel>{label}</s.OptionLabel>
               <s.OptionDescription>{description}</s.OptionDescription>
             </s.OptionText>
           }
@@ -372,86 +347,83 @@ export default function PracticeStyleOptions() {
     );
   }
 
+  // A question in a card of its own, its two answers as toggles like the
+  // ones below.
+  function renderQuestion(question, choices) {
+    const shown = unsavedGrid || practiceConfig;
+    const bothOff = choices.every(([choice]) => !shown[choice]);
+    return (
+      <SectionContainer role="group" aria-label={question}>
+        <SectionHeading>{question}</SectionHeading>
+        {choices.map(([choice, label, description]) =>
+          renderToggle({
+            key: choice,
+            label,
+            description,
+            checked: shown[choice],
+            onToggle: () => handleTogglePracticeChoice(choice),
+          }),
+        )}
+        {bothOff && <FullWidthErrorMsg role="alert">You need at least one turned on.</FullWidthErrorMsg>}
+      </SectionContainer>
+    );
+  }
+
   return (
     <s.PageBody>
-      {practiceConfig !== null && (
-        <s.Section>
-          <s.SectionHeader>What to practice</s.SectionHeader>
-          {renderToggle({
-            key: "sentences",
-            label: "In sentences",
-            description: "Practice words inside sentences with multiple choice, matching, and blanks.",
-            checked: practiceConfig.sentences,
-            onToggle: (next) => handleUpdatePracticeConfig("sentences", next),
-          })}
-          {renderToggle({
-            key: "flashcards-meaning",
-            label: "Flashcards: word → meaning",
-            description: 'See the word alone and recall its meaning ("What does this mean?").',
-            tag: `${learnedCode} → ${nativeCode}`,
-            checked: practiceConfig.flashcardsMeaning,
-            onToggle: (next) => handleUpdatePracticeConfig("flashcardsMeaning", next),
-          })}
-          {renderToggle({
-            key: "flashcards-word",
-            label: "Flashcards: meaning → word",
-            description: 'See the meaning alone and recall the word ("How do you say this?").',
-            tag: `${nativeCode} → ${learnedCode}`,
-            checked: practiceConfig.flashcardsWord,
-            onToggle: (next) => handleUpdatePracticeConfig("flashcardsWord", next),
-          })}
-          {enabledFormatCount(practiceConfig) === 1 && (
-            <s.SizeDescription>At least one practice format must stay on.</s.SizeDescription>
-          )}
-        </s.Section>
-      )}
+      <SettingsCards>
+        {practiceConfig !== null && (
+          <>
+            {renderQuestion("Where do you see the word?", [
+              [SENTENCES, "In sentences", "The word inside an example sentence."],
+              [WORDS, "On their own", "Matching and flashcards."],
+            ])}
+            {renderQuestion("What skill do you want to practice?", [
+              [UNDERSTAND, "Understand", `${learnedCode} → ${nativeCode}: see the word, find its meaning.`],
+              [PRODUCE, "Produce", `${nativeCode} → ${learnedCode}: see the meaning, find the word.`],
+            ])}
+            {renderQuestion("How do you answer?", [
+              [TAP, "Tapping", "Choose from options, or flip a card."],
+              [TYPE, "Typing", "Write the answer."],
+            ])}
+          </>
+        )}
 
-      <s.Section>
-        <s.SectionHeader>Input &amp; audio</s.SectionHeader>
-        {practiceConfig !== null &&
-          renderToggle({
-            key: "typing-exercises",
-            label: "Typing exercises",
-            description:
-              "Type answers in blanks and flashcards. Turn off for tap-only practice and flip cards.",
-            checked: practiceConfig.typing,
-            onToggle: (next) => handleUpdatePracticeConfig("typing", next),
-          })}
-        {renderToggle({
-          key: "audio-exercises",
-          label: audioTemporarilyDisabled
-            ? "Include audio exercises (Temporarily disabled)"
-            : "Include audio exercises",
-          description: "Include listening and dictation exercises in your practice sessions.",
-          checked: audioChecked,
-          onToggle: handleToggleAudioExercises,
-        })}
-      </s.Section>
-
-      {varyExerciseContexts !== null && (
-        <s.Section>
-          <s.SectionHeader>Example sentences</s.SectionHeader>
+        <SectionContainer>
+          <SectionHeading>Sound</SectionHeading>
           {renderToggle({
-            key: "vary-contexts",
-            label: "Vary example sentences",
-            description:
-              "Show a different example sentence each time you practice a word, so you learn the word itself rather than memorizing one sentence.",
-            checked: varyExerciseContexts,
-            onToggle: handleToggleVaryContexts,
+            key: "audio-exercises",
+            label: audioTemporarilyDisabled
+              ? "Include audio exercises (Temporarily disabled)"
+              : "Include audio exercises",
+            description: "Include listening and dictation exercises in your practice sessions.",
+            checked: audioChecked,
+            onToggle: handleToggleAudioExercises,
           })}
-        </s.Section>
-      )}
+          {renderToggle({
+            key: "auto-pronounce",
+            label: "Auto-pronounce words",
+            description: "Play the pronunciation automatically after you complete an exercise.",
+            checked: Boolean(autoPronounceBookmark),
+            onToggle: toggleAutoPronounceState,
+          })}
+        </SectionContainer>
 
-      <s.Section>
-        <s.SectionHeader>Pronunciation</s.SectionHeader>
-        {renderToggle({
-          key: "auto-pronounce",
-          label: "Auto-pronounce words",
-          description: "Play the pronunciation automatically after you complete an exercise.",
-          checked: Boolean(autoPronounceBookmark),
-          onToggle: toggleAutoPronounceState,
-        })}
-      </s.Section>
+        {/* Only when the api sends the preference. */}
+        {varyExerciseContexts !== null && (
+          <SectionContainer>
+            <SectionHeading>Other</SectionHeading>
+            {renderToggle({
+              key: "vary-contexts",
+              label: "Vary example sentences",
+              description:
+                "Show a different example sentence each time you practice a word, so you learn the word itself rather than memorizing one sentence.",
+              checked: varyExerciseContexts,
+              onToggle: handleToggleVaryContexts,
+            })}
+          </SectionContainer>
+        )}
+      </SettingsCards>
 
       {saveError && <FullWidthErrorMsg>Couldn't save your preference. Please try again.</FullWidthErrorMsg>}
     </s.PageBody>

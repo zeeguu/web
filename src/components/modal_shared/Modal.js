@@ -1,6 +1,7 @@
 import * as s from "./Modal.sc";
 import ModalMui from "@mui/material/Modal";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import useSwipeDownToDismiss from "./useSwipeDownToDismiss";
 
 export default function Modal({
   children,
@@ -28,14 +29,30 @@ export default function Modal({
   // swipe-to-dismiss, so the backdrop leaves WITH the card instead of being
   // left behind for a frame after it has flown off).
   backdropStyle,
+  // Opt-in, with bottomSheetOnMobile: on phones a grab handle at the top and
+  // swipe down to close, in place of the small X.
+  swipeDownOnMobile = false,
 }) {
+  const isPhone = typeof window !== "undefined" && window.innerWidth <= 576;
+  const swipeable = swipeDownOnMobile && bottomSheetOnMobile && isPhone;
+  const swipe = useSwipeDownToDismiss(onClose, { enabled: swipeable, open });
+  const content = swipeable ? (
+    <>
+      <s.GrabStrip {...swipe.handleHandlers}>
+        <s.GrabHandle aria-hidden="true" />
+      </s.GrabStrip>
+      <s.SwipeArea {...swipe.contentHandlers}>{children}</s.SwipeArea>
+    </>
+  ) : (
+    children
+  );
   return (
     <ModalMui
       open={open}
       onClose={onClose}
       slotProps={{
         backdrop: {
-          style: backdropStyle,
+          style: swipeable ? { ...swipe.backdropStyle, ...backdropStyle } : backdropStyle,
           sx: darkerBackdrop
             ? {
                 backgroundColor: "rgba(0, 0, 0, 0.78)",
@@ -54,14 +71,15 @@ export default function Modal({
       }}
     >
       <s.ModalWrapper
-        style={wrapperStyle}
+        style={swipeable ? { ...swipe.wrapperStyle, ...wrapperStyle } : wrapperStyle}
+        data-sheet-scroller
         $bg={wrapperBackgroundColor}
         $bottomSheetOnMobile={bottomSheetOnMobile}
         $flushBottom={flushBottom}
         $animateIn={animateIn}
       >
-        {children}
-        {!hideCloseButton && (
+        {content}
+        {!hideCloseButton && !swipeable && (
           <s.CloseButton aria-label="Close Modal" onClick={onClose}>
             <CloseRoundedIcon fontSize="medium" />
           </s.CloseButton>

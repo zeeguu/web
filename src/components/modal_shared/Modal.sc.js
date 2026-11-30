@@ -98,6 +98,30 @@ const ModalWrapper = styled(Box)`
     `}
 `;
 
+// The top of a swipeable sheet: a strip the finger can grab, bleeding into the
+// sheet's top padding, with the usual pill in the middle.
+const GrabStrip = styled.div`
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 28px;
+  margin: -20px -16px 4px;
+  touch-action: none;
+`;
+
+const GrabHandle = styled.div`
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-color);
+`;
+
+// Lets the content's touches reach the swipe without boxing it in.
+const SwipeArea = styled.div`
+  display: contents;
+`;
+
 const Strong = styled.span`
   margin: 0;
   display: inline;
@@ -126,4 +150,4 @@ const ExternalLink = styled.a`
   }
 `;
 
-export { ModalWrapper, CloseButton, ExternalLink, Strong };
+export { ModalWrapper, CloseButton, ExternalLink, Strong, GrabStrip, GrabHandle, SwipeArea };
