@@ -8,6 +8,7 @@ import {
   NextLessonLabel,
   NextLessonSubject,
   ChangeLink,
+  QuietChevron,
   InlineLine,
   InlineSubject,
   InlineChange,
@@ -52,10 +53,9 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // without a lesson, where it sits between a heading and the Generate button
 // and a card competed with that button. No "Next:" before the subject: right
 // above "Generate now" it is plain what the subject is for.
-// lead: words before the subject, for the inline line under a lesson not yet
-// finished ("Daily lessons:"): there it sits under another lesson's title, so
-// it needs saying whose subject it is. Smaller there, as a side note; the card
-// comes once the lesson is finished.
+// quiet: before the current lesson is finished, the row is the setting, so
+// it says "Daily lessons", has no box and only a chevron: the same row as the
+// card it becomes once the lesson is finished, minus the emphasis.
 //
 // waiting: this lesson is unfinished and new ones are held until it is
 // listened to (the API's `paused`), so the next one comes after this one.
@@ -68,14 +68,13 @@ export default function NextLessonRow({
   waiting = false,
   nextDate = null,
   inline = false,
-  lead = null,
+  quiet = false,
 }) {
   const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
   if (inline) {
     return (
-      <InlineLine $quiet={!!lead}>
-        {lead && <>{lead} </>}
-        <InlineSubject $quiet={!!lead}>{label}</InlineSubject> ·{" "}
+      <InlineLine>
+        <InlineSubject>{label}</InlineSubject> ·{" "}
         <InlineChange type="button" onClick={onClick} aria-label={`Change the next lesson: ${label}`}>
           Change
         </InlineChange>
@@ -83,17 +82,29 @@ export default function NextLessonRow({
     );
   }
   return (
-    <NextLessonButton type="button" $done={done} onClick={onClick} aria-label={`Next lesson: ${label}. Change`}>
+    <NextLessonButton
+      type="button"
+      $done={done}
+      $quiet={quiet}
+      onClick={onClick}
+      aria-label={quiet ? `Daily lessons: ${label}. Change` : `Next lesson: ${label}. Change`}
+    >
       <NextLessonText>
         <NextLessonLabel>
-          {done ? comingUpLabel(nextDate) : waiting ? "After this one" : "Next lesson"}
+          {done ? comingUpLabel(nextDate) : quiet ? "Daily lessons" : waiting ? "After this one" : "Next lesson"}
         </NextLessonLabel>
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
       </NextLessonText>
-      <ChangeLink>
-        Change
-        <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
-      </ChangeLink>
+      {quiet ? (
+        <QuietChevron>
+          <ChevronRightRoundedIcon style={{ fontSize: "1.4rem" }} />
+        </QuietChevron>
+      ) : (
+        <ChangeLink>
+          Change
+          <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
+        </ChangeLink>
+      )}
     </NextLessonButton>
   );
 }

@@ -59,11 +59,10 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
 
   // Under the player: the daily lessons' saved subject (nextLesson), not this
   // lesson's topic, and a way to change it (the dialog). Before this lesson is
-  // finished that is the setting, so one quiet line names it so:
-  // "Daily lessons: <subject> · Change". Once it is finished, the next lesson
-  // is what matters: the card, saying when it comes (the API's
-  // next_lesson_date). With daily lessons off nothing comes by itself, so
-  // then it stays the quiet line.
+  // finished that is the setting: the row with no box, "Daily lessons" over
+  // the subject. Once it is finished, the next lesson is what matters: the
+  // same row in its box, saying when it comes (the API's next_lesson_date).
+  // With daily lessons off nothing comes by itself, so then it stays quiet.
   const dailyOn = lessonData.subscription_status !== "off";
   const done = dailyOn && !!lessonData.is_completed;
   const footer = (
@@ -83,8 +82,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
             type={nextLesson.type}
             subject={nextLesson.subject}
             a0={nextLesson.a0}
-            inline
-            lead="Daily lessons:"
+            quiet
             onClick={onChangeTopic}
           />
         ))}

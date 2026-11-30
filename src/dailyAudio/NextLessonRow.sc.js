@@ -3,6 +3,8 @@ import { zeeguuOrange } from "../components/colors";
 
 // The whole row is the button: a big tap target on a phone. $done: the
 // current lesson is finished, so what comes next is the thing to look at.
+// $quiet: the same row with no box, before the lesson is finished; it gets
+// its box when it becomes $done, so it reads as one element waking up.
 export const NextLessonButton = styled.button`
   display: flex;
   align-items: center;
@@ -12,9 +14,10 @@ export const NextLessonButton = styled.button`
   margin: 0 auto;
   padding: ${({ $done }) => ($done ? "1rem" : "0.75rem 1rem")};
   box-sizing: border-box;
-  border: ${({ $done }) => ($done ? `2px solid ${zeeguuOrange}` : "1px solid var(--border-light)")};
+  border: ${({ $done, $quiet }) =>
+    $done ? `2px solid ${zeeguuOrange}` : $quiet ? "1px solid transparent" : "1px solid var(--border-light)"};
   border-radius: 12px;
-  background: var(--bg-secondary);
+  background: ${({ $quiet }) => ($quiet ? "transparent" : "var(--bg-secondary)")};
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -51,6 +54,13 @@ export const NextLessonSubject = styled.span`
   overflow: hidden;
 `;
 
+// Only the chevron, on the quiet row: the whole row is the button
+export const QuietChevron = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
+`;
+
 export const ChangeLink = styled.span`
   display: inline-flex;
   align-items: center;
@@ -61,18 +71,15 @@ export const ChangeLink = styled.span`
 `;
 
 // inline: one sentence under a heading, on the screens without a lesson
-// $quiet: under a lesson not yet finished, where it is a side note: smaller,
-// and centred in the full width rather than in a narrow column
 export const InlineLine = styled.p`
-  margin: ${({ $quiet }) => ($quiet ? "0 auto" : "0 0 32px")};
-  max-width: ${({ $quiet }) => ($quiet ? "none" : "300px")};
-  font-size: ${({ $quiet }) => ($quiet ? "0.9rem" : "inherit")};
+  margin: 0 0 32px;
+  max-width: 300px;
   color: var(--text-secondary);
 `;
 
 export const InlineSubject = styled.span`
   color: var(--text-primary);
-  font-weight: ${({ $quiet }) => ($quiet ? 500 : 600)};
+  font-weight: 600;
 `;
 
 export const InlineChange = styled.button`
