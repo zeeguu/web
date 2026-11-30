@@ -23,7 +23,7 @@ import NextNavigation from "./exerciseTypes/NextNavigation";
 import { SpeechContext } from "../contexts/SpeechContext";
 import { EXTENDED_SEQUENCE, EXTENDED_SEQUENCE_NO_AUDIO } from "./exerciseSequenceTypes";
 import { fetchDisabledExerciseTypes } from "./disabledExerciseTypes";
-import { parseExerciseFamilies, selectExerciseSequence } from "./exerciseFamilies";
+import { gridFromPreferences, selectExerciseSequence } from "./practiceGrid";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { ExercisesCounterContext } from "./ExercisesCounterContext";
 import useShadowRef from "../hooks/useShadowRef";
@@ -183,10 +183,11 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   const audioExercisesPref = userPreferences?.audio_exercises || "";
   const exerciseFamiliesPref = userPreferences?.exercise_families || "";
   const flashcardSelfGradePref = userPreferences?.flashcard_self_grade || "";
+  const practiceGridPref = userPreferences?.practice_grid || "";
   // The audio switch in Practice style and "No audio" change only session
   // storage, not the preferences: read it too, so both rebuild what's left.
   const audioThisSession = SessionStorage.isAudioExercisesEnabled();
-  const sessionConfigKey = `${isA0Ref.current}|${audioExercisesPref}|${audioThisSession}|${exerciseFamiliesPref}|${flashcardSelfGradePref}`;
+  const sessionConfigKey = `${isA0Ref.current}|${audioExercisesPref}|${audioThisSession}|${exerciseFamiliesPref}|${flashcardSelfGradePref}|${practiceGridPref}`;
   const sessionConfigKeyRef = useShadowRef(sessionConfigKey);
   const userPreferencesRef = useShadowRef(userPreferences);
   const isExerciseOverRef = useShadowRef(isExerciseOver);
@@ -261,8 +262,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     const { sequence, sprinkleOptions } = selectExerciseSequence({
       baseSequence: getExerciseSequenceType(),
       disabledTypes: disabledTypesRef.current,
-      enabledFamilies: parseExerciseFamilies(prefs?.exercise_families),
-      selfGradeFlashcards: prefs?.flashcard_self_grade === "true",
+      grid: gridFromPreferences(prefs),
     });
     return sprinkleRecallTests(
       assignBookmarksToExercises(bookmarks, sequence),

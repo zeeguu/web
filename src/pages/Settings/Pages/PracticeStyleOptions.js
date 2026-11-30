@@ -6,39 +6,57 @@ import SessionStorage from "../../../assorted/SessionStorage";
 import ToggleOption from "../../../components/Toggles/ToggleOption";
 import FullWidthErrorMsg from "../../../components/FullWidthErrorMsg.sc";
 import useBookmarkAutoPronounce from "../../../hooks/useBookmarkAutoPronounce";
+import { parseExerciseFamilies } from "../../../exercises/exerciseFamilies";
 import {
-  FAMILY_FLASHCARDS_MEANING,
-  FAMILY_FLASHCARDS_WORD,
-  FAMILY_MULTIPLE_CHOICE,
-  FAMILY_TYPING,
-  parseExerciseFamilies,
-  serializeExerciseFamilies,
-} from "../../../exercises/exerciseFamilies";
+  PRODUCE,
+  SENTENCES,
+  TAP,
+  TYPE,
+  UNDERSTAND,
+  WORDS,
+  describePracticeGrid,
+  gridFromFamilies,
+  parsePracticeGrid,
+  serializePracticeGrid,
+  toggleGridChoice,
+} from "../../../exercises/practiceGrid";
+import Tag from "../../_pages_shared/Tag.sc";
 import * as s from "./ReadingSettings.sc";
 
 const PREF_AUDIO_EXERCISES = "audio_exercises";
 const PREF_VARY_EXERCISE_CONTEXTS = "vary_exercise_contexts";
 const PREF_EXERCISE_FAMILIES = "exercise_families";
 const PREF_FLASHCARD_SELF_GRADE = "flashcard_self_grade";
+const PREF_PRACTICE_GRID = "practice_grid";
 const PRACTICE_CONFIG_KEY = "practice_config";
 
-const LabelTitle = styled.span`
-  display: inline-flex;
-  align-items: center;
+// One row per choice of the practice grid: what it is about, and its two chips.
+const GridRow = styled.div`
+  display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  margin-bottom: 0.6em;
 `;
 
-const DirectionPill = styled.span`
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background-color: ${({ $active }) => ($active ? "rgba(255, 187, 84, 0.22)" : "var(--bg-tertiary)")};
-  color: ${({ $active }) => ($active ? "var(--text-primary)" : "var(--text-muted)")};
+const GridRowLabel = styled.span`
+  min-width: 6rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+`;
+
+const GridChips = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+`;
+
+const GridSummary = styled.p`
+  margin: 0.4em 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
 `;
 
 function shortLangCode(code, fallback) {
@@ -52,36 +70,22 @@ function parseStrictBool(value) {
   return null;
 }
 
-// Derive the 4 UI switches (3 practice formats + 1 cross-cutting typing switch)
-// from the stored `exercise_families` + `flashcard_self_grade` preferences.
-// Returns null until the API has sent valid `exercise_families`.
+// The learner's practice grid: as the api sends it, or (from an api that does
+// not send it yet) what their exercise families amount to. Null until the api
+// has sent either, so a web deploy ahead of the api never shows placebo chips.
 function parsePracticeConfig(preferences) {
-  const families = parseExerciseFamilies(preferences?.[PREF_EXERCISE_FAMILIES]);
-  if (!families) return null;
-  const sentences = families.has(FAMILY_MULTIPLE_CHOICE) || families.has(FAMILY_TYPING);
-  const flashcardsMeaning = families.has(FAMILY_FLASHCARDS_MEANING);
-  const flashcardsWord = families.has(FAMILY_FLASHCARDS_WORD);
-  const selfGrade = parseStrictBool(preferences?.[PREF_FLASHCARD_SELF_GRADE]) === true;
-  const typing = !selfGrade && (!sentences || families.has(FAMILY_TYPING));
-  return { sentences, flashcardsMeaning, flashcardsWord, typing };
+  const grid = parsePracticeGrid(preferences?.[PREF_PRACTICE_GRID]);
+  if (grid) return grid;
+  if (!parseExerciseFamilies(preferences?.[PREF_EXERCISE_FAMILIES])) return null;
+  return gridFromFamilies(preferences[PREF_EXERCISE_FAMILIES], preferences[PREF_FLASHCARD_SELF_GRADE]);
 }
 
-function serializePracticeConfig(config) {
-  const families = new Set();
-  if (config.sentences) {
-    families.add(FAMILY_MULTIPLE_CHOICE);
-    if (config.typing) families.add(FAMILY_TYPING);
-  }
-  if (config.flashcardsMeaning) families.add(FAMILY_FLASHCARDS_MEANING);
-  if (config.flashcardsWord) families.add(FAMILY_FLASHCARDS_WORD);
+function cachedPracticeConfig(preferences) {
   return {
-    [PREF_EXERCISE_FAMILIES]: serializeExerciseFamilies(families),
-    [PREF_FLASHCARD_SELF_GRADE]: config.typing ? "false" : "true",
+    [PREF_PRACTICE_GRID]: preferences?.[PREF_PRACTICE_GRID],
+    [PREF_EXERCISE_FAMILIES]: preferences?.[PREF_EXERCISE_FAMILIES],
+    [PREF_FLASHCARD_SELF_GRADE]: preferences?.[PREF_FLASHCARD_SELF_GRADE],
   };
-}
-
-function enabledFormatCount(config) {
-  return Number(config.sentences) + Number(config.flashcardsMeaning) + Number(config.flashcardsWord);
 }
 
 function isServerAudioEnabled(preferences) {
@@ -116,6 +120,7 @@ export default function PracticeStyleOptions() {
   );
   const [practiceConfig, setPracticeConfig] = useState(() => parsePracticeConfig(userPreferences));
   const [saveError, setSaveError] = useState(false);
+  const [lastChoiceRefused, setLastChoiceRefused] = useState(false);
   const [autoPronounceBookmark, , toggleAutoPronounceState] = useBookmarkAutoPronounce();
 
   const mountedRef = useRef(true);
@@ -139,10 +144,7 @@ export default function PracticeStyleOptions() {
     },
     [PRACTICE_CONFIG_KEY]: {
       value: parsePracticeConfig(userPreferences),
-      cached: {
-        [PREF_EXERCISE_FAMILIES]: userPreferences?.[PREF_EXERCISE_FAMILIES],
-        [PREF_FLASHCARD_SELF_GRADE]: userPreferences?.[PREF_FLASHCARD_SELF_GRADE],
-      },
+      cached: cachedPracticeConfig(userPreferences),
     },
     [PREF_AUDIO_EXERCISES]: {
       serverOn: isServerAudioEnabled(userPreferences),
@@ -195,16 +197,10 @@ export default function PracticeStyleOptions() {
           setPracticeConfig(config);
           confirmedRef.current[PRACTICE_CONFIG_KEY] = {
             value: config,
-            cached: {
-              [PREF_EXERCISE_FAMILIES]: preferences[PREF_EXERCISE_FAMILIES],
-              [PREF_FLASHCARD_SELF_GRADE]: preferences[PREF_FLASHCARD_SELF_GRADE],
-            },
+            cached: cachedPracticeConfig(preferences),
           };
-          if (preferences[PREF_EXERCISE_FAMILIES] !== undefined) {
-            updates[PREF_EXERCISE_FAMILIES] = preferences[PREF_EXERCISE_FAMILIES];
-          }
-          if (preferences[PREF_FLASHCARD_SELF_GRADE] !== undefined) {
-            updates[PREF_FLASHCARD_SELF_GRADE] = preferences[PREF_FLASHCARD_SELF_GRADE];
+          for (const [key, value] of Object.entries(cachedPracticeConfig(preferences))) {
+            if (value !== undefined) updates[key] = value;
           }
         }
         if (setUserPreferences && Object.keys(updates).length > 0) {
@@ -267,13 +263,19 @@ export default function PracticeStyleOptions() {
     );
   }
 
-  function handleUpdatePracticeConfig(field, nextValue) {
+  function handleTogglePracticeChoice(choice) {
     if (!practiceConfig) return;
-    const nextConfig = { ...practiceConfig, [field]: nextValue };
-    // Always keep at least one practice format enabled so sessions are never empty.
-    if (enabledFormatCount(nextConfig) === 0) return;
+    // At least one of each two stays on, so sessions are never empty.
+    const nextConfig = toggleGridChoice(practiceConfig, choice);
+    if (!nextConfig) {
+      setLastChoiceRefused(true);
+      return;
+    }
+    setLastChoiceRefused(false);
 
-    const payload = serializePracticeConfig(nextConfig);
+    // The api translates the grid into exercise_families for app builds that
+    // only know those.
+    const payload = { [PREF_PRACTICE_GRID]: serializePracticeGrid(nextConfig) };
     const seq = ++saveSeqRef.current[PRACTICE_CONFIG_KEY];
 
     touchedKeysRef.current.add(PRACTICE_CONFIG_KEY);
@@ -292,7 +294,7 @@ export default function PracticeStyleOptions() {
       () => {
         if (saveSeqRef.current[PRACTICE_CONFIG_KEY] !== seq) return;
         const confirmed = confirmedRef.current[PRACTICE_CONFIG_KEY];
-        updateCachedPreferences(confirmed.cached, payload);
+        updateCachedPreferences({ [PREF_PRACTICE_GRID]: confirmed.cached[PREF_PRACTICE_GRID] }, payload);
         if (!mountedRef.current) return;
         setPracticeConfig(confirmed.value);
         setSaveError(true);
@@ -345,7 +347,7 @@ export default function PracticeStyleOptions() {
   const learnedCode = shortLangCode(userDetails?.learned_language, "L2");
   const nativeCode = shortLangCode(userDetails?.native_language, "L1");
 
-  function renderToggle({ key, label, description, checked, onToggle, tag }) {
+  function renderToggle({ key, label, description, checked, onToggle }) {
     return (
       <s.OptionRow key={key}>
         <ToggleOption
@@ -354,16 +356,7 @@ export default function PracticeStyleOptions() {
           className={checked ? "selected" : ""}
           label={
             <s.OptionText>
-              <s.OptionLabel>
-                <LabelTitle>
-                  <span>{label}</span>
-                  {tag && (
-                    <DirectionPill aria-hidden="true" $active={checked}>
-                      {tag}
-                    </DirectionPill>
-                  )}
-                </LabelTitle>
-              </s.OptionLabel>
+              <s.OptionLabel>{label}</s.OptionLabel>
               <s.OptionDescription>{description}</s.OptionDescription>
             </s.OptionText>
           }
@@ -372,51 +365,55 @@ export default function PracticeStyleOptions() {
     );
   }
 
+  function renderChoiceRow(label, choices) {
+    const chips = choices.map(([choice, chipLabel]) => {
+      const on = practiceConfig[choice];
+      return (
+        <Tag
+          key={choice}
+          type="button"
+          className={on ? "small selected" : "small"}
+          aria-pressed={on}
+          onClick={() => handleTogglePracticeChoice(choice)}
+        >
+          {chipLabel}
+        </Tag>
+      );
+    });
+    return (
+      <GridRow role="group" aria-label={label}>
+        <GridRowLabel>{label}</GridRowLabel>
+        <GridChips>{chips}</GridChips>
+      </GridRow>
+    );
+  }
+
   return (
     <s.PageBody>
       {practiceConfig !== null && (
         <s.Section>
           <s.SectionHeader>What to practice</s.SectionHeader>
-          {renderToggle({
-            key: "sentences",
-            label: "In sentences",
-            description: "Practice words inside sentences with multiple choice, matching, and blanks.",
-            checked: practiceConfig.sentences,
-            onToggle: (next) => handleUpdatePracticeConfig("sentences", next),
-          })}
-          {renderToggle({
-            key: "flashcards-meaning",
-            label: "Flashcards: word → meaning",
-            description: 'See the word alone and recall its meaning ("What does this mean?").',
-            tag: `${learnedCode} → ${nativeCode}`,
-            checked: practiceConfig.flashcardsMeaning,
-            onToggle: (next) => handleUpdatePracticeConfig("flashcardsMeaning", next),
-          })}
-          {renderToggle({
-            key: "flashcards-word",
-            label: "Flashcards: meaning → word",
-            description: 'See the meaning alone and recall the word ("How do you say this?").',
-            tag: `${nativeCode} → ${learnedCode}`,
-            checked: practiceConfig.flashcardsWord,
-            onToggle: (next) => handleUpdatePracticeConfig("flashcardsWord", next),
-          })}
-          {enabledFormatCount(practiceConfig) === 1 && (
-            <s.SizeDescription>At least one practice format must stay on.</s.SizeDescription>
-          )}
+          {renderChoiceRow("Words", [
+            [SENTENCES, "In sentences"],
+            [WORDS, "On their own"],
+          ])}
+          {renderChoiceRow("Direction", [
+            [UNDERSTAND, `Understand ${learnedCode} → ${nativeCode}`],
+            [PRODUCE, `Produce ${nativeCode} → ${learnedCode}`],
+          ])}
+          {renderChoiceRow("Answer by", [
+            [TAP, "Tapping"],
+            [TYPE, "Typing"],
+          ])}
+          <GridSummary aria-live="polite">
+            You'll get: {describePracticeGrid(practiceConfig, learnedCode, nativeCode)}
+          </GridSummary>
+          {lastChoiceRefused && <s.SizeDescription>Keep at least one choice on in each row.</s.SizeDescription>}
         </s.Section>
       )}
 
       <s.Section>
-        <s.SectionHeader>Input &amp; audio</s.SectionHeader>
-        {practiceConfig !== null &&
-          renderToggle({
-            key: "typing-exercises",
-            label: "Typing exercises",
-            description:
-              "Type answers in blanks and flashcards. Turn off for tap-only practice and flip cards.",
-            checked: practiceConfig.typing,
-            onToggle: (next) => handleUpdatePracticeConfig("typing", next),
-          })}
+        <s.SectionHeader>Audio</s.SectionHeader>
         {renderToggle({
           key: "audio-exercises",
           label: audioTemporarilyDisabled

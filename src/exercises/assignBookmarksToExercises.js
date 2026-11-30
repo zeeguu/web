@@ -7,8 +7,8 @@ import {
   FLASHCARD_WORD,
   RECALL_MEANING,
   RECALL_WORD,
-  selectExerciseSequence,
 } from "./exerciseFamilies";
+import { LEVEL_FALLBACK_ORDER, selectExerciseSequence } from "./practiceGrid";
 
 function popNElementsFromList(l, n) {
   let a = [];
@@ -118,16 +118,7 @@ function assignBookmarks(currentBookmarks, currentExercises) {
   return exerciseList;
 }
 
-// When a learner disables some exercise families, a level may have no
-// exercises assigned directly to it. Fall back to the nearest enabled level
-// while preserving receptive (1-2) vs productive (3-4) direction where possible.
-const LEVEL_FALLBACK_ORDER = {
-  1: [1, 2, 3, 4],
-  2: [2, 1, 3, 4],
-  3: [3, 4, 2, 1],
-  4: [4, 3, 2, 1],
-};
-
+// A level with no exercise of its own takes those of the nearest level.
 function exercisesForLevel(exercisesByLevel, level) {
   for (const candidateLevel of LEVEL_FALLBACK_ORDER[level] || [level]) {
     const candidates = exercisesByLevel[candidateLevel];
@@ -276,20 +267,9 @@ function sprinkleRecallTests(
 
 function buildExerciseSession(
   bookmarks,
-  {
-    baseSequence,
-    disabledTypes = [],
-    enabledFamilies = null,
-    selfGradeFlashcards = false,
-    random = Math.random,
-  },
+  { baseSequence, disabledTypes = [], grid, random = Math.random },
 ) {
-  const { sequence, sprinkleOptions } = selectExerciseSequence({
-    baseSequence,
-    disabledTypes,
-    enabledFamilies,
-    selfGradeFlashcards,
-  });
+  const { sequence, sprinkleOptions } = selectExerciseSequence({ baseSequence, disabledTypes, grid });
   return sprinkleRecallTests(
     assignBookmarksToExercises(bookmarks, sequence),
     random,

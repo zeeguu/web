@@ -1,20 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { assignBookmarksToA0Exercises, buildExerciseSession } from "../../src/exercises/assignBookmarksToExercises";
 import { EXTENDED_SEQUENCE_NO_AUDIO } from "../../src/exercises/exerciseSequenceTypes";
-import { FAMILY_FLASHCARDS_MEANING, FAMILY_FLASHCARDS_WORD } from "../../src/exercises/exerciseFamilies";
+import { DEFAULT_GRID } from "../../src/exercises/practiceGrid";
 import { rebuildRemainingSession, wordsStillToCome } from "../../src/exercises/rebuildRemainingSession";
-import FlashcardMeaning from "../../src/exercises/exerciseTypes/recallTest/FlashcardMeaning";
-import FlashcardWord from "../../src/exercises/exerciseTypes/recallTest/FlashcardWord";
+import RecallMeaning from "../../src/exercises/exerciseTypes/recallTest/RecallMeaning";
+import RecallWord from "../../src/exercises/exerciseTypes/recallTest/RecallWord";
 
 const word = (id, level) => ({ id, from: `w${id}`, to: `t${id}`, context: `c${id}`, level });
 const words = Array.from({ length: 12 }, (_, i) => word(i + 1, (i % 4) + 1));
 const allFamilies = (bookmarks) =>
   buildExerciseSession(bookmarks, { baseSequence: EXTENDED_SEQUENCE_NO_AUDIO, random: () => 0.99 });
-const flashcardsOnly = (bookmarks) =>
+const typedFlashcardsOnly = (bookmarks) =>
   buildExerciseSession(bookmarks, {
     baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
-    enabledFamilies: new Set([FAMILY_FLASHCARDS_MEANING, FAMILY_FLASHCARDS_WORD]),
-    selfGradeFlashcards: true,
+    grid: { ...DEFAULT_GRID, sentences: false, tap: false },
   });
 const testedIds = (progression) =>
   progression.flatMap((ex) => ex.bookmarks.slice(0, ex.testedCount ?? ex.bookmarks.length).map((b) => b.id));
@@ -28,22 +27,22 @@ describe("Rebuilding the rest of a session after the practice style changes", ()
 
   it("keeps the exercises up to the current one as they are", () => {
     const session = allFamilies(words);
-    const rebuilt = rebuildRemainingSession(session, 2, flashcardsOnly);
+    const rebuilt = rebuildRemainingSession(session, 2, typedFlashcardsOnly);
     expect(rebuilt.slice(0, 3)).toEqual(session.slice(0, 3));
   });
 
   it("gives the words still to come exercises under the new settings", () => {
     const session = allFamilies(words);
-    const rebuilt = rebuildRemainingSession(session, 2, flashcardsOnly);
+    const rebuilt = rebuildRemainingSession(session, 2, typedFlashcardsOnly);
     for (const ex of rebuilt.slice(3)) {
-      expect([FlashcardMeaning, FlashcardWord]).toContain(ex.type);
+      expect([RecallMeaning, RecallWord]).toContain(ex.type);
     }
   });
 
   it("still tests every word exactly once", () => {
     const session = allFamilies(words);
     for (let current = 0; current < session.length; current++) {
-      const rebuilt = rebuildRemainingSession(session, current, flashcardsOnly);
+      const rebuilt = rebuildRemainingSession(session, current, typedFlashcardsOnly);
       expect(testedIds(rebuilt).sort((a, b) => a - b)).toEqual(words.map((w) => w.id));
     }
   });
@@ -62,7 +61,7 @@ describe("Rebuilding the rest of a session after the practice style changes", ()
   it("ends after the current exercise when no words are left", () => {
     const session = allFamilies(words);
     const last = session.length - 1;
-    expect(rebuildRemainingSession(session, last, flashcardsOnly)).toEqual(session);
+    expect(rebuildRemainingSession(session, last, typedFlashcardsOnly)).toEqual(session);
   });
 
   it("counts only the heard word of an A0 exercise, not its two wrong meanings", () => {
