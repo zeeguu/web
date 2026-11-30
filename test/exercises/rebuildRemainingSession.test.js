@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildExerciseSession } from "../../src/exercises/assignBookmarksToExercises";
+import { assignBookmarksToA0Exercises, buildExerciseSession } from "../../src/exercises/assignBookmarksToExercises";
 import { EXTENDED_SEQUENCE_NO_AUDIO } from "../../src/exercises/exerciseSequenceTypes";
 import { FAMILY_FLASHCARDS_MEANING, FAMILY_FLASHCARDS_WORD } from "../../src/exercises/exerciseFamilies";
 import { rebuildRemainingSession, wordsStillToCome } from "../../src/exercises/rebuildRemainingSession";
@@ -63,5 +63,10 @@ describe("Rebuilding the rest of a session after the practice style changes", ()
     const session = allFamilies(words);
     const last = session.length - 1;
     expect(rebuildRemainingSession(session, last, flashcardsOnly)).toEqual(session);
+  });
+
+  it("counts only the heard word of an A0 exercise, not its two wrong meanings", () => {
+    const a0 = assignBookmarksToA0Exercises(words.slice(0, 4));
+    expect(wordsStillToCome(a0, -1).map((w) => w.id)).toEqual([1, 2, 3, 4]);
   });
 });

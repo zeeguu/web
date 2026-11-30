@@ -110,6 +110,8 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   const wrongAnswersRef = useRef({});
   const [isSessionLoading, setIsSessionLoading] = useState(true); // New loading state
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
+  const [isPracticeStyleOpen, setIsPracticeStyleOpen] = useState(false);
+  const practiceStyleOpenedRef = useRef(false);
   const [isReported, setIsReported] = useState(false);
   const initGenRef = useRef(0); // incremented on each init; lets async callbacks detect stale mounts
   const currentIndexRef = useShadowRef(currentIndex);
@@ -181,7 +183,10 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   const audioExercisesPref = userPreferences?.audio_exercises || "";
   const exerciseFamiliesPref = userPreferences?.exercise_families || "";
   const flashcardSelfGradePref = userPreferences?.flashcard_self_grade || "";
-  const sessionConfigKey = `${isA0Ref.current}|${audioExercisesPref}|${exerciseFamiliesPref}|${flashcardSelfGradePref}`;
+  // The audio switch in Practice style and "No audio" change only session
+  // storage, not the preferences: read it too, so both rebuild what's left.
+  const audioThisSession = SessionStorage.isAudioExercisesEnabled();
+  const sessionConfigKey = `${isA0Ref.current}|${audioExercisesPref}|${audioThisSession}|${exerciseFamiliesPref}|${flashcardSelfGradePref}`;
   const sessionConfigKeyRef = useShadowRef(sessionConfigKey);
   const userPreferencesRef = useShadowRef(userPreferences);
   const isExerciseOverRef = useShadowRef(isExerciseOver);
@@ -197,7 +202,10 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     }
     const fetched = fetchedRef.current;
     if (!fetched || fetched.configKey === sessionConfigKey) return;
+    // A change from the gear keeps the exercise on screen even before the
+    // first answer; only preferences arriving late rebuild the whole session.
     const hasStarted =
+      practiceStyleOpenedRef.current ||
       currentIndexRef.current > 0 ||
       isExerciseOverRef.current ||
       Object.keys(exerciseMessageForAPIRef.current).length > 0;
@@ -614,7 +622,16 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             .join(" ") || undefined}
         >
           {/* A0 sessions are all listening, whatever the practice style. */}
-          {!isA0Ref.current && !isSoftKeyboardOpen && <PracticeStyleGear />}
+          {!isA0Ref.current && !isSoftKeyboardOpen && (
+            <PracticeStyleGear
+              open={isPracticeStyleOpen}
+              onOpen={() => {
+                practiceStyleOpenedRef.current = true;
+                setIsPracticeStyleOpen(true);
+              }}
+              onClose={() => setIsPracticeStyleOpen(false)}
+            />
+          )}
           <TopWordProgress
             exerciseType={currentExerciseType}
             progressBar={wordProgressBar}

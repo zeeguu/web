@@ -1,4 +1,3 @@
-import { useState } from "react";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import Modal from "../../components/modal_shared/Modal";
 import Header from "../../components/modal_shared/Header.sc";
@@ -10,9 +9,7 @@ import * as s from "../exerciseTypes/Exercise.sc";
 // opens the practice style over the session rather than navigating to
 // Settings, which would end the session; a change applies from the next
 // exercise (see rebuildRemainingSession).
-export default function PracticeStyleGear() {
-  const [open, setOpen] = useState(false);
-
+export default function PracticeStyleGear({ open, onOpen, onClose }) {
   return (
     <>
       <s.CornerIcons $left>
@@ -20,12 +17,12 @@ export default function PracticeStyleGear() {
           type="button"
           aria-label="Practice style"
           title="Practice style"
-          onClick={() => setOpen(true)}
+          onClick={onOpen}
         >
           <SettingsOutlinedIcon fontSize="small" />
         </s.CornerIconButton>
       </s.CornerIcons>
-      <Modal open={open} onClose={() => setOpen(false)} bottomSheetOnMobile animateIn>
+      <Modal open={open} onClose={onClose} bottomSheetOnMobile animateIn>
         <Header>
           <ModalTitle>Practice style</ModalTitle>
         </Header>

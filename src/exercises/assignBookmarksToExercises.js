@@ -215,7 +215,7 @@ function assignBookmarksToA0Exercises(bookmarks) {
       if (!twoDifferent.some((chosen) => shownMeaning(chosen) === shownMeaning(other))) twoDifferent.push(other);
     }
     if (twoDifferent.length === 2) {
-      exercises.push({ type: ListenChooseMeaning, bookmarks: [bookmark, ...twoDifferent] });
+      exercises.push({ type: ListenChooseMeaning, bookmarks: [bookmark, ...twoDifferent], testedCount: 1 });
     }
   }
   return exercises;
