@@ -1,13 +1,7 @@
-Scegli come esercitarti, incolla qualsiasi testo in Traduci e vedi ogni parola che impari.
+Scegli esattamente come esercitarti, direttamente dall'esercizio.
 
-- Stile di pratica: scegli quali tipi di esercizi ricevere, attiva le flashcard che si girano con un tocco con il nuovo voto "Più o meno", e varia le frasi di esempio con cui ti eserciti.
-- Scegli come vengono programmate le parole, per esempio prima le parole più frequenti.
-- Quando una risposta ti fa imparare una parola, la parola appare come una flashcard. La schermata della soluzione è più tranquilla, e Avanti è a portata di pollice.
-- Gli esercizi possono pronunciare la consegna appena appare; attivalo o disattivalo sulla scheda.
-- Lezioni audio: il testo del dialogo ora appare sotto il lettore, le impostazioni delle lezioni sono passate in Impostazioni, Lezioni audio, e un cursore stabilisce quanto tempo hai per rispondere. Puoi lasciare un commento dopo ogni lezione.
-- Traduci: incolla qualsiasi testo, i testi lunghi si leggono come un articolo con traduzione al tocco, e i tuoi testi restano nella Cronologia con le parole tradotte evidenziate. Scorri tra le schede in qualsiasi punto dello schermo.
-- L'app si riapre su Traduci o Parole se è lì che l'avevi lasciata.
-- Obiettivo giornaliero: puoi nascondere il numero di giorni della tua serie, e quando raggiungi l'obiettivo ti viene proposto un promemoria di studio.
-- Nuovi avatar illustrati, e puoi modificare il tuo nome utente direttamente sul posto.
-- Un'introduzione aggiornata, e i suoi suggerimenti si possono disattivare.
-- Correzioni: una traduzione che non arriva mai smette di pulsare, un tocco accanto alla parola esercitata non si fonde più con essa, e se qualcosa va in crash trovi una via per tornare alla home invece di una pagina vuota.
+- Stile di pratica, rifatto: scegli dove vedi la parola (in una frase o da sola), quale abilità eserciti (capire o produrre) e come rispondi (toccando o scrivendo). Solo flashcard? Basta spegnere il resto.
+- Un ingranaggio su ogni esercizio apre il tuo stile di pratica senza lasciare la sessione, e la modifica vale dall'esercizio successivo. Scorri il pannello verso il basso per chiuderlo.
+- Le flashcard pronunciano la parola quando la risposta viene mostrata.
+- Lezioni audio: una schermata della lezione più calma, con Dialogo, Condividi e altro nel lettore, e una riga che ti dice di cosa parlerà la prossima lezione.
+- Correzioni: le sessioni di pratica non si bloccano più quando nessun esercizio si adatta alle parole rimaste, e l'interruttore della pronuncia automatica sulle schede da scrivere è al suo posto.

@@ -1,13 +1,7 @@
-Wähle, wie du übst, füge beliebigen Text in Übersetzen ein und sieh jedes Wort, das du lernst.
+Wähle genau, wie du übst, direkt aus der Übung.
 
-- Übungsstil: Wähle, welche Arten von Übungen du bekommst, schalte Karteikarten ein, die sich per Tippen umdrehen, mit der neuen Bewertung "So halb", und variiere die Beispielsätze, mit denen du übst.
-- Wähle, wie Wörter geplant werden, zum Beispiel die häufigsten Wörter zuerst.
-- Wenn du durch eine Antwort ein Wort gelernt hast, wird es wie eine Karteikarte gezeigt. Der Lösungsbildschirm ist ruhiger, und Weiter liegt bequem unter dem Daumen.
-- Übungen können die Aufgabe vorlesen, sobald sie erscheint; schalte es auf der Karte ein oder aus.
-- Audio-Lektionen: Der Text des Dialogs steht jetzt unter dem Player, die Lektionseinstellungen sind nach Einstellungen, Audio-Lektionen umgezogen, und ein Schieberegler legt fest, wie viel Zeit du zum Antworten hast. Du kannst nach jeder Lektion Feedback geben.
-- Übersetzen: Füge beliebigen Text ein, lange Texte liest du wie einen Artikel mit Antippen zum Übersetzen, und deine Texte bleiben im Verlauf, mit den übersetzten Wörtern hervorgehoben. Wische überall auf dem Bildschirm zwischen den Tabs.
-- Die App öffnet wieder bei Übersetzen oder Wörter, wenn du dort aufgehört hast.
-- Tagesziel: Du kannst die Anzahl der Tage deiner Serie ausblenden, und wenn du dein Ziel erreichst, bekommst du eine Lernerinnerung angeboten.
-- Neue illustrierte Avatare, und du kannst deinen Benutzernamen direkt an Ort und Stelle ändern.
-- Eine überarbeitete Einführung, und ihre Hinweise lassen sich ausschalten.
-- Fehlerbehebungen: Eine Übersetzung, die nie ankommt, hört auf zu pulsieren, ein Tippen neben das geübte Wort verschmilzt nicht mehr mit ihm, und wenn etwas abstürzt, führt dich ein Weg zurück zur Startseite statt einer leeren Seite.
+- Übungsstil, neu gemacht: Wähle, wo du das Wort siehst (in einem Satz oder allein), welche Fähigkeit du übst (verstehen oder selbst bilden) und wie du antwortest (tippen auf Optionen oder schreiben). Nur Karteikarten? Schalte einfach die anderen aus.
+- Ein Zahnrad an jeder Übung öffnet deinen Übungsstil, ohne die Sitzung zu verlassen, und die Änderung gilt ab der nächsten Übung. Wische das Fenster nach unten, um es zu schließen.
+- Karteikarten sprechen das Wort aus, sobald die Antwort aufgedeckt wird.
+- Audiolektionen: ein ruhigerer Lektionsbildschirm, mit Dialog, Teilen und mehr im Player, und eine Zeile, die sagt, worum es in der nächsten Lektion geht.
+- Korrekturen: Übungssitzungen bleiben nicht mehr hängen, wenn keine Übung zu den restlichen Wörtern passt, und der Schalter für automatisches Aussprechen auf Schreibkarten sitzt, wo er hingehört.

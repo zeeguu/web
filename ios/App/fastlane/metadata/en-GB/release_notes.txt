@@ -1,13 +1,7 @@
-Choose how you practice, paste any text into Translate, and see each word you learn.
+Choose exactly how you practice, right from the exercise.
 
-- Practice style: pick which kinds of exercises you get, turn on tap-to-flip flashcards with a new "Kind of" grade, and vary the example sentences you practice with.
-- Choose how words are scheduled, for example the most frequent words first.
-- When an answer teaches you a word, the word is shown like a flashcard. The solution screen is calmer, and Next sits in easy reach of your thumb.
-- Exercises can pronounce the prompt as it appears; toggle it on the card.
-- Audio lessons: the dialogue text now shows under the player, lesson settings moved to Settings, Audio lessons, and a slider sets how much time you get to answer. You can give feedback after every lesson.
-- Translate: paste any text, long texts read like an article with tap-to-translate, and your texts are kept in History with the translated words highlighted. Swipe between tabs anywhere on the screen.
-- The app reopens on Translate or Words if that is where you left it.
-- Daily goal: you can hide the streak's day count, and reaching your goal offers to set a study reminder.
-- New illustrated avatars, and you can edit your username right in place.
-- An updated onboarding, and onboarding hints can be turned off.
-- Fixes: a translation that never arrives stops pulsing, a tap next to the practiced word no longer joins it, and if something crashes you get a way back home instead of an empty page.
+- Practice style, redone: choose where you see the word (in a sentence or on its own), what skill you practice (understand or produce), and how you answer (tapping or typing). Flashcards only? Just turn the others off.
+- A gear on every exercise opens your practice style without leaving the session, and the change applies from the next exercise. Swipe the sheet down to close it.
+- Flashcards pronounce the word as the answer is revealed.
+- Audio lessons: a calmer lesson screen, with Dialogue, Share and more in the player, and one line that tells you what the next lesson is about.
+- Fixes: practice sessions no longer get stuck when no exercise fits the words left, and the auto-pronounce switch on typed cards sits where it belongs.
