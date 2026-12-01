@@ -4,7 +4,7 @@ import TodayEpisodeCard from "./TodayEpisodeCard";
 // A fake API answering the few calls the lesson screen makes on its own
 const api = {
   logUserActivity: () => {},
-  getLessonDialogue: () => {},
+  getLessonDialogues: () => {},
   updateLessonState: () => {},
   deleteTodaysLesson: () => {},
 };
