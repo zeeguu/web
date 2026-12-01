@@ -14,13 +14,13 @@ describe("parseLessonDate", () => {
 });
 
 describe("lessonHasDialogue", () => {
-  it("is true for topic and situation lessons, which are a dialogue", () => {
+  it("is true for topic and situation lessons, and for a Vocabulary lesson's words", () => {
     expect(lessonHasDialogue({ lesson_type: "topic" })).toBe(true);
     expect(lessonHasDialogue({ lesson_type: "situation" })).toBe(true);
+    expect(lessonHasDialogue({ lesson_type: "three_words_lesson" })).toBe(true);
   });
 
-  it("is false for a three-words lesson and for no lesson", () => {
-    expect(lessonHasDialogue({ lesson_type: "three_words_lesson" })).toBe(false);
+  it("is false for no lesson", () => {
     expect(lessonHasDialogue(undefined)).toBe(false);
   });
 });

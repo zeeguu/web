@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 
 import { SpeechContext } from "../contexts/SpeechContext";
@@ -14,6 +14,15 @@ import { lessonHasDialogue } from "./audioUtils";
 
 // The API's ContextType.LESSON_DIALOGUE
 const LESSON_DIALOGUE_CONTEXT = { context_type: "LessonDialogue" };
+
+// The word a Vocabulary lesson's dialogue is about, over it: a lesson has one
+// dialogue per word.
+const DialogueWord = styled.p`
+  margin: 0 0 8px;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--text-secondary);
+`;
 
 // One spoken line per paragraph, each opened with a dash, as dialogue is
 // written in most of the languages learned here. The dash is drawn, not
@@ -41,7 +50,8 @@ const DialogueLines = styled.div`
 `;
 
 // Under the player, on today's lesson and on an opened past lesson: the
-// lesson's dialogue, word by word like a short text, to read along or after.
+// lesson's dialogue, word by word like a short text, to read along or after;
+// for a Vocabulary lesson, the dialogue of each of its words.
 // Hidden until asked for: the lessons are listening practice, and an A0
 // lesson promises the learner will understand the dialogue by the end.
 //
@@ -55,7 +65,8 @@ const DialogueLines = styled.div`
 // under the player (loading, an error, or the text).
 export function useLessonDialogue(api, lesson) {
   const speech = useContext(SpeechContext);
-  const [interactiveText, setInteractiveText] = useState(null);
+  // One per dialogue: { word, translation, interactiveText }
+  const [dialogues, setDialogues] = useState(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -63,8 +74,12 @@ export function useLessonDialogue(api, lesson) {
   const [noDialogue, setNoDialogue] = useState(false);
 
   const lessonId = lesson?.lesson_id;
+  // The lesson shown now: an answer for one shown before is dropped (a
+  // Vocabulary lesson's dialogues take a while to make the first time)
+  const currentLessonId = useRef(lessonId);
+  currentLessonId.current = lessonId;
   useEffect(() => {
-    setInteractiveText(null);
+    setDialogues(null);
     setOpen(false);
     setLoading(false);
     setFailed(false);
@@ -78,42 +93,50 @@ export function useLessonDialogue(api, lesson) {
   }
 
   function show() {
-    if (interactiveText) {
-      logOpened(interactiveText.sourceId);
+    if (dialogues) {
+      logOpened(dialogues[0].interactiveText.sourceId);
       setOpen(true);
       return;
     }
     if (loading) return;
     setLoading(true);
     setFailed(false);
-    api.getLessonDialogue(
-      lesson.lesson_id,
+    const askedFor = lesson.lesson_id;
+    const stillShown = () => currentLessonId.current === askedFor;
+    api.getLessonDialogues(
+      askedFor,
       (loaded) => {
+        if (!stillShown()) return;
         setLoading(false);
-        setInteractiveText(
-          new InteractiveText({
-            tokenizedParagraphs: loaded.tokenized_paragraphs,
-            sourceId: loaded.source_id,
-            previousBookmarks: loaded.past_bookmarks,
-            api,
-            language: loaded.language,
-            source: "lesson_dialogue",
-            zeeguuSpeech: speech,
-            contextIdentifier: LESSON_DIALOGUE_CONTEXT,
-          }),
+        setDialogues(
+          loaded.map((each) => ({
+            word: each.word,
+            translation: each.translation,
+            interactiveText: new InteractiveText({
+              tokenizedParagraphs: each.tokenized_paragraphs,
+              sourceId: each.source_id,
+              previousBookmarks: each.past_bookmarks,
+              api,
+              language: each.language,
+              source: "lesson_dialogue",
+              zeeguuSpeech: speech,
+              contextIdentifier: LESSON_DIALOGUE_CONTEXT,
+            }),
+          })),
         );
-        logOpened(loaded.source_id);
+        logOpened(loaded[0].source_id);
         setOpen(true);
       },
-      () => setNoDialogue(true),
+      () => stillShown() && setNoDialogue(true),
       () => {
+        if (!stillShown()) return;
         setLoading(false);
         setFailed(true);
       },
     );
   }
 
-  const shown = !!(open && interactiveText);
+  const shown = !!(open && dialogues);
 
   const content = available ? (
     <>
@@ -121,9 +144,9 @@ export function useLessonDialogue(api, lesson) {
       {failed && <FullWidthErrorMsg>{strings.couldNotOpenDialogue}</FullWidthErrorMsg>}
       {/* Kept mounted once loaded and only hidden, so showing it again
           does not fetch the reader's preferences again */}
-      {interactiveText && (
+      {dialogues && (
         <div hidden={!shown}>
-          <DialogueText api={api} interactiveText={interactiveText} />
+          <DialogueTexts api={api} dialogues={dialogues} />
         </div>
       )}
     </>
@@ -132,14 +155,16 @@ export function useLessonDialogue(api, lesson) {
   return { available, shown, loading, toggle: shown ? () => setOpen(false) : show, content };
 }
 
-// The text at the reader's settings (translate, pronounce, text size): the
-// same stored preferences, read once, when the dialogue is first shown.
-function DialogueText({ api, interactiveText }) {
+// The texts at the reader's settings (translate, pronounce, text size): the
+// same stored preferences, read once for all of a lesson's dialogues, when
+// they are first shown. A Vocabulary lesson's each under its word.
+function DialogueTexts({ api, dialogues }) {
   const { translateInReader, pronounceInReader, showMweHints } = useUserPreferences(api);
   const [readerFontSize] = useReaderFontSize();
 
-  return (
-    <DialogueLines style={{ fontSize: `${readerFontSize}px` }}>
+  return dialogues.map(({ word, translation, interactiveText }) => (
+    <DialogueLines key={interactiveText.sourceId} style={{ fontSize: `${readerFontSize}px` }}>
+      {word && <DialogueWord>{`${word} – ${translation}`}</DialogueWord>}
       <MainText>
         <TranslatableText
           interactiveText={interactiveText}
@@ -149,5 +174,5 @@ function DialogueText({ api, interactiveText }) {
         />
       </MainText>
     </DialogueLines>
-  );
+  ));
 }

@@ -57,7 +57,8 @@ function calendarDaysAgo(date, now) {
 // this branch is reachable, not theoretical.
 const RELATIVE_DAYS_LIMIT = 6;
 
-// Topic and situation lessons are a dialogue; a three-words lesson is not.
+// Every kind of lesson has a dialogue to read: a topic or situation lesson
+// is one, and a Vocabulary (three-words) lesson has one per word.
 export function lessonHasDialogue(lesson) {
-  return lesson?.lesson_type === "topic" || lesson?.lesson_type === "situation";
+  return ["topic", "situation", "three_words_lesson"].includes(lesson?.lesson_type);
 }

@@ -186,13 +186,15 @@ Zeeguu_API.prototype.deleteTodaysLesson = function (callback, onError, lessonId)
     });
 };
 
-// The dialogue of one of the learner's lessons:
-// {title, language, source_id, speakers, tokenized_paragraphs, past_bookmarks}.
-// Made on the server the first time anyone asks for it. Plain fetch rather
-// than _getJSON: a 404 is an expected answer (a lesson whose script has no
+// The dialogues of one of the learner's lessons, in the order heard: a topic
+// or situation lesson's one, or one per word of a Vocabulary lesson, each
+// {title, language, source_id, speakers, tokenized_paragraphs, past_bookmarks}
+// and, for a word, {word, translation}. callback gets the list. Made on the
+// server the first time anyone asks for them. Plain fetch rather than
+// _getJSON: a 404 is an expected answer (a lesson whose script has no
 // dialogue to read), which _getJSON would report to Sentry.
-Zeeguu_API.prototype.getLessonDialogue = function (lessonId, callback, onNoDialogue, onError) {
-  const endpoint = `lesson_dialogue/${lessonId}`;
+Zeeguu_API.prototype.getLessonDialogues = function (lessonId, callback, onNoDialogue, onError) {
+  const endpoint = `lesson_dialogues/${lessonId}`;
   this.apiLog("GET" + endpoint);
   fetch(this._appendSessionToUrl(endpoint))
     .then((response) => {
@@ -204,7 +206,7 @@ Zeeguu_API.prototype.getLessonDialogue = function (lessonId, callback, onNoDialo
       }
       return response.json();
     })
-    .then((data) => (data ? callback(data) : onNoDialogue()))
+    .then((data) => (data?.dialogues?.length ? callback(data.dialogues) : onNoDialogue()))
     .catch((error) => onError && onError(error));
 };
 
