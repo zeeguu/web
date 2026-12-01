@@ -16,6 +16,7 @@ import useLessonGenerationPolling from "./useLessonGenerationPolling";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
+import { AudioSettingsLink } from "./TodayEpisodeCard.sc";
 import { wordsAsTile, shortDate } from "./audioUtils";
 
 // Shown rotating during the backend phases that don't emit sub-step
@@ -585,6 +586,11 @@ export default function TodayAudio() {
             {secondaryLabel}
           </SubtleTextButton>
         )}
+        {/* As under a lesson (TodayEpisodeCard): the settings are still
+            there with no lesson, e.g. after deleting one */}
+        <AudioSettingsLink to="/account_settings/audio_lessons" style={{ marginTop: "24px" }}>
+          Audio lesson settings ›
+        </AudioSettingsLink>
       </div>
       {settingsDialog}
     </>
