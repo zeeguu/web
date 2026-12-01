@@ -206,7 +206,7 @@ Zeeguu_API.prototype.getLessonDialogues = function (lessonId, callback, onNoDial
       }
       return response.json();
     })
-    .then((data) => (data ? callback(data.dialogues) : onNoDialogue()))
+    .then((data) => (data?.dialogues?.length ? callback(data.dialogues) : onNoDialogue()))
     .catch((error) => onError && onError(error));
 };
 
