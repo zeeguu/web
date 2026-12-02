@@ -62,7 +62,7 @@ export function comingUpLabel(nextDate, now = new Date()) {
 //
 // inCard: a row of a card that holds it (TodayEpisodeCard's settings card),
 // which owns the fill and the border. detail: a line under the subject, how
-// the lessons are made ("3 words · struggling first").
+// the lessons are made ("3 words, priority to struggling ones").
 export default function NextLessonRow({
   type,
   subject,

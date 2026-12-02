@@ -47,8 +47,8 @@ function TitleText({ lessonData, checks }) {
 // How Vocabulary lessons are made, as the learner set it in the Daily lessons dialog
 function vocabularyDetail(type, preferences) {
   if (type !== "three_words_lesson" || !preferences?.audio_lesson_words) return null;
-  const first = preferences.audio_lesson_word_priority === "due" ? "scheduled first" : "struggling first";
-  return `${preferences.audio_lesson_words} words · ${first}`;
+  const priority = preferences.audio_lesson_word_priority === "due" ? "scheduled" : "struggling";
+  return `${preferences.audio_lesson_words} words, priority to ${priority} ones`;
 }
 
 // Design-B "episode card" header: the title (with one ✓ per listen), and no
