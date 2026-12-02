@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useContext } from "react";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import { UserContext } from "../contexts/UserContext";
 import LessonPlaybackView from "./LessonPlaybackView";
 import { LessonTitle, CompletionCheck } from "./LessonView.sc";
 import NextLessonRow from "./NextLessonRow";
@@ -8,8 +10,48 @@ import {
   DateLineWrapper,
   FooterWrapper,
   LessonTitleWrapper,
-  AudioSettingsLink,
+  LessonSettingsCard,
+  AudioSettingsRow,
+  TitleWord,
+  TitleTranslation,
 } from "./TodayEpisodeCard.sc";
+import { ChangeLink } from "./NextLessonRow.sc";
+
+// A Vocabulary lesson's title, from its words: each on its own line with its
+// translation in parentheses. The API's title says the same on one line
+// ("alligevel (anyway), i hvert fald (at least)") for the places that show it
+// alone: Past Lessons, a share card, the lock screen. Any other lesson: its title.
+function TitleText({ lessonData, checks }) {
+  const words = !lessonData.canonical_suggestion && lessonData.words?.length ? lessonData.words : null;
+  if (!words) {
+    return (
+      <>
+        {lessonData.title}
+        {checks}
+      </>
+    );
+  }
+  // A word the learner no longer has comes as {origin, translation}
+  return words.map((word, index) => (
+    <TitleWord key={index}>
+      {word.from || word.origin}
+      {(word.to || word.translation) && (
+        <>
+          {" "}
+          <TitleTranslation>({word.to || word.translation})</TitleTranslation>
+        </>
+      )}
+      {index === words.length - 1 && checks}
+    </TitleWord>
+  ));
+}
+
+// How Vocabulary lessons are made, as the learner set it in the Daily lessons dialog
+function vocabularyDetail(type, preferences) {
+  if (type !== "three_words_lesson" || !preferences?.audio_lesson_words) return null;
+  const first = preferences.audio_lesson_word_priority === "due" ? "due first" : "struggling first";
+  return `${preferences.audio_lesson_words} words · ${first}`;
+}
 
 // Design-B "episode card" header: the title (with one ✓ per listen), and no
 // topic chip: the title already says what the lesson is about, and a chip made
@@ -36,13 +78,17 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
 
       <LessonTitleWrapper>
         <LessonTitle>
-          {lessonData.title}
-          {lessonData.is_completed && (
-            <>
-              {" "}
-              <CompletionCheck>{completionChecks(Math.max(1, lessonData.listened_count || 1))}</CompletionCheck>
-            </>
-          )}
+          <TitleText
+            lessonData={lessonData}
+            checks={
+              lessonData.is_completed && (
+                <>
+                  {" "}
+                  <CompletionCheck>{completionChecks(Math.max(1, lessonData.listened_count || 1))}</CompletionCheck>
+                </>
+              )
+            }
+          />
         </LessonTitle>
       </LessonTitleWrapper>
     </>
@@ -57,35 +103,41 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
 export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
-  // Under the player: the daily lessons' saved subject (nextLesson), not this
-  // lesson's topic, and a way to change it (the dialog). Before this lesson is
-  // finished that is the setting: the row with no box, "Daily lessons" over
+  const { userPreferences } = useContext(UserContext);
+
+  // Under the player, one card for how lessons are made: the daily lessons'
+  // saved subject (nextLesson), not this lesson's topic, with a way to change
+  // it (the dialog), and under it the general audio lesson settings. Before
+  // this lesson is finished the first row is the setting, "Daily lessons" over
   // the subject. Once it is finished, the next lesson is what matters: the
-  // same row in its box, saying when it comes (the API's next_lesson_date).
-  // With daily lessons off nothing comes by itself, so then it stays quiet.
+  // card gets its orange border and the row says when it comes (the API's
+  // next_lesson_date). With daily lessons off nothing comes by itself, so then
+  // it stays quiet.
   const dailyOn = lessonData.subscription_status !== "off";
   const done = dailyOn && !!lessonData.is_completed;
   const footer = (
     <FooterWrapper>
-      {nextLesson &&
-        (done ? (
+      <LessonSettingsCard $done={done && !!nextLesson}>
+        {nextLesson && (
           <NextLessonRow
             type={nextLesson.type}
             subject={nextLesson.subject}
             a0={nextLesson.a0}
-            done
+            done={done}
+            quiet={!done}
+            inCard
             nextDate={lessonData.next_lesson_date}
+            detail={vocabularyDetail(nextLesson.type, userPreferences)}
             onClick={onChangeTopic}
           />
-        ) : (
-          <NextLessonRow
-            type={nextLesson.type}
-            subject={nextLesson.subject}
-            a0={nextLesson.a0}
-            quiet
-            onClick={onChangeTopic}
-          />
-        ))}
+        )}
+        <AudioSettingsRow to="/account_settings/audio_lessons">
+          Audio lesson settings
+          <ChangeLink>
+            <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
+          </ChangeLink>
+        </AudioSettingsRow>
+      </LessonSettingsCard>
     </FooterWrapper>
   );
 
@@ -99,7 +151,6 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
         />
       }
       footer={footer}
-      bottom={<AudioSettingsLink to="/account_settings/audio_lessons">Audio lesson settings ›</AudioSettingsLink>}
     />
   );
 }

@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import { zeeguuRed } from "../components/colors";
+import { zeeguuOrange, zeeguuRed } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
 // theme tokens (not hardcoded white) so it renders as a pill in light AND dark.
@@ -62,8 +62,47 @@ export const LessonTitleWrapper = styled.div`
   margin-bottom: 20px;
 `;
 
-// At the very bottom of the Listen page: the general audio lesson preferences
-// (daily on/off, time to answer, repetition), apart from the next lesson's.
+// Under the player: one card for how lessons are made, the daily lessons'
+// subject on top and the general audio lesson preferences under it. Filled
+// like the player; once the lesson is finished it gets the orange border, so
+// what comes next stands out.
+export const LessonSettingsCard = styled.div`
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-bg);
+  border: 2px solid ${({ $done }) => ($done ? zeeguuOrange : "transparent")};
+  text-align: left;
+`;
+
+// The general audio lesson preferences (daily on/off, time to answer,
+// repetition): the card's second row.
+export const AudioSettingsRow = styled(Link)`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  text-decoration: none;
+`;
+
+// A Vocabulary lesson's title: each word on its own line, its translation
+// after it in parentheses, as in the title the API sends for it.
+export const TitleWord = styled.span`
+  display: block;
+`;
+
+export const TitleTranslation = styled.span`
+  font-size: 0.62em;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+`;
+
+// On the screens without a lesson: the general audio lesson preferences, as a link.
 export const AudioSettingsLink = styled(Link)`
   font-size: 0.9rem;
   color: var(--text-secondary);
