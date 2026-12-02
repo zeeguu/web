@@ -15,7 +15,6 @@ import { wordsAsTile } from "./audioUtils";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
 import LessonActionRow from "./LessonActionRow";
 import { useLessonDialogue } from "./LessonDialogue";
-import LessonFeedbackBox, { takesFeedback } from "./LessonFeedbackBox";
 
 export default function LessonPlaybackView({
   lessonData,
@@ -143,10 +142,6 @@ export default function LessonPlaybackView({
             style={{ position: "fixed", top: 0, left: 0, zIndex: 1000, pointerEvents: "none" }}
             onConfettiComplete={() => setCelebrating(false)}
           />
-        )}
-
-        {lessonData.is_completed && takesFeedback(lessonData) && lessonData.lesson_id && (
-          <LessonFeedbackBox lessonData={lessonData} setLessonData={setLessonData} api={api} />
         )}
 
         {footer}
