@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import CustomAudioPlayer from "../components/CustomAudioPlayer";
 import FeedbackModal from "../components/FeedbackModal";
 import { FEEDBACK_OPTIONS, FEEDBACK_CODES_NAME } from "../components/FeedbackConstants";
-import Word from "../words/Word";
 import Confetti from "react-confetti";
 import { AUDIO_STATUS } from "./AudioLessonConstants";
 import {
@@ -47,13 +46,6 @@ export default function LessonPlaybackView({
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
   // page above the feedback questions.
   const [celebrating, setCelebrating] = useState(false);
-  // A word the learner no longer has comes back as {origin, translation}
-  // (older API versions sent only that), and <Word> reads from/to.
-  const words = (lessonData.words || []).map((word) => ({
-    from: word.origin,
-    to: word.translation,
-    ...word,
-  }));
 
   // Callers (e.g. the daily episode card) can replace the default title block
   // with their own header; otherwise we show the plain title + topic line.
@@ -155,17 +147,6 @@ export default function LessonPlaybackView({
 
         {lessonData.is_completed && takesFeedback(lessonData) && lessonData.lesson_id && (
           <LessonFeedbackBox lessonData={lessonData} setLessonData={setLessonData} api={api} />
-        )}
-
-        {words && words.length > 0 && (
-          <div style={{ marginTop: "30px", marginBottom: "20px" }}>
-            <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "12px", color: "var(--text-primary)" }}>
-              Words in this lesson
-            </h3>
-            {words.map((word, index) => (
-              <Word key={index} bookmark={word} disableEdit={true} compact={true} showRanking={false} />
-            ))}
-          </div>
         )}
 
         {footer}

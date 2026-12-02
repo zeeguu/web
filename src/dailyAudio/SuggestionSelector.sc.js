@@ -1,13 +1,13 @@
 import styled from "styled-components";
 import { blue100, blue700, blue900, lightGrey } from "../components/colors";
 
+// Left-aligned with the dialog's title, as every part of the dialog is
 export const SuggestionWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.8rem;
   width: 100%;
-  max-width: 360px;
 `;
 
 export const PillRow = styled.div`
@@ -38,21 +38,40 @@ export const DescriptionText = styled.p`
   color: var(--text-secondary);
   margin: 0;
   margin-top: 0.3em;
-  text-align: center;
-  max-width: 500px;
-  height: 4.5em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  text-align: left;
 `;
 
 export const InputArea = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.5rem;
   width: 100%;
   visibility: ${({ $hidden }) => ($hidden ? "hidden" : "visible")};
 `;
 
 
+
+// A setting's name over its pills, as "Daily lessons" names the row on the
+// Listen page's settings card (NextLessonLabel)
+export const SettingLabel = styled.span`
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+`;
+
+// What the chosen option means, under its pills
+export const SettingHint = styled.span`
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+`;
+
+// A setting: its label, its pills, and a hint
+export const SettingGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+`;

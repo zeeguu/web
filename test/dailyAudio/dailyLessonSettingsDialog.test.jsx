@@ -15,12 +15,15 @@ function setup(
     initialSuggestion = "",
     preferences = { audio_lesson_character: "man" },
     saveFails = false,
+    preferencesFail = false,
   } = {},
 ) {
   const calls = [];
   const api = {
     checkDailyLessonFeasibility: vi.fn((ok) => ok({ feasible: true })),
-    getUserPreferences: vi.fn(() => Promise.resolve(preferences)),
+    getUserPreferences: vi.fn(() =>
+      preferencesFail ? Promise.reject(new Error("HTTP 500")) : Promise.resolve(preferences),
+    ),
     getAudioLessonSituations: vi.fn((language, ok) =>
       ok([
         { raw_suggestion: "ordering at a café", canonical_suggestion: "café", lessons: 3 },
@@ -57,7 +60,59 @@ describe("DailyLessonSettingsDialog", () => {
     expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Vocabulary", "Topic", "Situation"]);
     expect(screen.getByRole("heading", { name: "Daily lessons" })).toBeTruthy();
     expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
-    expect(api.getUserPreferences).not.toHaveBeenCalled();
+  });
+
+  const VOCABULARY = { audio_lesson_words: "3", audio_lesson_word_priority: "struggling" };
+
+  it("with Vocabulary offers how many words and which come first", async () => {
+    setup(1, { initialType: "three_words_lesson", preferences: VOCABULARY });
+    const count = await screen.findByRole("radiogroup", { name: "Words per lesson" });
+    expect([...count.querySelectorAll("[role=radio]")].map((r) => r.textContent)).toEqual(["2", "3", "4", "5"]);
+    expect(screen.getByRole("radio", { name: "3" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Struggling" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("Close")).toBeTruthy();
+    expect(screen.getByText(/^About 15 minutes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "5" }));
+    expect(screen.getByText(/^About 25 minutes/)).toBeTruthy();
+  });
+
+  it("does not offer them for a Topic", async () => {
+    const { api } = setup(1, { initialType: "topic", initialSuggestion: "football", preferences: VOCABULARY });
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.queryByRole("radiogroup", { name: "Words per lesson" })).toBeNull();
+  });
+
+  it("saves a new word count and priority without generating a lesson", async () => {
+    const { api, onSubmit, onDismiss } = setup(1, { initialType: "three_words_lesson", preferences: VOCABULARY });
+    fireEvent.click(await screen.findByRole("radio", { name: "5" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Scheduled" }));
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(api.saveUserPreferences).toHaveBeenCalledWith(
+      { audio_lesson_words: "5", audio_lesson_word_priority: "due" },
+      expect.any(Function),
+      expect.any(Function),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onDismiss).toHaveBeenCalled();
+  });
+
+  it("never offers the Vocabulary settings at A0", async () => {
+    const { api } = setup(0, {
+      initialType: "situation",
+      initialSuggestion: "ordering at a café",
+      preferences: { audio_lesson_character: "man", ...VOCABULARY },
+    });
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.queryByRole("radiogroup", { name: "Words per lesson" })).toBeNull();
+  });
+
+  it("without the preferences, offers Vocabulary without its settings and still saves", async () => {
+    const { api, onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", preferencesFail: true });
+    fireEvent.click(screen.getByRole("radio", { name: "Vocabulary" }));
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.queryByRole("radiogroup", { name: "Words per lesson" })).toBeNull();
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(onSubmit).toHaveBeenCalledWith("three_words_lesson", "", true);
   });
 
   it("offers only situations at A0, from a list, even to someone who had chosen a topic", () => {

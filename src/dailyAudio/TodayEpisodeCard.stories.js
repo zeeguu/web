@@ -1,4 +1,5 @@
 import { fn, userEvent, within } from "storybook/test";
+import { UserContext } from "../contexts/UserContext";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 
 // A fake API answering the few calls the lesson screen makes on its own
@@ -60,3 +61,38 @@ export const MoreActions = {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "More" }));
   },
 };
+
+// The learner's Vocabulary settings, shown under "Daily lessons"
+const withVocabularySettings = (Story) => (
+  <UserContext.Provider value={{ userPreferences: { audio_lesson_words: "3", audio_lesson_word_priority: "struggling" } }}>
+    <Story />
+  </UserContext.Provider>
+);
+
+// A Vocabulary lesson: its words, each with its translation, are the title
+export const Vocabulary = {
+  decorators: [withVocabularySettings],
+  args: {
+    lessonData: {
+      ...lesson,
+      title: "har været der (has been there), alligevel (anyway), i hvert fald (at least)",
+      lesson_type: "three_words_lesson",
+      canonical_suggestion: null,
+      words: [
+        { from: "har været der", to: "has been there" },
+        { from: "alligevel", to: "anyway" },
+        { from: "i hvert fald", to: "at least" },
+      ],
+    },
+    nextLesson: { type: "three_words_lesson", subject: "" },
+  },
+};
+
+// Finished, with the settings card's orange border
+export const VocabularyFinished = {
+  decorators: [withVocabularySettings],
+  args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, is_completed: true, listened_count: 1 } },
+};
+
+// No daily lessons row: the card holds only the settings link
+export const WithoutNextLesson = { args: { nextLesson: null } };

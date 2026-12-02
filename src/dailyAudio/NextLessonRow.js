@@ -7,6 +7,7 @@ import {
   NextLessonText,
   NextLessonLabel,
   NextLessonSubject,
+  NextLessonDetail,
   ChangeLink,
   InlineLine,
   InlineSubject,
@@ -58,6 +59,10 @@ export function comingUpLabel(nextDate, now = new Date()) {
 //
 // waiting: this lesson is unfinished and new ones are held until it is
 // listened to (the API's `paused`), so the next one comes after this one.
+//
+// inCard: a row of a card that holds it (TodayEpisodeCard's settings card),
+// which owns the fill and the border. detail: a line under the subject, how
+// the lessons are made ("3 words · struggling first").
 export default function NextLessonRow({
   type,
   subject,
@@ -68,6 +73,8 @@ export default function NextLessonRow({
   nextDate = null,
   inline = false,
   quiet = false,
+  inCard = false,
+  detail = null,
 }) {
   const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
   if (inline) {
@@ -85,6 +92,7 @@ export default function NextLessonRow({
       type="button"
       $done={done}
       $quiet={quiet}
+      $inCard={inCard}
       onClick={onClick}
       aria-label={quiet ? `Daily lessons: ${label}. Change` : `Next lesson: ${label}. Change`}
     >
@@ -93,6 +101,7 @@ export default function NextLessonRow({
           {done ? comingUpLabel(nextDate) : quiet ? "Daily lessons" : waiting ? "After this one" : "Next lesson"}
         </NextLessonLabel>
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
+        {detail && <NextLessonDetail>{detail}</NextLessonDetail>}
       </NextLessonText>
       <ChangeLink>
         Change

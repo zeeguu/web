@@ -5,7 +5,12 @@ import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
 // A fake API answering the few calls the dialog makes.
 const api = {
   checkDailyLessonFeasibility: (ok) => ok({ feasible: true }),
-  getUserPreferences: () => Promise.resolve({ audio_lesson_character: "man" }),
+  getUserPreferences: () =>
+    Promise.resolve({
+      audio_lesson_character: "man",
+      audio_lesson_words: "3",
+      audio_lesson_word_priority: "struggling",
+    }),
   getAudioLessonSituations: (language, ok) => ok([]),
   saveUserPreferences: (prefs, ok) => ok("OK"),
 };
@@ -40,5 +45,19 @@ export const Changed = {
     const subject = screen.getByRole("textbox");
     await userEvent.clear(subject);
     await userEvent.type(subject, "At the doctor's");
+  },
+};
+
+// Vocabulary: how many words, and which come first
+export const Vocabulary = {
+  args: { initialType: "three_words_lesson", initialSuggestion: "" },
+};
+
+// A different word count to save: the button becomes "Save settings"
+export const VocabularyChanged = {
+  args: Vocabulary.args,
+  play: async ({ canvasElement }) => {
+    const screen = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await screen.findByRole("radio", { name: "5" }));
   },
 };

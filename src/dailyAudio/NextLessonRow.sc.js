@@ -15,12 +15,21 @@ export const NextLessonButton = styled.button`
   margin: 0 auto;
   padding: ${({ $done }) => ($done ? "1rem" : "0.75rem 1rem")};
   box-sizing: border-box;
-  border: ${({ $done, $quiet }) =>
-    $done ? `2px solid ${zeeguuOrange}` : $quiet ? "1px solid transparent" : "1px solid var(--border-light)"};
-  border-radius: 12px;
+  border: ${({ $done, $quiet, $inCard }) =>
+    $inCard
+      ? "none"
+      : $done
+        ? `2px solid ${zeeguuOrange}`
+        : $quiet
+          ? "1px solid transparent"
+          : "1px solid var(--border-light)"};
+  border-radius: ${({ $inCard }) => ($inCard ? "0" : "12px")};
   /* The player card's own fill (--card-bg) when it sits under the player, so
-     the two read as one family; the finished card adds only the orange border. */
-  background: ${({ $quiet, $done }) => ($quiet || $done ? "var(--card-bg)" : "var(--bg-secondary)")};
+     the two read as one family; the finished card adds only the orange border.
+     In a card, the card has both. */
+  background: ${({ $quiet, $done, $inCard }) =>
+    $inCard ? "transparent" : $quiet || $done ? "var(--card-bg)" : "var(--bg-secondary)"};
+  color: var(--text-primary);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -28,6 +37,11 @@ export const NextLessonButton = styled.button`
 
   &:active {
     transform: scale(0.99);
+  }
+
+  /* In a card, which clips anything past its edge */
+  &:focus-visible {
+    outline-offset: ${({ $inCard }) => ($inCard ? "-3px" : "0")};
   }
 `;
 
@@ -57,6 +71,12 @@ export const NextLessonSubject = styled.span`
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+`;
+
+// How the lessons are made, under the subject
+export const NextLessonDetail = styled.span`
+  font-size: 0.8rem;
+  color: var(--text-secondary);
 `;
 
 // The row's end, on the quiet row and the card alike

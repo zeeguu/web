@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Dialog } from "../components/DialogWrapper";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
-import { PillRow, SelectablePill } from "./SuggestionSelector.sc";
+import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from "./SuggestionSelector.sc";
 import Button from "../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
@@ -21,6 +21,49 @@ const CHARACTERS = [
   { value: "woman", label: "A woman" },
 ];
 const isCharacter = (value) => CHARACTERS.some((c) => c.value === value);
+
+// How a Vocabulary lesson is made, as the audio_lesson_words and
+// audio_lesson_word_priority user preferences (api: UserPreference). The API
+// always sends both, with their defaults when the learner never chose.
+const WORD_COUNTS = ["2", "3", "4", "5"];
+// A rough length for each word, for the hint under the word count: a one-word
+// lesson on 2 Dec 2026 was 4:52. The learner's time to answer and repetition
+// make it longer or shorter, which the hint says rather than computes.
+const MINUTES_PER_WORD = 5;
+const lengthHint = (words) =>
+  `About ${Number(words) * MINUTES_PER_WORD} minutes, depending on your audio lesson settings.`;
+const WORD_PRIORITIES = [
+  {
+    value: "struggling",
+    label: "Struggling",
+    description: "Words you got wrong or needed help with lately come first.",
+  },
+  // Stored as "due"; shown as "Scheduled", which says it without the jargon
+  { value: "due", label: "Scheduled", description: "Words your practice schedule has lined up next come first." },
+];
+
+function VocabularyChoice({ id, label, options, value, onChange, hint }) {
+  return (
+    <SettingGroup>
+      <SettingLabel id={id}>{label}</SettingLabel>
+      <PillRow role="radiogroup" aria-labelledby={id}>
+        {options.map((option) => (
+          <SelectablePill
+            key={option.value}
+            type="button"
+            $selected={value === option.value}
+            role="radio"
+            aria-checked={value === option.value}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </SelectablePill>
+        ))}
+      </PillRow>
+      {hint && <SettingHint>{hint}</SettingHint>}
+    </SettingGroup>
+  );
+}
 
 /**
  * Setup / "Change daily topic" dialog. Hosts the lesson-type selector and
@@ -65,14 +108,26 @@ export default function DailyLessonSettingsDialog({
   const [character, setCharacter] = useState(null);
   const [saveError, setSaveError] = useState(false);
 
+  // How Vocabulary lessons are made: null until loaded, and then shown.
+  const [savedVocabulary, setSavedVocabulary] = useState(null);
+  const [vocabulary, setVocabulary] = useState(null);
+
   useEffect(() => {
-    if (!a0) return;
     api
       .getUserPreferences()
       .then((preferences) => {
-        const value = isCharacter(preferences.audio_lesson_character) ? preferences.audio_lesson_character : "";
-        setSavedCharacter(value);
-        setCharacter(value);
+        if (a0) {
+          const value = isCharacter(preferences.audio_lesson_character) ? preferences.audio_lesson_character : "";
+          setSavedCharacter(value);
+          setCharacter(value);
+        } else if (preferences.audio_lesson_words && preferences.audio_lesson_word_priority) {
+          const value = {
+            audio_lesson_words: preferences.audio_lesson_words,
+            audio_lesson_word_priority: preferences.audio_lesson_word_priority,
+          };
+          setSavedVocabulary(value);
+          setVocabulary(value);
+        }
       })
       .catch(() => {});
   }, [api, a0]);
@@ -106,7 +161,13 @@ export default function DailyLessonSettingsDialog({
   const changed =
     pillToBackend(pillType) !== (initialType || null) || (needsSubject ? currentSubject.trim() : "") !== initialSubject;
   const characterChanged = a0 && character !== savedCharacter;
-  const hasChanges = (canSubmit && changed) || characterChanged;
+  // Saved only with Vocabulary chosen: the other types do not use them.
+  const vocabularyChanged =
+    pillType === "auto" &&
+    vocabulary !== null &&
+    (vocabulary.audio_lesson_words !== savedVocabulary.audio_lesson_words ||
+      vocabulary.audio_lesson_word_priority !== savedVocabulary.audio_lesson_word_priority);
+  const hasChanges = (canSubmit && changed) || characterChanged || vocabularyChanged;
   // At A0 nothing saves until the learner says who they speak as.
   const characterMissing = a0 && savedCharacter !== null && !character;
   const canSave = hasChanges && !characterMissing;
@@ -120,10 +181,10 @@ export default function DailyLessonSettingsDialog({
       if (canSubmit && changed) submit(!alreadySubscribed);
       else onDismiss();
     };
-    if (!characterChanged) return saveSituation();
+    if (!characterChanged && !vocabularyChanged) return saveSituation();
     // The preferences first: a lesson generated right after must already use them.
     setSaveError(false);
-    const preferences = { audio_lesson_character: character };
+    const preferences = characterChanged ? { audio_lesson_character: character } : { ...vocabulary };
     api.saveUserPreferences(
       preferences,
       () => {
@@ -197,16 +258,31 @@ export default function DailyLessonSettingsDialog({
         />
       )}
 
+      {pillType === "auto" && vocabulary && (
+        <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <VocabularyChoice
+            id="vocabulary-words-label"
+            label="Words per lesson"
+            options={WORD_COUNTS.map((count) => ({ value: count, label: count }))}
+            value={vocabulary.audio_lesson_words}
+            onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_words: value }))}
+            hint={lengthHint(vocabulary.audio_lesson_words)}
+          />
+          <VocabularyChoice
+            id="vocabulary-priority-label"
+            label="Word priority"
+            options={WORD_PRIORITIES}
+            value={vocabulary.audio_lesson_word_priority}
+            onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_word_priority: value }))}
+            hint={WORD_PRIORITIES.find((p) => p.value === vocabulary.audio_lesson_word_priority)?.description}
+          />
+        </div>
+      )}
+
       {a0 && savedCharacter === "" && (
-        <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-          <span id="character-label" style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
-            In the dialogues you speak as
-          </span>
-          {!character && (
-            <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-              Choose one: in many languages the words you say depend on it.
-            </span>
-          )}
+        <SettingGroup style={{ marginTop: "20px" }}>
+          <SettingLabel id="character-label">In the dialogues you speak as</SettingLabel>
+          {!character && <SettingHint>Choose one: in many languages the words you say depend on it.</SettingHint>}
           <PillRow role="radiogroup" aria-labelledby="character-label">
             {CHARACTERS.map(({ value, label }) => (
               <SelectablePill
@@ -221,10 +297,10 @@ export default function DailyLessonSettingsDialog({
               </SelectablePill>
             ))}
           </PillRow>
-        </div>
+        </SettingGroup>
       )}
 
-      <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+      <div style={{ marginTop: "24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
         {primaryButton}
         {saveError && (
           <p
