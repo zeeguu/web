@@ -83,8 +83,9 @@ export default function AudioLessons() {
       <SettingsPageHeader title="Pace" />
       <Main>
         <SectionDescription>
-          How your audio lessons are said. What they are about, and whether one comes every day, you choose in Daily
-          lessons on the Listen page.
+          {a0
+            ? "How long lessons are, how long you get to answer, and how often words come back."
+            : "How long you get to answer, and how often answers are said."}
         </SectionDescription>
 
 

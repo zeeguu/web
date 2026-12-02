@@ -109,8 +109,8 @@ describe("DailyLessonSettingsDialog", () => {
       initialSuggestion: "football",
       subscription: ON,
     });
-    expect(screen.getByRole("radio", { name: "On" }).getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+    expect(screen.getByRole("checkbox", { name: /New lesson every day/ }).checked).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /New lesson every day/ }));
     fireEvent.click(screen.getByText("Save settings"));
     expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function));
     expect(onDailyChanged).toHaveBeenCalled();
@@ -121,7 +121,7 @@ describe("DailyLessonSettingsDialog", () => {
   it("with a new topic as well, leaves turning them off to the parent, after the topic is saved", () => {
     const { api, onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", subscription: ON });
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
-    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /New lesson every day/ }));
     fireEvent.click(screen.getByText("Save settings"));
     expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
     expect(api.setDailySubscriptionEnabled).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe("DailyLessonSettingsDialog", () => {
 
   it("has no on/off when setting daily lessons up: that turns them on", () => {
     setup(1, { initialType: null });
-    expect(screen.queryByRole("radiogroup", { name: "Every day" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /New lesson every day/ })).toBeNull();
   });
 
   it("never offers the Vocabulary settings at A0", async () => {

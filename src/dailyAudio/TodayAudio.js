@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { useHistory } from "react-router-dom";
+import { useHistory, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { orange500, zeeguuOrange } from "../components/colors";
 import { APIContext } from "../contexts/APIContext";
@@ -58,6 +58,7 @@ export default function TodayAudio() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
   const history = useHistory();
+  const location = useLocation();
 
   // Daily-subscription state for this language (status / awaiting-engagement /
   // next-lesson date), carried on the today's-lesson response. Drives the status
@@ -346,6 +347,17 @@ export default function TodayAudio() {
   const currentSubject = (dailyType ? dailySuggestion : lessonData?.canonical_suggestion) || "";
   const pillSubject = dailyType === "three_words_lesson" ? null : currentSubject;
   const a0 = isA0Learner(userDetails);
+
+  // Settings > Listening > Daily lessons comes here with the dialog to open
+  // (openDailySettings in the route state), once the page knows the learner's
+  // daily lessons. The state is cleared, so going back does not reopen it.
+  const openRequested = !!location.state?.openDailySettings;
+  const pageReady = !isLoading && prefLoaded && !connectionError;
+  useEffect(() => {
+    if (!openRequested || !pageReady) return;
+    setSettingsOpen(true);
+    history.replace({ pathname: location.pathname, state: {} });
+  }, [openRequested, pageReady, history, location.pathname]);
 
   const settingsDialog = settingsOpen && (
     <DailyLessonSettingsDialog

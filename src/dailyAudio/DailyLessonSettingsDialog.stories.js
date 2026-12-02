@@ -13,6 +13,8 @@ const api = {
     }),
   getAudioLessonSituations: (language, ok) => ok([]),
   saveUserPreferences: (prefs, ok) => ok("OK"),
+  getDailySubscription: (lang, ok) => ok({ lesson_type: "three_words_lesson", enabled: true }),
+  setDailySubscriptionEnabled: (lang, enabled, ok) => ok(),
 };
 
 export default {
@@ -60,4 +62,16 @@ export const VocabularyChanged = {
     const screen = within(canvasElement.ownerDocument.body);
     await userEvent.click(await screen.findByRole("radio", { name: "5" }));
   },
+};
+
+// At A0: situations from a list, and who the learner speaks as
+export const A0 = {
+  args: { initialType: "situation", initialSuggestion: "ordering at a café" },
+  decorators: [
+    (Story) => (
+      <UserContext.Provider value={{ userDetails: { learned_language: "da", da_cefr_level: 0 } }}>
+        <Story />
+      </UserContext.Provider>
+    ),
+  ],
 };

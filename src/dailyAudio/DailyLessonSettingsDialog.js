@@ -7,6 +7,7 @@ import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import A0SituationPicker from "./A0SituationPicker";
+import ToggleOption from "../components/Toggles/ToggleOption";
 
 // At A0 the learner drills their own role in the dialogue. Who they speak as is
 // theirs to say, never guessed from their name. There is no "either": in
@@ -29,24 +30,20 @@ const WORD_COUNTS = ["2", "3", "4", "5"];
 // lesson on 2 Dec 2026 was 4:52. The learner's time to answer and repetition
 // make it longer or shorter, which the hint says rather than computes.
 const MINUTES_PER_WORD = 5;
-const lengthHint = (words) =>
-  `About ${Number(words) * MINUTES_PER_WORD} minutes, depending on your audio lesson settings.`;
+const lengthHint = (words) => `About ${Number(words) * MINUTES_PER_WORD} minutes at your pace.`;
 const WORD_PRIORITIES = [
   {
     value: "struggling",
     label: "Struggling",
-    description: "Words you got wrong or needed help with lately come first.",
+    description: "Words you got wrong lately come first.",
   },
   // Stored as "due"; shown as "Scheduled", which says it without the jargon
-  { value: "due", label: "Scheduled", description: "Words your practice schedule has lined up next come first." },
+  { value: "due", label: "Scheduled", description: "Words your practice has lined up come first." },
 ];
 
-// Whether a new lesson is made every day. Off only stops that: a lesson can
-// still be made on the Listen page whenever the learner wants.
-const DAILY = [
-  { value: "on", label: "On", description: "A new lesson is ready for you every day." },
-  { value: "off", label: "Off", description: "Make one yourself on the Listen page, whenever you want." },
-];
+// Whether a new lesson is made every day: a switch, the control people know
+// for on/off. Off only stops that: a lesson can still be made on the Listen
+// page whenever the learner wants, which the switch says when it is off.
 
 function Choice({ id, label, options, value, onChange, hint }) {
   return (
@@ -350,14 +347,16 @@ export default function DailyLessonSettingsDialog({
       )}
 
       {daily && (
-        <div style={{ marginTop: "20px" }}>
-          <Choice
-            id="daily-label"
-            label="Every day"
-            options={DAILY}
-            value={daily}
-            onChange={setDaily}
-            hint={DAILY.find((option) => option.value === daily)?.description}
+        <div style={{ marginTop: "16px", paddingTop: "8px", borderTop: "1px solid var(--border-light)" }}>
+          <ToggleOption
+            checked={daily === "on"}
+            onToggle={(on) => setDaily(on ? "on" : "off")}
+            label={
+              <span style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "0.9rem" }}>
+                New lesson every day
+                {daily === "off" && <SettingHint>Off: make one on the Listen page when you want.</SettingHint>}
+              </span>
+            }
           />
         </div>
       )}
