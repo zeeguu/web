@@ -308,6 +308,16 @@ Zeeguu_API.prototype.getAudioLessonSituations = function (language, callback, on
   this._getJSON(`audio_lesson_situations${params}`, callback, { onError });
 };
 
+// Removes a situation from the learner's situation picker (and Undo puts it
+// back). Their lessons in it stay in Past Lessons.
+Zeeguu_API.prototype.hideAudioLessonSituation = function (language, rawSuggestion, callback, onError) {
+  return this._postJSON("hide_audio_lesson_situation", { language, raw_suggestion: rawSuggestion }, callback, onError);
+};
+
+Zeeguu_API.prototype.unhideAudioLessonSituation = function (language, rawSuggestion, callback, onError) {
+  return this._postJSON("unhide_audio_lesson_situation", { language, raw_suggestion: rawSuggestion }, callback, onError);
+};
+
 Zeeguu_API.prototype.checkDailyLessonFeasibility = function (callback, onError) {
   this._getJSON("check_daily_lesson_feasibility", callback, { onError });
 };
