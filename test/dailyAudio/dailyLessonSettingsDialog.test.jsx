@@ -127,6 +127,17 @@ describe("DailyLessonSettingsDialog", () => {
     expect(api.setDailySubscriptionEnabled).not.toHaveBeenCalled();
   });
 
+  it("keeps daily lessons off when only the subject changes: configuring would turn them on", () => {
+    const { onSubmit } = setup(1, {
+      initialType: "topic",
+      initialSuggestion: "football",
+      subscription: { lesson_type: "topic", enabled: false },
+    });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
+  });
+
   it("has no on/off when setting daily lessons up: that turns them on", () => {
     setup(1, { initialType: null });
     expect(screen.queryByRole("checkbox", { name: /New lesson every day/ })).toBeNull();

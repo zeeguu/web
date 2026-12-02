@@ -1,28 +1,13 @@
 import React from "react";
 import ClearableInput from "../components/ClearableInput";
 import SituationPicker from "./SituationPicker";
+import { MAX_SUGGESTION_LENGTH, SUGGESTION_TYPES } from "./suggestionTypes";
 import { zeeguuOrange } from "../components/colors";
 import { SuggestionWrapper, PillRow, SelectablePill, DescriptionText, InputArea } from "./SuggestionSelector.sc";
 
-export const MAX_SUGGESTION_LENGTH = 80;
-
-export const SUGGESTION_TYPES = {
-  auto: {
-    label: "Vocabulary",
-    description: "A new lesson built from words on your study list, each in a short dialogue.",
-    placeholder: null,
-  },
-  topic: {
-    label: "Topic",
-    // The description is folded into the input's placeholder so the dialog never
-    // shows two stacked texts — instruction + examples live where you type.
-    placeholder: "A subject you care about — e.g. cooking, climate, football",
-  },
-  situation: {
-    label: "Situation",
-    placeholder: "A real-world situation to role-play — e.g. at a café, a job interview",
-  },
-};
+// Kept in their own module so SituationPicker can use them without importing
+// this component, which imports it.
+export { MAX_SUGGESTION_LENGTH, SUGGESTION_TYPES };
 
 // The UI pills use friendly keys ("auto"); the backend / preference store
 // the canonical lesson_type ("three_words_lesson"). Convert at the boundary.

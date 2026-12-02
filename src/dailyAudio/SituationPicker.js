@@ -4,13 +4,14 @@ import ClearableInput from "../components/ClearableInput";
 import { SelectablePill } from "./SuggestionSelector.sc";
 import { zeeguuOrange } from "../components/colors";
 import { A0_SITUATIONS, lessonsIn, sameSituation } from "./a0Situations";
-import { MAX_SUGGESTION_LENGTH } from "./SuggestionSelector";
+import { MAX_SUGGESTION_LENGTH } from "./suggestionTypes";
 
 // The learner picks their daily situation from pills, at every level. Only
 // where the pills come from differs:
 //   - At A0, the curated list (a0Situations.js, ordered the way a newcomer
-//     needs them): their current situation and the next three they have not
-//     had yet, a recommendation, not a sample.
+//     needs them): their current situation, what the API suggested after their
+//     latest lesson, then the next ones they have not had yet, a
+//     recommendation, not a sample.
 //   - Above A0, their own: the current one, then the ones the API suggested
 //     after their latest situation lesson (suggested, DailyAudioLesson.
 //     next_situations), then the situations they had lessons in, most recent
@@ -73,11 +74,21 @@ export function recommendedA0Situations(current, situations) {
 // Above A0: the suggested ones, then the situations had (the API sends them
 // most recent first; an API from before lesson_type sends none here, as its
 // list mixes in topics).
+// A lesson stored without the learner's wording (raw_suggestion is nullable)
+// goes by the canonical one; with neither, there is nothing to show.
 export function ownSituations(suggested, situations) {
   const had = (situations || [])
     .filter((s) => s.lesson_type === "situation")
-    .map((s) => ({ label: s.raw_suggestion, value: s.raw_suggestion }));
+    .map((s) => s.raw_suggestion || s.canonical_suggestion)
+    .filter(Boolean)
+    .map((value) => ({ label: value, value }));
   return unique([...(suggested || []).map((s) => ({ label: s, value: s })), ...had]);
+}
+
+// A0: what the API suggested after the latest lesson, as the beginner list's
+// pill where it is one of them, else as it is.
+export function suggestedA0Situations(suggested) {
+  return (suggested || []).filter(Boolean).map((s) => find(A0_SITUATIONS, s) || { label: s, value: s });
 }
 
 function SituationPill({ emoji, label, lessons, selected, onClick }) {
@@ -118,12 +129,17 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
 
   if (situations === null) return null;
 
-  const all = a0 ? A0_SITUATIONS : ownSituations(suggested, situations);
+  const all = a0 ? unique([...suggestedA0Situations(suggested), ...A0_SITUATIONS]) : ownSituations(suggested, situations);
   const current = saved && find(all, saved);
+  // At A0 what the API suggested comes before the beginner list's own
+  // recommendation, as above A0
   const shown = expanded
     ? all
     : a0
-      ? recommendedA0Situations(current, situations)
+      ? unique([current, ...suggestedA0Situations(suggested), ...recommendedA0Situations(null, situations)]).slice(
+          0,
+          RECOMMENDED + 1,
+        )
       : unique([current, ...all]).slice(0, RECOMMENDED + 1);
   // The saved situation when it is none of the pills
   const custom = saved && !current ? saved : null;

@@ -158,7 +158,9 @@ export default function TodayAudio() {
     saveDailyLesson(
       backendType,
       suggestion,
+      // Also refreshes the screen, which shows whether they are on (setDailyEnabled)
       enabled === undefined ? undefined : () => setDailyEnabled(enabled),
+      () => toast.error("Couldn't save your daily lessons. Please try again."),
     );
     setSettingsOpen(false);
     if (!regenerate) return;

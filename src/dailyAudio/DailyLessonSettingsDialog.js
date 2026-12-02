@@ -215,7 +215,9 @@ export default function DailyLessonSettingsDialog({
     if (!canSave) return;
     const enabled = dailyChanged ? daily === "on" : undefined;
     const saveSituation = () => {
-      if (canSubmit && changed) return submit(!alreadySubscribed, enabled);
+      // Configuring turns daily lessons on: with them known, their state goes
+      // along with every change, so a learner who has them off keeps them off.
+      if (canSubmit && changed) return submit(!alreadySubscribed, daily === null ? undefined : daily === "on");
       if (!dailyChanged) return onDismiss();
       api.setDailySubscriptionEnabled(
         language,

@@ -75,14 +75,28 @@ describe("SituationPicker above A0", () => {
 });
 
 describe("SituationPicker at A0", () => {
-  it("offers the beginner list, not the learner's own", () => {
-    setup({ a0: true, suggested: ["at the pharmacy"] });
+  it("offers what the API suggested first, then the beginner list, not the learner's own", () => {
+    setup({ a0: true, suggested: ["paying at the café"] });
+    expect(pills()[0]).toBe("paying at the café");
     expect(pills().some((p) => p.includes("Hello and introductions"))).toBe(true);
-    expect(pills().some((p) => p.includes("at the pharmacy") || p.includes("doctor"))).toBe(false);
+    expect(pills().some((p) => p.includes("doctor"))).toBe(false);
+  });
+
+  it("shows a suggestion from the beginner list as its pill, with its emoji", () => {
+    setup({ a0: true, suggested: ["asking the time"] });
+    expect(pills()[0]).toBe("🕐 Asking the time");
   });
 });
 
 describe("ownSituations", () => {
+  it("goes by the canonical wording where the learner's is missing, and skips one with neither", () => {
+    const had = [
+      { raw_suggestion: null, canonical_suggestion: "at the bank", lesson_type: "situation", lessons: 1 },
+      { raw_suggestion: null, canonical_suggestion: null, lesson_type: "situation", lessons: 1 },
+    ];
+    expect(ownSituations([], had).map((s) => s.value)).toEqual(["at the bank"]);
+  });
+
   it("leaves out topics, and everything from an API without lesson_type", () => {
     expect(ownSituations([], [{ raw_suggestion: "football", lessons: 2 }])).toEqual([]);
   });
