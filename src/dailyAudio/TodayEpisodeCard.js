@@ -61,7 +61,7 @@ function PaceRow({ api }) {
   const answerTime = chosenLabel(settings?.answer_time);
   const repetition = chosenLabel(settings?.repetition);
   return (
-    <AudioSettingsRow to="/account_settings/audio_lessons" aria-label="Pace and other audio lesson settings. Change">
+    <AudioSettingsRow to="/account_settings/audio_lessons" aria-label="Pace. Change">
       <NextLessonText>
         <NextLessonLabel>Pace</NextLessonLabel>
         <NextLessonSubject>{answerTime ? `${answerTime} to answer` : "Audio lesson settings"}</NextLessonSubject>

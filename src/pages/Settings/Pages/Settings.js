@@ -124,7 +124,7 @@ export default function Settings() {
 
         <ListOfSettingsItems header={"Listening"}>
           <SettingsItem path={"/account_settings/audio_lessons"} icon={<HeadphonesIcon />}>
-            Audio lessons
+            Audio lesson pace
           </SettingsItem>
         </ListOfSettingsItems>
 

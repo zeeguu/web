@@ -89,13 +89,13 @@ describe("AudioLessons", () => {
     );
   });
 
-  it("at A0 also shows the lesson length and who the learner speaks as", () => {
+  it("at A0 also shows the lesson length, and not who the learner speaks as", () => {
     renderPage({
       level: 0,
       preferences: { ...LOADED, audio_lesson_minutes: "15", audio_lesson_character: "woman" },
     });
     expect(screen.getByRole("radio", { name: /About 15 minutes/ }).checked).toBe(true);
-    expect(screen.getByRole("radio", { name: /A woman/ }).checked).toBe(true);
+    expect(screen.queryByRole("radio", { name: /A woman/ })).toBeNull();
   });
 
   it("shows no time to answer or repetition with an API from before them", () => {
@@ -104,18 +104,9 @@ describe("AudioLessons", () => {
     expect(screen.queryByText("Repetition")).toBeNull();
   });
 
-  it("turns daily lessons off, for the language being learned", () => {
-    const api = renderPage({ subscription: { lesson_type: "topic", enabled: true } });
-    expect(screen.getByRole("radiogroup", { name: /^Daily lessons in / })).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "On" }).checked).toBe(true);
-
-    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
-    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function));
-    expect(screen.getByRole("radio", { name: "Off" }).checked).toBe(true);
-  });
-
-  it("shows no daily lessons switch before they are set up", () => {
-    renderPage();
+  it("has no daily lessons switch: that is in the Daily lessons dialog", () => {
+    renderPage({ subscription: { lesson_type: "topic", enabled: true } });
     expect(screen.queryByRole("radiogroup", { name: /Daily lessons/ })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Pace" })).toBeTruthy();
   });
 });

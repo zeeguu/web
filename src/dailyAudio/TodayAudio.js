@@ -151,8 +151,14 @@ export default function TodayAudio() {
   // Saving from the settings dialog. regenerate=true applies the change to
   // today's lesson now (delete + regenerate); regenerate=false only stores the
   // preference for tomorrow's lesson.
-  function handleConfigured(backendType, suggestion, regenerate) {
-    saveDailyLesson(backendType, suggestion);
+  // enabled: daily lessons on or off as the dialog set them, undefined when
+  // unchanged. Configuring turns them on, so "off" is sent once it is saved.
+  function handleConfigured(backendType, suggestion, regenerate, enabled) {
+    saveDailyLesson(
+      backendType,
+      suggestion,
+      enabled === undefined ? undefined : () => setDailyEnabled(enabled),
+    );
     setSettingsOpen(false);
     if (!regenerate) return;
 
@@ -191,6 +197,13 @@ export default function TodayAudio() {
         }
       },
       () => {},
+    );
+  }
+
+  // From the Daily lessons dialog: on or off, then the screen as it now is
+  function setDailyEnabled(enabled) {
+    api.setDailySubscriptionEnabled(lang, enabled, refreshToday, () =>
+      toast.error("Couldn't save whether daily lessons come. Please try again."),
     );
   }
 
@@ -343,6 +356,7 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
+      onDailyChanged={refreshToday}
       onDismiss={() => setSettingsOpen(false)}
     />
   );
@@ -589,7 +603,7 @@ export default function TodayAudio() {
         {/* As under a lesson (TodayEpisodeCard): the settings are still
             there with no lesson, e.g. after deleting one */}
         <AudioSettingsLink to="/account_settings/audio_lessons" style={{ marginTop: "24px" }}>
-          Audio lesson settings ›
+          Pace ›
         </AudioSettingsLink>
       </div>
       {settingsDialog}
