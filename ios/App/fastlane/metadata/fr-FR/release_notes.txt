@@ -1,7 +1,7 @@
-Choisis exactement comment tu t'entraînes, directement depuis l'exercice.
+Des leçons audio plus faciles à régler, et des leçons de vocabulaire que tu peux lire en écoutant.
 
-- Style d'entraînement, revu : choisis où tu vois le mot (dans une phrase ou tout seul), quelle compétence tu travailles (comprendre ou produire) et comment tu réponds (en touchant ou en écrivant). Seulement des cartes ? Désactive simplement le reste.
-- Une roue dentée sur chaque exercice ouvre ton style d'entraînement sans quitter la session, et le changement s'applique dès l'exercice suivant. Fais glisser la fenêtre vers le bas pour la fermer.
-- Les cartes prononcent le mot quand la réponse s'affiche.
-- Leçons audio : un écran de leçon plus calme, avec Dialogue, Partager et plus dans le lecteur, et une ligne qui te dit de quoi parlera la prochaine leçon.
-- Corrections : les sessions d'entraînement ne se bloquent plus quand aucun exercice ne convient aux mots restants, et l'interrupteur de prononciation automatique sur les cartes à écrire est à sa place.
+- Leçons de vocabulaire : le dialogue de chaque mot s'affiche sous le lecteur, pour que tu puisses lire en écoutant.
+- Leçons quotidiennes, plus simples : une seule fenêtre avec un interrupteur pour chaque type de leçon, le nombre de mots par leçon de vocabulaire, et les mots qui passent en premier (programmés ou les plus fréquents).
+- La page Écouter n'a plus qu'une carte de réglages, avec le rythme affiché comme un lien discret sous tes leçons quotidiennes.
+- Plus de questions après une leçon : choisis ta prochaine situation dans la fenêtre, à tous les niveaux.
+- Corrections : les leçons quotidiennes désactivées le restent, et les débutants retrouvent leurs suggestions de situations.

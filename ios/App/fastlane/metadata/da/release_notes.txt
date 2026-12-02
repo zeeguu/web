@@ -1,7 +1,7 @@
-Vælg præcis, hvordan du øver, direkte fra øvelsen.
+Lydlektioner, der er nemmere at sætte op, og ordforrådslektioner, du kan læse med i.
 
-- Øvestil i ny udgave: vælg, hvor du ser ordet (i en sætning eller alene), hvilken færdighed du øver (forstå eller producere), og hvordan du svarer (trykke eller skrive). Kun flashcards? Slå bare de andre fra.
-- Et tandhjul på hver øvelse åbner din øvestil uden at forlade sessionen, og ændringen gælder fra næste øvelse. Stryg arket ned for at lukke det.
-- Flashcards udtaler ordet, når svaret vises.
-- Lydlektioner: en roligere lektionsskærm med Dialog, Del og mere i afspilleren, og en linje, der fortæller, hvad næste lektion handler om.
-- Rettelser: øvesessioner går ikke længere i stå, når ingen øvelse passer til de resterende ord, og knappen til automatisk udtale på skrivekort sidder, hvor den skal.
+- Ordforrådslektioner: hvert ords dialog vises under afspilleren, så du kan læse med, mens du lytter.
+- Daglige lektioner, enklere: én dialog med en til/fra-knap for hver lektionstype, hvor mange ord pr. ordforrådslektion, og hvilke ord der kommer først (planlagte eller de mest almindelige).
+- Lyt-siden har ét samlet indstillingskort, hvor tempoet vises som et diskret link under dine daglige lektioner.
+- Ingen flere spørgsmål efter en lektion: vælg din næste situation i dialogen, på alle niveauer.
+- Rettelser: daglige lektioner, der er slået fra, forbliver slået fra, og begyndere får igen forslag til situationer.

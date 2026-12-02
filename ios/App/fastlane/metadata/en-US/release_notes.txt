@@ -1,7 +1,7 @@
-Choose exactly how you practice, right from the exercise.
+Audio lessons that are easier to set up, and Vocabulary lessons you can read along.
 
-- Practice style, redone: choose where you see the word (in a sentence or on its own), what skill you practice (understand or produce), and how you answer (tapping or typing). Flashcards only? Just turn the others off.
-- A gear on every exercise opens your practice style without leaving the session, and the change applies from the next exercise. Swipe the sheet down to close it.
-- Flashcards pronounce the word as the answer is revealed.
-- Audio lessons: a calmer lesson screen, with Dialogue, Share and more in the player, and one line that tells you what the next lesson is about.
-- Fixes: practice sessions no longer get stuck when no exercise fits the words left, and the auto-pronounce switch on typed cards sits where it belongs.
+- Vocabulary lessons: each word's dialogue appears under the player, so you can read along while you listen.
+- Daily lessons, simpler: one dialog with an on/off switch for every lesson type, how many words per Vocabulary lesson, and which words come first (scheduled or most frequent).
+- The Listen page has a single settings card, with the pace shown as a quiet link under your daily lessons.
+- After a lesson there are no more questions: pick your next situation in the dialog, at every level.
+- Fixes: daily lessons that are off stay off, and beginners get their situation suggestions again.

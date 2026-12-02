@@ -1,0 +1,4 @@
+- Vocabulary lessons: each word's dialogue appears under the player, so you can read along while you listen.
+- Daily lessons, simpler: one dialog with an on/off switch for every lesson type, words per lesson, and which words come first.
+- After a lesson, pick your next situation in the dialog, at every level.
+- Fixes: daily lessons that are off stay off; beginners get their situation suggestions again.

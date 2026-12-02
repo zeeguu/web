@@ -1,7 +1,7 @@
-Wähle genau, wie du übst, direkt aus der Übung.
+Audiolektionen, die sich leichter einrichten lassen, und Wortschatzlektionen zum Mitlesen.
 
-- Übungsstil, neu gemacht: Wähle, wo du das Wort siehst (in einem Satz oder allein), welche Fähigkeit du übst (verstehen oder selbst bilden) und wie du antwortest (tippen auf Optionen oder schreiben). Nur Karteikarten? Schalte einfach die anderen aus.
-- Ein Zahnrad an jeder Übung öffnet deinen Übungsstil, ohne die Sitzung zu verlassen, und die Änderung gilt ab der nächsten Übung. Wische das Fenster nach unten, um es zu schließen.
-- Karteikarten sprechen das Wort aus, sobald die Antwort aufgedeckt wird.
-- Audiolektionen: ein ruhigerer Lektionsbildschirm, mit Dialog, Teilen und mehr im Player, und eine Zeile, die sagt, worum es in der nächsten Lektion geht.
-- Korrekturen: Übungssitzungen bleiben nicht mehr hängen, wenn keine Übung zu den restlichen Wörtern passt, und der Schalter für automatisches Aussprechen auf Schreibkarten sitzt, wo er hingehört.
+- Wortschatzlektionen: Der Dialog zu jedem Wort erscheint unter dem Player, sodass du beim Zuhören mitlesen kannst.
+- Tägliche Lektionen, einfacher: ein Dialog mit einem An/Aus-Schalter für jede Lektionsart, wie viele Wörter pro Wortschatzlektion und welche Wörter zuerst kommen (geplante oder die häufigsten).
+- Die Seite Hören hat eine einzige Einstellungskarte, und das Tempo steht als dezenter Link unter deinen täglichen Lektionen.
+- Keine Fragen mehr nach einer Lektion: Wähle deine nächste Situation im Dialog, auf jedem Niveau.
+- Korrekturen: Ausgeschaltete tägliche Lektionen bleiben aus, und Anfänger bekommen wieder ihre Vorschläge für Situationen.
