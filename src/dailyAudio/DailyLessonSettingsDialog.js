@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Dialog } from "../components/DialogWrapper";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
-import { PillRow, SelectablePill } from "./SuggestionSelector.sc";
+import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from "./SuggestionSelector.sc";
 import Button from "../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
@@ -35,12 +35,10 @@ const WORD_PRIORITIES = [
   { value: "due", label: "Due", description: "Words your practice schedule has due come first." },
 ];
 
-function VocabularyChoice({ id, label, options, value, onChange }) {
+function VocabularyChoice({ id, label, options, value, onChange, hint }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-      <span id={id} style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
-        {label}
-      </span>
+    <SettingGroup>
+      <SettingLabel id={id}>{label}</SettingLabel>
       <PillRow role="radiogroup" aria-labelledby={id}>
         {options.map((option) => (
           <SelectablePill
@@ -55,7 +53,8 @@ function VocabularyChoice({ id, label, options, value, onChange }) {
           </SelectablePill>
         ))}
       </PillRow>
-    </div>
+      {hint && <SettingHint>{hint}</SettingHint>}
+    </SettingGroup>
   );
 }
 
@@ -253,7 +252,7 @@ export default function DailyLessonSettingsDialog({
       )}
 
       {pillType === "auto" && vocabulary && (
-        <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+        <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
           <VocabularyChoice
             id="vocabulary-words-label"
             label="Words per lesson"
@@ -263,27 +262,19 @@ export default function DailyLessonSettingsDialog({
           />
           <VocabularyChoice
             id="vocabulary-priority-label"
-            label="Start with the words"
+            label="Start with"
             options={WORD_PRIORITIES}
             value={vocabulary.audio_lesson_word_priority}
             onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_word_priority: value }))}
+            hint={WORD_PRIORITIES.find((p) => p.value === vocabulary.audio_lesson_word_priority)?.description}
           />
-          <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-            {WORD_PRIORITIES.find((p) => p.value === vocabulary.audio_lesson_word_priority)?.description}
-          </span>
         </div>
       )}
 
       {a0 && savedCharacter === "" && (
-        <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-          <span id="character-label" style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
-            In the dialogues you speak as
-          </span>
-          {!character && (
-            <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
-              Choose one: in many languages the words you say depend on it.
-            </span>
-          )}
+        <SettingGroup style={{ marginTop: "20px" }}>
+          <SettingLabel id="character-label">In the dialogues you speak as</SettingLabel>
+          {!character && <SettingHint>Choose one: in many languages the words you say depend on it.</SettingHint>}
           <PillRow role="radiogroup" aria-labelledby="character-label">
             {CHARACTERS.map(({ value, label }) => (
               <SelectablePill
@@ -298,10 +289,10 @@ export default function DailyLessonSettingsDialog({
               </SelectablePill>
             ))}
           </PillRow>
-        </div>
+        </SettingGroup>
       )}
 
-      <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+      <div style={{ marginTop: "24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
         {primaryButton}
         {saveError && (
           <p

@@ -18,7 +18,7 @@ const StyledInput = styled.textarea`
   font-family: inherit;
   color: var(--text-primary);
   background-color: var(--bg-secondary);
-  text-align: center;
+  text-align: left;
   resize: none;
   field-sizing: content;
 `;

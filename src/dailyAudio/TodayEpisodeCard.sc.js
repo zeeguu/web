@@ -84,7 +84,9 @@ export const AudioSettingsRow = styled(Link)`
   justify-content: space-between;
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--border-light);
+  /* As the subject in the row above (NextLessonSubject): links are 500 elsewhere */
   font-size: 0.95rem;
+  font-weight: 400;
   color: var(--text-primary);
   text-decoration: none;
 `;
