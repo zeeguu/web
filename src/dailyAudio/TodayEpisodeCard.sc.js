@@ -76,18 +76,17 @@ export const LessonSettingsCard = styled.div`
   text-align: left;
 `;
 
-// The general audio lesson preferences (daily on/off, time to answer,
-// repetition): the card's second row.
+// The pace of the audio lessons (time to answer, repetition): the card's
+// second row, laid out as the daily lessons row above it (NextLessonRow inCard).
 export const AudioSettingsRow = styled(Link)`
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--border-light);
-  /* As the subject in the row above (NextLessonSubject): links are 500 elsewhere */
-  font-size: 0.95rem;
-  font-weight: 400;
   color: var(--text-primary);
+  /* As the row above: links are 500 elsewhere */
+  font-weight: 400;
   text-decoration: none;
 
   /* The card's only row when there is no daily lessons row: no line above it */

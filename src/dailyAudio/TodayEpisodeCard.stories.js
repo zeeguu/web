@@ -8,6 +8,12 @@ const api = {
   getLessonDialogues: () => {},
   updateLessonState: () => {},
   deleteTodaysLesson: () => {},
+  getAudioLessonSettings: (ok) =>
+    ok({
+      a0: false,
+      answer_time: { value: "0", choices: [{ value: "0", label: "5–10 seconds" }] },
+      repetition: { value: "0", choices: [{ value: "0", label: "each answer said twice" }] },
+    }),
 };
 
 const listeningSession = { start: () => {}, pause: () => {}, end: () => {}, update: () => {} };
