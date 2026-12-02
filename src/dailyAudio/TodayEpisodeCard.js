@@ -68,7 +68,6 @@ function PaceRow({ api }) {
         {repetition && <NextLessonDetail>{repetition}</NextLessonDetail>}
       </NextLessonText>
       <ChangeLink>
-        Change
         <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
       </ChangeLink>
     </AudioSettingsRow>

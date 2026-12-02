@@ -103,8 +103,9 @@ export default function NextLessonRow({
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
         {detail && <NextLessonDetail>{detail}</NextLessonDetail>}
       </NextLessonText>
+      {/* In a card, a chevron alone: a "Change" on every row repeats itself */}
       <ChangeLink>
-        Change
+        {!inCard && "Change"}
         <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
       </ChangeLink>
     </NextLessonButton>
