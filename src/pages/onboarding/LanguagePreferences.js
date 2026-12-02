@@ -25,7 +25,7 @@ import ButtonContainer from "../_pages_shared/ButtonContainer.sc";
 import Button from "../_pages_shared/Button.sc";
 import RoundedForwardArrow from "@mui/icons-material/ArrowForwardRounded";
 import LoadingAnimation from "../../components/LoadingAnimation";
-import TurnstileWidget from "../../components/TurnstileWidget";
+import TurnstileWidget, { useTurnstileSubmit } from "../../components/TurnstileWidget";
 import { levelValueFromCefr } from "../../assorted/cefrLevels";
 
 export default function LanguagePreferences() {
@@ -33,7 +33,6 @@ export default function LanguagePreferences() {
   const location = useLocation();
   const api = useContext(APIContext);
   const { sortedSystemLanguages } = useContext(SystemLanguagesContext);
-  const [turnstileToken, setTurnstileToken] = useState(null);
   const { isCreatingAccount, createAnonymousAccountAndContinue } = useAnonymousSignup(api, () =>
     history.push("/account_details"),
   );
@@ -61,6 +60,11 @@ export default function LanguagePreferences() {
 
   // Whether there is a step after this one at all.
   const { hasCountryQuestions } = useCountryQuestions(learnedLanguage);
+  const showTurnstileHere = isAnonModeEnabled() && !hasCountryQuestions;
+  const { handleToken, handleStatusChange, isWaitingForTurnstile, submitWithTurnstile } = useTurnstileSubmit(
+    showTurnstileHere,
+    (token) => createAnonymousAccountAndContinue(token),
+  );
 
   useEffect(() => {
     setTitle(strings.languagePreferences);
@@ -112,7 +116,7 @@ export default function LanguagePreferences() {
 
     // On mobile (Capacitor) or web anon mode, create anonymous account and go to interests
     if (isAnonModeEnabled()) {
-      createAnonymousAccountAndContinue(turnstileToken);
+      submitWithTurnstile();
     } else {
       // Fall back to email account creation page (e.g. ?anon=0)
       history.push("/account_details");
@@ -123,6 +127,7 @@ export default function LanguagePreferences() {
   const inviteCodeUrl = learnedLanguage
     ? `/invite_code?selected_language=${encodeURIComponent(learnedLanguage)}`
     : "/invite_code";
+  const isBusy = isCreatingAccount || isWaitingForTurnstile;
 
   return (
     <CardPage pageWidth={"narrow"} isBackgroundFixed={true}>
@@ -133,15 +138,16 @@ export default function LanguagePreferences() {
         <Form action={""}>
           <LanguageChoiceFields fields={languageChoice} />
           <p className="centered">{strings.youCanChangeLater}</p>
-          {isAnonModeEnabled() && !hasCountryQuestions && <TurnstileWidget onToken={setTurnstileToken} />}
+          {showTurnstileHere && <TurnstileWidget onToken={handleToken} onStatusChange={handleStatusChange} />}
           <ButtonContainer className={"padding-medium"}>
             <Button
               type={"submit"}
               className={"full-width-btn"}
               onClick={validateAndRedirect}
-              disabled={isCreatingAccount}
+              disabled={isBusy}
             >
-              {isCreatingAccount ? "Setting up..." : strings.next} {!isCreatingAccount && <RoundedForwardArrow />}
+              {isWaitingForTurnstile ? "Verifying..." : isCreatingAccount ? "Setting up..." : strings.next}{" "}
+              {!isBusy && <RoundedForwardArrow />}
             </Button>
           </ButtonContainer>
           <p className="centered">

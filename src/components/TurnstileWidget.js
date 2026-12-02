@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
 const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const TURNSTILE_WAIT_TIMEOUT_MS = 4000;
 
 let scriptPromise = null;
 
@@ -49,31 +50,114 @@ export function getTurnstileSiteKey() {
 }
 
 /**
+ * Coordinates form submission with Turnstile so fast clicks before the
+ * invisible check completes wait briefly for the token instead of submitting
+ * null and bouncing unnecessarily to email signup.
+ */
+export function useTurnstileSubmit(active, onReadyToSubmit) {
+  const siteKey = getTurnstileSiteKey();
+  const enabled = Boolean(active && siteKey);
+  const [token, setToken] = useState(null);
+  const [status, setStatus] = useState(enabled ? "loading" : "disabled");
+  const [isWaitingForTurnstile, setIsWaitingForTurnstile] = useState(false);
+
+  const onSubmitRef = useRef(onReadyToSubmit);
+  onSubmitRef.current = onReadyToSubmit;
+
+  useEffect(() => {
+    if (!enabled) {
+      setStatus("disabled");
+      setToken(null);
+      setIsWaitingForTurnstile(false);
+    } else if (status === "disabled") {
+      setStatus("loading");
+    }
+  }, [enabled, status]);
+
+  // Once a queued submission is waiting, fire as soon as Turnstile resolves
+  // (ready or error) or after TURNSTILE_WAIT_TIMEOUT_MS so nobody is ever stuck.
+  useEffect(() => {
+    if (!isWaitingForTurnstile) return undefined;
+    if (!enabled || status === "ready" || status === "error") {
+      setIsWaitingForTurnstile(false);
+      onSubmitRef.current(token);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setIsWaitingForTurnstile(false);
+      onSubmitRef.current(null);
+    }, TURNSTILE_WAIT_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [isWaitingForTurnstile, enabled, status, token]);
+
+  const handleToken = useCallback((nextToken) => {
+    setToken(nextToken);
+    setStatus(nextToken ? "ready" : "loading");
+  }, []);
+
+  const handleStatusChange = useCallback((nextStatus) => {
+    setStatus(nextStatus);
+  }, []);
+
+  const submitWithTurnstile = useCallback(() => {
+    if (!enabled || status === "ready" || status === "error") {
+      onSubmitRef.current(token);
+      return;
+    }
+    setIsWaitingForTurnstile(true);
+  }, [enabled, status, token]);
+
+  return {
+    handleToken,
+    handleStatusChange,
+    isWaitingForTurnstile,
+    submitWithTurnstile,
+  };
+}
+
+/**
  * Cloudflare Turnstile widget for anonymous web sign-up.
  *
- * Renders nothing when VITE_TURNSTILE_SITE_KEY is unset (local dev and
- * tests). In production (Managed mode), stays invisible for normal browsers
- * and only displays an interactive check for suspected Tor/bot traffic.
+ * Renders nothing when no site key is active (local dev, tests, previews).
+ * In production (Managed mode), stays invisible for normal browsers and only
+ * displays an interactive check for suspected Tor/bot traffic.
  */
-export default function TurnstileWidget({ onToken }) {
+export default function TurnstileWidget({ onToken, onStatusChange }) {
   const siteKey = getTurnstileSiteKey();
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
   const onTokenRef = useRef(onToken);
+  const onStatusRef = useRef(onStatusChange);
   onTokenRef.current = onToken;
+  onStatusRef.current = onStatusChange;
 
   useEffect(() => {
     if (!siteKey) return undefined;
     let cancelled = false;
+    onStatusRef.current?.("loading");
 
     loadTurnstileScript().then((turnstile) => {
-      if (cancelled || !turnstile || !containerRef.current) return;
+      if (cancelled || !containerRef.current) return;
+      if (!turnstile) {
+        onTokenRef.current?.(null);
+        onStatusRef.current?.("error");
+        return;
+      }
       widgetIdRef.current = turnstile.render(containerRef.current, {
         sitekey: siteKey,
         appearance: "interaction-only",
-        callback: (token) => onTokenRef.current?.(token),
-        "expired-callback": () => onTokenRef.current?.(null),
-        "error-callback": () => onTokenRef.current?.(null),
+        callback: (token) => {
+          onTokenRef.current?.(token);
+          onStatusRef.current?.("ready");
+        },
+        "expired-callback": () => {
+          onTokenRef.current?.(null);
+          onStatusRef.current?.("loading");
+        },
+        "error-callback": () => {
+          onTokenRef.current?.(null);
+          onStatusRef.current?.("error");
+        },
       });
     });
 

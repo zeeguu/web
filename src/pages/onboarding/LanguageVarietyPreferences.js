@@ -20,7 +20,7 @@ import ButtonContainer from "../_pages_shared/ButtonContainer.sc";
 import Button from "../_pages_shared/Button.sc";
 import RoundedForwardArrow from "@mui/icons-material/ArrowForwardRounded";
 import LoadingAnimation from "../../components/LoadingAnimation";
-import TurnstileWidget from "../../components/TurnstileWidget";
+import TurnstileWidget, { useTurnstileSubmit } from "../../components/TurnstileWidget";
 
 /**
  * The two country questions, on a step of their own.
@@ -45,13 +45,16 @@ export default function LanguageVarietyPreferences() {
   const learnedLanguage = LocalStorage.getLearnedLanguage();
   const [variety, setVariety] = useState(LocalStorage.getLearnedVariety());
   const [dialect, setDialect] = useState(LocalStorage.getLearnedDialect());
-  const [turnstileToken, setTurnstileToken] = useState(null);
 
   const { hasCountryQuestions } = useCountryQuestions(learnedLanguage);
   // Only once the page is really shown: it skips itself for most languages.
   useFunnelStep(sortedSystemLanguages && hasCountryQuestions ? "language_variety" : null);
   const { isCreatingAccount, createAnonymousAccountAndContinue } = useAnonymousSignup(api, () =>
     history.push("/account_details"),
+  );
+  const { handleToken, handleStatusChange, isWaitingForTurnstile, submitWithTurnstile } = useTurnstileSubmit(
+    isAnonModeEnabled(),
+    (token) => createAnonymousAccountAndContinue(token),
   );
 
   useEffect(() => {
@@ -75,11 +78,13 @@ export default function LanguageVarietyPreferences() {
 
   function continueToAccount() {
     if (isAnonModeEnabled()) {
-      createAnonymousAccountAndContinue(turnstileToken);
+      submitWithTurnstile();
     } else {
       history.push("/account_details");
     }
   }
+
+  const isBusy = isCreatingAccount || isWaitingForTurnstile;
 
   if (!sortedSystemLanguages) {
     return <LoadingAnimation />;
@@ -98,7 +103,7 @@ export default function LanguageVarietyPreferences() {
             />
           </FormSection>
           <p className="centered">{strings.youCanChangeLater}</p>
-          {isAnonModeEnabled() && <TurnstileWidget onToken={setTurnstileToken} />}
+          {isAnonModeEnabled() && <TurnstileWidget onToken={handleToken} onStatusChange={handleStatusChange} />}
           <ButtonContainer className={"padding-medium"}>
             <Button
               type={"submit"}
@@ -108,10 +113,10 @@ export default function LanguageVarietyPreferences() {
                 api.funnelEvent("language_variety_chosen", { variety, dialect });
                 continueToAccount();
               }}
-              disabled={isCreatingAccount}
+              disabled={isBusy}
             >
-              {isCreatingAccount ? "Setting up..." : strings.next}{" "}
-              {!isCreatingAccount && <RoundedForwardArrow />}
+              {isWaitingForTurnstile ? "Verifying..." : isCreatingAccount ? "Setting up..." : strings.next}{" "}
+              {!isBusy && <RoundedForwardArrow />}
             </Button>
           </ButtonContainer>
         </Form>

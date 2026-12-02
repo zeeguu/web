@@ -116,7 +116,7 @@ export default function LogIn({ handleSuccessfulLogIn }) {
       <Footer>
         <p className="centered">
           {strings.dontHaveAnAccount + " "}
-          <Link className="bold underlined-link" to="/invite_code">
+          <Link className="bold underlined-link" to="/language_preferences">
             {strings.getStarted}
           </Link>
         </p>

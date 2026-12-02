@@ -46,7 +46,7 @@ export default function Welcome() {
 
   function handleNewUser() {
     api.funnelEvent("welcome_new_user_chosen");
-    history.push("/invite_code");
+    history.push("/language_preferences");
   }
 
   return (

@@ -1,19 +1,21 @@
-import { toast } from "react-toastify";
+// Kept dependency-free (no React / react-toastify imports) because Zeeguu_API
+// (`src/api/classDef.js`) is shared with the Chrome MV3 extension background
+// service worker, which has no DOM or window.
 
 export const ANON_LIMIT_EVENT = "zeeguu-anon-limit-hit";
+export const RATE_LIMIT_EVENT = "zeeguu-rate-limit-hit";
 
 const DEFAULT_RATE_LIMIT_MESSAGE = "Too many requests right now. Please wait a moment and try again.";
 
 /**
- * Notify the user clearly when an API call returns HTTP 429.
+ * Notify the web app clearly when an API call returns HTTP 429.
  *
- * - For anonymous (guest) accounts hitting a guest cap (`reason === "anon_limit"`),
- *   dispatches ANON_LIMIT_EVENT so MainAppRouter opens UpgradeAccountModal with
- *   the exact server message explaining what limit was reached.
- * - For verified accounts (or general IP rate limits), shows a deduplicated
- *   warning toast with the server's message.
- * - Skips silently for `anon_signup_limit`, which useAnonymousSignup handles by
- *   falling back to email account creation.
+ * - `anon_limit`: dispatches ANON_LIMIT_EVENT so useAnonymousUpgrade opens
+ *   UpgradeAccountModal with the exact server explanation.
+ * - `rate_limit`: dispatches RATE_LIMIT_EVENT so MainAppRouter shows a
+ *   deduplicated warning toast with the server explanation.
+ * - `anon_signup_limit`: ignored here because useAnonymousSignup handles it
+ *   by falling back to email account creation.
  */
 export function notifyRateLimited(data = {}) {
   if (typeof window === "undefined") return;
@@ -30,7 +32,7 @@ export function notifyRateLimited(data = {}) {
     return;
   }
 
-  toast.warning(message, { toastId: "zeeguu-rate-limit" });
+  window.dispatchEvent(new CustomEvent(RATE_LIMIT_EVENT, { detail: { message } }));
 }
 
 /**
