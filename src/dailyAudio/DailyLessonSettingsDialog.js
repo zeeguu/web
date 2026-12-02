@@ -22,6 +22,43 @@ const CHARACTERS = [
 ];
 const isCharacter = (value) => CHARACTERS.some((c) => c.value === value);
 
+// How a Vocabulary lesson is made, as the audio_lesson_words and
+// audio_lesson_word_priority user preferences (api: UserPreference). The API
+// always sends both, with their defaults when the learner never chose.
+const WORD_COUNTS = ["2", "3", "4", "5"];
+const WORD_PRIORITIES = [
+  {
+    value: "struggling",
+    label: "Struggling",
+    description: "Words you got wrong or needed help with lately come first.",
+  },
+  { value: "due", label: "Due", description: "Words your practice schedule has due come first." },
+];
+
+function VocabularyChoice({ id, label, options, value, onChange }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+      <span id={id} style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+        {label}
+      </span>
+      <PillRow role="radiogroup" aria-labelledby={id}>
+        {options.map((option) => (
+          <SelectablePill
+            key={option.value}
+            type="button"
+            $selected={value === option.value}
+            role="radio"
+            aria-checked={value === option.value}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </SelectablePill>
+        ))}
+      </PillRow>
+    </div>
+  );
+}
+
 /**
  * Setup / "Change daily topic" dialog. Hosts the lesson-type selector and
  * persists the per-language daily-lesson preference. The dialog never
@@ -65,14 +102,26 @@ export default function DailyLessonSettingsDialog({
   const [character, setCharacter] = useState(null);
   const [saveError, setSaveError] = useState(false);
 
+  // How Vocabulary lessons are made: null until loaded, and then shown.
+  const [savedVocabulary, setSavedVocabulary] = useState(null);
+  const [vocabulary, setVocabulary] = useState(null);
+
   useEffect(() => {
-    if (!a0) return;
     api
       .getUserPreferences()
       .then((preferences) => {
-        const value = isCharacter(preferences.audio_lesson_character) ? preferences.audio_lesson_character : "";
-        setSavedCharacter(value);
-        setCharacter(value);
+        if (a0) {
+          const value = isCharacter(preferences.audio_lesson_character) ? preferences.audio_lesson_character : "";
+          setSavedCharacter(value);
+          setCharacter(value);
+        } else if (preferences.audio_lesson_words && preferences.audio_lesson_word_priority) {
+          const value = {
+            audio_lesson_words: preferences.audio_lesson_words,
+            audio_lesson_word_priority: preferences.audio_lesson_word_priority,
+          };
+          setSavedVocabulary(value);
+          setVocabulary(value);
+        }
       })
       .catch(() => {});
   }, [api, a0]);
@@ -106,7 +155,13 @@ export default function DailyLessonSettingsDialog({
   const changed =
     pillToBackend(pillType) !== (initialType || null) || (needsSubject ? currentSubject.trim() : "") !== initialSubject;
   const characterChanged = a0 && character !== savedCharacter;
-  const hasChanges = (canSubmit && changed) || characterChanged;
+  // Saved only with Vocabulary chosen: the other types do not use them.
+  const vocabularyChanged =
+    pillType === "auto" &&
+    vocabulary !== null &&
+    (vocabulary.audio_lesson_words !== savedVocabulary.audio_lesson_words ||
+      vocabulary.audio_lesson_word_priority !== savedVocabulary.audio_lesson_word_priority);
+  const hasChanges = (canSubmit && changed) || characterChanged || vocabularyChanged;
   // At A0 nothing saves until the learner says who they speak as.
   const characterMissing = a0 && savedCharacter !== null && !character;
   const canSave = hasChanges && !characterMissing;
@@ -120,10 +175,10 @@ export default function DailyLessonSettingsDialog({
       if (canSubmit && changed) submit(!alreadySubscribed);
       else onDismiss();
     };
-    if (!characterChanged) return saveSituation();
+    if (!characterChanged && !vocabularyChanged) return saveSituation();
     // The preferences first: a lesson generated right after must already use them.
     setSaveError(false);
-    const preferences = { audio_lesson_character: character };
+    const preferences = characterChanged ? { audio_lesson_character: character } : { ...vocabulary };
     api.saveUserPreferences(
       preferences,
       () => {
@@ -195,6 +250,28 @@ export default function DailyLessonSettingsDialog({
           autoDisabled={autoDisabled}
           types={types}
         />
+      )}
+
+      {pillType === "auto" && vocabulary && (
+        <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+          <VocabularyChoice
+            id="vocabulary-words-label"
+            label="Words per lesson"
+            options={WORD_COUNTS.map((count) => ({ value: count, label: count }))}
+            value={vocabulary.audio_lesson_words}
+            onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_words: value }))}
+          />
+          <VocabularyChoice
+            id="vocabulary-priority-label"
+            label="Start with the words"
+            options={WORD_PRIORITIES}
+            value={vocabulary.audio_lesson_word_priority}
+            onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_word_priority: value }))}
+          />
+          <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)", textAlign: "center" }}>
+            {WORD_PRIORITIES.find((p) => p.value === vocabulary.audio_lesson_word_priority)?.description}
+          </span>
+        </div>
       )}
 
       {a0 && savedCharacter === "" && (
