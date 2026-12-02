@@ -1,5 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
+import { toast } from "react-toastify";
+import { RATE_LIMIT_EVENT } from "./utils/rateLimitNotice";
 import LandingPage from "./landingPage/LandingPage";
 import ExtensionInstalled from "./pages/onboarding/ExtensionInstalled";
 import InstallExtension from "./pages/onboarding/InstallExtension";
@@ -93,7 +95,18 @@ function HomePage() {
 }
 
 export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
-  const { shouldShowUpgrade, triggerReason, bookmarkCount, dismissUpgrade } = useAnonymousUpgrade();
+  const { shouldShowUpgrade, triggerReason, customMessage, bookmarkCount, dismissUpgrade } = useAnonymousUpgrade();
+
+  useEffect(() => {
+    const handleRateLimit = (event) => {
+      const msg = event?.detail?.message;
+      if (msg) {
+        toast.warning(msg, { toastId: "zeeguu-rate-limit" });
+      }
+    };
+    window.addEventListener(RATE_LIMIT_EVENT, handleRateLimit);
+    return () => window.removeEventListener(RATE_LIMIT_EVENT, handleRateLimit);
+  }, []);
 
   // Kiosk mode replaces the whole app with a chrome-less news reader. Gate on
   // an existing session so we never strip away the login surface a logged-out
@@ -109,6 +122,7 @@ export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
         open={shouldShowUpgrade}
         onClose={dismissUpgrade}
         triggerReason={triggerReason}
+        customMessage={customMessage}
         bookmarkCount={bookmarkCount}
       />
       <Switch>

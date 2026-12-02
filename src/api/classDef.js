@@ -1,6 +1,7 @@
 import fetch from "cross-fetch";
 import axios from "axios";
 import * as Sentry from "@sentry/react";
+import { buildRateLimitError, notifyRateLimited } from "../utils/rateLimitNotice";
 
 export class ServerUnavailableError extends Error {
   constructor() {
@@ -114,6 +115,11 @@ const Zeeguu_API = class {
     this.apiLog("GET" + endpoint);
     fetch(this._appendSessionToUrl(endpoint, this.session))
       .then((response) => {
+        if (response.status === 429) {
+          return buildRateLimitError(response).then((err) => {
+            throw err;
+          });
+        }
         if (!response.ok) {
           // HTTP error — server responded, but rejected. Attach the status so
           // callers can distinguish "session invalid" (401/403) from "network
@@ -129,7 +135,7 @@ const Zeeguu_API = class {
       })
       .catch((e) => {
         console.log("Exception in _getPlainText");
-        onError(e);
+        if (onError) onError(e);
       });
   }
 
@@ -156,6 +162,11 @@ const Zeeguu_API = class {
     this.apiLog("GET" + endpoint);
     fetch(this._appendSessionToUrl(endpoint, this.session))
       .then((response) => {
+        if (response.status === 429) {
+          return buildRateLimitError(response).then((err) => {
+            throw err;
+          });
+        }
         if (!response.ok) {
           // Attach the status, the way _getPlainText does, so callers can tell
           // an answered-but-rejected request from an unreachable server.
@@ -178,7 +189,7 @@ const Zeeguu_API = class {
         // this catch is a browser-level fetch failure — Failed to fetch, Load
         // failed (iOS), NetworkError, AbortError — caused by the user's
         // network, tab backgrounding, or navigation mid-request. Not bugs.
-        if (/^HTTP \d+/.test(e.message)) {
+        if (!e?.rateLimited && /^HTTP \d+/.test(e.message)) {
           Sentry.captureException(e, {
             tags: { endpoint, method: "GET" },
           });
@@ -228,6 +239,10 @@ const Zeeguu_API = class {
             return getJson ? response.json() : response.text();
           }
 
+          if (response.status === 429) {
+            return buildRateLimitError(response).then((err) => Promise.reject(err.message));
+          }
+
           // Error response - try to get message from JSON body
           return response.json().then(
             (data) => Promise.reject(data.message || `HTTP ${response.status}`),
@@ -247,6 +262,9 @@ const Zeeguu_API = class {
         if (response.ok) {
           return response;
         }
+        if (response.status === 429) {
+          return buildRateLimitError(response).then((err) => Promise.reject(err.message));
+        }
         return response.json().then(
           (data) => Promise.reject(data.message || `HTTP ${response.status}`),
           () => Promise.reject(`HTTP ${response.status}`),
@@ -257,18 +275,24 @@ const Zeeguu_API = class {
 
   _handlePostError(endpoint, method, error, onError) {
     console.error(`API error on ${method} ${endpoint}:`, error);
-    Sentry.captureException(error instanceof Error ? error : new Error(error), {
-      tags: { endpoint, method },
-    });
+    if (!error?.rateLimited) {
+      Sentry.captureException(error instanceof Error ? error : new Error(error), {
+        tags: { endpoint, method },
+      });
+    }
 
     if (onError) {
-      onError(error);
+      onError(error?.rateLimited ? error.message : error);
     }
   }
 
   _parsePostJSONResponse(endpoint, response) {
     if (response.ok) {
       return response.json();
+    }
+
+    if (response.status === 429) {
+      return buildRateLimitError(response).then((err) => Promise.reject(err));
     }
 
     return response.json().then(
@@ -372,6 +396,9 @@ const Zeeguu_API = class {
       return res;
     } catch (error) {
       const elapsed = performance.now() - startTime;
+      if (error.response?.status === 429) {
+        notifyRateLimited(error.response.data);
+      }
       console.error(`[FRONTEND-API] POST ${endpoint} - ERROR`, {
         timestamp: new Date().toISOString(),
         elapsed: `${elapsed.toFixed(2)}ms`,
@@ -385,8 +412,15 @@ const Zeeguu_API = class {
 
   async apiGet(endpoint) {
     const params = { session: this.session };
-    const res = await axios.get(this.baseAPIurl + endpoint, { params });
-    return res;
+    try {
+      const res = await axios.get(this.baseAPIurl + endpoint, { params });
+      return res;
+    } catch (error) {
+      if (error.response?.status === 429) {
+        notifyRateLimited(error.response.data);
+      }
+      throw error;
+    }
   }
 };
 

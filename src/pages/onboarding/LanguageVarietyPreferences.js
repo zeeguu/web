@@ -20,6 +20,7 @@ import ButtonContainer from "../_pages_shared/ButtonContainer.sc";
 import Button from "../_pages_shared/Button.sc";
 import RoundedForwardArrow from "@mui/icons-material/ArrowForwardRounded";
 import LoadingAnimation from "../../components/LoadingAnimation";
+import TurnstileWidget, { useTurnstileSubmit } from "../../components/TurnstileWidget";
 
 /**
  * The two country questions, on a step of their own.
@@ -51,6 +52,10 @@ export default function LanguageVarietyPreferences() {
   const { isCreatingAccount, createAnonymousAccountAndContinue } = useAnonymousSignup(api, () =>
     history.push("/account_details"),
   );
+  const { handleToken, handleStatusChange, isWaitingForTurnstile, submitWithTurnstile } = useTurnstileSubmit(
+    isAnonModeEnabled(),
+    (token) => createAnonymousAccountAndContinue(token),
+  );
 
   useEffect(() => {
     setTitle(strings.languageVarietyPreferences);
@@ -73,11 +78,13 @@ export default function LanguageVarietyPreferences() {
 
   function continueToAccount() {
     if (isAnonModeEnabled()) {
-      createAnonymousAccountAndContinue();
+      submitWithTurnstile();
     } else {
       history.push("/account_details");
     }
   }
+
+  const isBusy = isCreatingAccount || isWaitingForTurnstile;
 
   if (!sortedSystemLanguages) {
     return <LoadingAnimation />;
@@ -96,6 +103,7 @@ export default function LanguageVarietyPreferences() {
             />
           </FormSection>
           <p className="centered">{strings.youCanChangeLater}</p>
+          {isAnonModeEnabled() && <TurnstileWidget onToken={handleToken} onStatusChange={handleStatusChange} />}
           <ButtonContainer className={"padding-medium"}>
             <Button
               type={"submit"}
@@ -105,10 +113,10 @@ export default function LanguageVarietyPreferences() {
                 api.funnelEvent("language_variety_chosen", { variety, dialect });
                 continueToAccount();
               }}
-              disabled={isCreatingAccount}
+              disabled={isBusy}
             >
-              {isCreatingAccount ? "Setting up..." : strings.next}{" "}
-              {!isCreatingAccount && <RoundedForwardArrow />}
+              {isWaitingForTurnstile ? "Verifying..." : isCreatingAccount ? "Setting up..." : strings.next}{" "}
+              {!isBusy && <RoundedForwardArrow />}
             </Button>
           </ButtonContainer>
         </Form>

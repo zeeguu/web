@@ -28,7 +28,7 @@ export default function LandingPageTopNav() {
       ) : (
         <>
           <TopNavOption to="/log_in">{strings.login}</TopNavOption>
-          <TopNavOption callToAction to="/invite_code">
+          <TopNavOption callToAction to="/language_preferences">
             {strings.register}
           </TopNavOption>
         </>

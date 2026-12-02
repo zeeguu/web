@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import { useHistory, useLocation } from "react-router-dom";
 import { UserContext } from "../contexts/UserContext";
 import LocalStorage from "../assorted/LocalStorage";
+import { ANON_LIMIT_EVENT } from "../utils/rateLimitNotice";
 
 // Of the anonymous users who never upgraded (Feb-Oct 2026), 3 of 194 ever
 // reached 50 saved words and 39 came back after 3+ days; 76 reached 10 words
@@ -46,6 +47,7 @@ export default function useAnonymousUpgrade() {
   const history = useHistory();
   const [shouldShowUpgrade, setShouldShowUpgrade] = useState(false);
   const [triggerReason, setTriggerReason] = useState(null);
+  const [customMessage, setCustomMessage] = useState(null);
   const [hasChecked, setHasChecked] = useState(false);
   const [settingsPromptShown, setSettingsPromptShown] = useState(false);
   // Track bookmarks added this session (added to server count)
@@ -55,7 +57,7 @@ export default function useAnonymousUpgrade() {
   const bookmarkCount = serverBookmarkCount + sessionBookmarks;
   const isAnonymous = userDetails?.is_anonymous || false;
 
-  function checkUpgradeTrigger(reason = null) {
+  function checkUpgradeTrigger(reason = null, message = null) {
     // Don't show if not anonymous
     if (!isAnonymous) {
       setShouldShowUpgrade(false);
@@ -65,6 +67,7 @@ export default function useAnonymousUpgrade() {
     // If a specific reason is provided, use it
     if (reason) {
       setTriggerReason(reason);
+      setCustomMessage(message);
       setShouldShowUpgrade(true);
       return;
     }
@@ -89,6 +92,7 @@ export default function useAnonymousUpgrade() {
 
   function dismissUpgrade() {
     setShouldShowUpgrade(false);
+    setCustomMessage(null);
     // Note: The modal component handles setting the dismissed flag in LocalStorage
   }
 
@@ -154,9 +158,27 @@ export default function useAnonymousUpgrade() {
     };
   }, [isAnonymous]);
 
+  // Listen for guest rate-limit events from the API client (HTTP 429 with reason="anon_limit")
+  useEffect(() => {
+    if (!isAnonymous) return;
+
+    const handleAnonLimitHit = (event) => {
+      const msg = event?.detail?.message || null;
+      setTriggerReason("anon_limit");
+      setCustomMessage(msg);
+      setShouldShowUpgrade(true);
+    };
+
+    window.addEventListener(ANON_LIMIT_EVENT, handleAnonLimitHit);
+    return () => {
+      window.removeEventListener(ANON_LIMIT_EVENT, handleAnonLimitHit);
+    };
+  }, [isAnonymous]);
+
   return {
     shouldShowUpgrade,
     triggerReason,
+    customMessage,
     bookmarkCount,
     dismissUpgrade,
     checkUpgradeTrigger,
