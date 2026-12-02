@@ -1,5 +1,6 @@
 import React from "react";
 import ClearableInput from "../components/ClearableInput";
+import SituationPicker from "./SituationPicker";
 import { zeeguuOrange } from "../components/colors";
 import { SuggestionWrapper, PillRow, SelectablePill, DescriptionText, InputArea } from "./SuggestionSelector.sc";
 
@@ -35,7 +36,9 @@ export const backendToPill = (lessonType) =>
 /**
  * Pure controlled selector. The parent owns the (suggestionType, suggestion)
  * state and is responsible for persistence — this component just renders the
- * pills + description + input and reports changes upward.
+ * pills + description + input and reports changes upward. A situation is
+ * picked with SituationPicker, at every level (situationPicker: its api,
+ * language, a0 and suggested).
  */
 export default function SuggestionSelector({
   suggestionType,
@@ -45,6 +48,7 @@ export default function SuggestionSelector({
   autoDisabled,
   types = Object.keys(SUGGESTION_TYPES),
   placeholder,
+  situationPicker,
 }) {
   const selectType = (key) => {
     if (suggestionType === key) return;
@@ -95,6 +99,13 @@ export default function SuggestionSelector({
             </small>
           )}
         </>
+      ) : suggestionType === "situation" && situationPicker ? (
+        <SituationPicker
+          {...situationPicker}
+          subject={suggestion}
+          setSubject={setSuggestion}
+          placeholder={placeholder || SUGGESTION_TYPES.situation.placeholder}
+        />
       ) : (
         <InputArea>
           <ClearableInput

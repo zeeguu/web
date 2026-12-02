@@ -3,17 +3,25 @@ import styled from "styled-components";
 import ClearableInput from "../components/ClearableInput";
 import { SelectablePill } from "./SuggestionSelector.sc";
 import { zeeguuOrange } from "../components/colors";
-import { A0_SITUATIONS, findA0Situation, lessonsIn } from "./a0Situations";
+import { A0_SITUATIONS, lessonsIn, sameSituation } from "./a0Situations";
 import { MAX_SUGGESTION_LENGTH } from "./SuggestionSelector";
 
-// An A0 learner picks their daily situation. Twelve at once is too many to
-// choose from, so the picker first shows their current situation and the next
-// three in the list (a0Situations.js, ordered the way a newcomer needs them)
-// that they have not had yet: a recommendation, not a sample. Below them,
-// "More situations" shows the whole list and "Type your own" a text field.
-// Each pill says how many lessons they have had in it. A saved situation the
-// learner typed themselves is a pill too (✏️), selected: opening the dialog on
-// a text field with the keyboard up read as being asked to type something.
+// The learner picks their daily situation from pills, at every level. Only
+// where the pills come from differs:
+//   - At A0, the curated list (a0Situations.js, ordered the way a newcomer
+//     needs them): their current situation and the next three they have not
+//     had yet, a recommendation, not a sample.
+//   - Above A0, their own: the current one, then the ones the API suggested
+//     after their latest situation lesson (suggested, DailyAudioLesson.
+//     next_situations), then the situations they had lessons in, most recent
+//     first. "At the café" would be patronising at B1, and the learner's own
+//     are one tap away instead of retyped.
+// "More situations" shows them all, "Type your own" a text field. Each pill says
+// how many lessons they have had in it. A saved situation that is none of the
+// pills (typed by the learner) is a pill too (✏️), selected: opening the dialog
+// on a text field with the keyboard up read as being asked to type something.
+// With nothing to pick from (above A0, before any situation lesson) the text
+// field is all there is.
 
 const RECOMMENDED = 3;
 
@@ -45,15 +53,31 @@ const Count = styled.span`
   opacity: 0.7;
 `;
 
-export function recommendedSituations(current, situations) {
+const unique = (choices) =>
+  choices.filter((choice, i) => choice && choices.findIndex((c) => c && sameSituation(c.value, choice.value)) === i);
+
+const find = (choices, subject) => choices.find((c) => sameSituation(c.value, subject)) || null;
+
+// A0: the current situation and the next ones not had yet; had them all, the
+// ones had least.
+export function recommendedA0Situations(current, situations) {
   const notHad = A0_SITUATIONS.filter((s) => s !== current && lessonsIn(s.value, situations) === 0);
-  // Had them all: the ones they had least.
   const rest = notHad.length
     ? notHad
     : A0_SITUATIONS.filter((s) => s !== current).sort(
         (a, b) => lessonsIn(a.value, situations) - lessonsIn(b.value, situations),
       );
   return [...(current ? [current] : []), ...rest.slice(0, RECOMMENDED)];
+}
+
+// Above A0: the suggested ones, then the situations had (the API sends them
+// most recent first; an API from before lesson_type sends none here, as its
+// list mixes in topics).
+export function ownSituations(suggested, situations) {
+  const had = (situations || [])
+    .filter((s) => s.lesson_type === "situation")
+    .map((s) => ({ label: s.raw_suggestion, value: s.raw_suggestion }));
+  return unique([...(suggested || []).map((s) => ({ label: s, value: s })), ...had]);
 }
 
 function SituationPill({ emoji, label, lessons, selected, onClick }) {
@@ -66,16 +90,16 @@ function SituationPill({ emoji, label, lessons, selected, onClick }) {
       title={lessons ? `${lessons} ${lessons === 1 ? "lesson" : "lessons"} so far` : "New"}
       onClick={onClick}
     >
-      <span aria-hidden="true">{emoji} </span>
+      {emoji && <span aria-hidden="true">{emoji} </span>}
       {label}
       {lessons > 0 && <Count> · {lessons}</Count>}
     </SelectablePill>
   );
 }
 
-export default function A0SituationPicker({ api, language, subject, setSubject }) {
-  // null until loaded: the recommendation depends on it, and pills that move
-  // under the learner's finger once it arrives would be worse than a moment's wait.
+export default function SituationPicker({ api, language, a0, suggested, subject, setSubject, placeholder }) {
+  // null until loaded: the pills depend on it, and pills that move under the
+  // learner's finger once it arrives would be worse than a moment's wait.
   const [situations, setSituations] = useState(null);
   // Typing their own, after tapping "Type your own".
   const [typing, setTyping] = useState(false);
@@ -84,12 +108,9 @@ export default function A0SituationPicker({ api, language, subject, setSubject }
   // What they typed, kept when they go back to the list, for when they return.
   const [draft, setDraft] = useState("");
   const [expanded, setExpanded] = useState(false);
-  // The saved situation when the learner typed it themselves, fixed for the
-  // life of the dialog.
-  const [custom] = useState(() => (subject && subject.trim() && !findA0Situation(subject) ? subject.trim() : null));
   // The saved situation, fixed for the life of the dialog: tapping another pill
-  // must not reshuffle the recommendation.
-  const [current] = useState(() => findA0Situation(subject));
+  // must not reshuffle the pills.
+  const [saved] = useState(() => (subject || "").trim() || null);
 
   useEffect(() => {
     api.getAudioLessonSituations(language, setSituations, () => setSituations([]));
@@ -97,20 +118,38 @@ export default function A0SituationPicker({ api, language, subject, setSubject }
 
   if (situations === null) return null;
 
+  const all = a0 ? A0_SITUATIONS : ownSituations(suggested, situations);
+  const current = saved && find(all, saved);
+  const shown = expanded
+    ? all
+    : a0
+      ? recommendedA0Situations(current, situations)
+      : unique([current, ...all]).slice(0, RECOMMENDED + 1);
+  // The saved situation when it is none of the pills
+  const custom = saved && !current ? saved : null;
+  const isCustom = custom !== null && sameSituation(subject, custom);
+  const nothingToPick = all.length === 0 && !custom;
+
+  const input = (
+    <ClearableInput
+      placeholder={placeholder}
+      maxLength={MAX_SUGGESTION_LENGTH}
+      value={subject}
+      onChange={(e) => setSubject(e.target.value.replace(/\n/g, " "))}
+      onClear={() => setSubject("")}
+      autoFocus={typing}
+    />
+  );
+
+  if (nothingToPick) return input;
+
   // Typing their own takes the dialog over: the field alone, and a way back.
   // A second popup on top of this one would be two layers on a phone, with
   // the keyboard covering the second.
   if (typing) {
     return (
       <div>
-        <ClearableInput
-          placeholder="A situation to get through, e.g. at the post office"
-          maxLength={MAX_SUGGESTION_LENGTH}
-          value={subject}
-          onChange={(e) => setSubject(e.target.value.replace(/\n/g, " "))}
-          onClear={() => setSubject("")}
-          autoFocus
-        />
+        {input}
         <Links>
           <LinkButton
             type="button"
@@ -126,10 +165,6 @@ export default function A0SituationPicker({ api, language, subject, setSubject }
       </div>
     );
   }
-
-  const selected = findA0Situation(subject);
-  const shown = expanded ? A0_SITUATIONS : recommendedSituations(current, situations);
-  const isCustom = custom !== null && (subject || "").trim() === custom;
 
   return (
     <div>
@@ -149,13 +184,13 @@ export default function A0SituationPicker({ api, language, subject, setSubject }
             emoji={emoji}
             label={label}
             lessons={lessonsIn(value, situations)}
-            selected={selected?.value === value}
+            selected={sameSituation(subject, value)}
             onClick={() => setSubject(value)}
           />
         ))}
       </Pills>
       <Links>
-        {!expanded && (
+        {!expanded && all.length > shown.length && (
           <LinkButton type="button" onClick={() => setExpanded(true)}>
             More situations
           </LinkButton>

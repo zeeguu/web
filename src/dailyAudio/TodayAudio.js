@@ -369,6 +369,7 @@ export default function TodayAudio() {
       }
       onSubmit={handleConfigured}
       onDailyChanged={refreshToday}
+      suggestedSituations={lessonData?.next_situations || []}
       onDismiss={() => setSettingsOpen(false)}
     />
   );

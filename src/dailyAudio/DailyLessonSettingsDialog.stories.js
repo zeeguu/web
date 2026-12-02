@@ -11,7 +11,14 @@ const api = {
       audio_lesson_words: "3",
       audio_lesson_word_priority: "struggling",
     }),
-  getAudioLessonSituations: (language, ok) => ok([]),
+  // As the API sends them: most recent first
+  getAudioLessonSituations: (language, ok) =>
+    ok([
+      { raw_suggestion: "Talking with elderly neighbour lady", lesson_type: "situation", lessons: 4 },
+      { raw_suggestion: "at the doctor's", lesson_type: "situation", lessons: 2 },
+      { raw_suggestion: "football", lesson_type: "topic", lessons: 3 },
+      { raw_suggestion: "a job interview", lesson_type: "situation", lessons: 1 },
+    ]),
   saveUserPreferences: (prefs, ok) => ok("OK"),
   getDailySubscription: (lang, ok) => ok({ lesson_type: "three_words_lesson", enabled: true }),
   setDailySubscriptionEnabled: (lang, enabled, ok) => ok(),
@@ -27,6 +34,8 @@ export default {
     alreadySubscribed: true,
     onSubmit: fn(),
     onDismiss: fn(),
+    // What the API suggested after the latest situation lesson
+    suggestedSituations: ["borrowing a ladder from the neighbour", "at the pharmacy"],
   },
   decorators: [
     (Story) => (
@@ -44,9 +53,7 @@ export const Unchanged = {};
 export const Changed = {
   play: async ({ canvasElement }) => {
     const screen = within(canvasElement.ownerDocument.body);
-    const subject = screen.getByRole("textbox");
-    await userEvent.clear(subject);
-    await userEvent.type(subject, "At the doctor's");
+    await userEvent.click(await screen.findByRole("radio", { name: /at the pharmacy/ }));
   },
 };
 

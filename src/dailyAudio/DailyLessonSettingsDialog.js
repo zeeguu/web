@@ -6,7 +6,6 @@ import Button from "../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
-import A0SituationPicker from "./A0SituationPicker";
 import ToggleOption from "../components/Toggles/ToggleOption";
 
 // At A0 the learner drills their own role in the dialogue. Who they speak as is
@@ -82,6 +81,8 @@ function Choice({ id, label, options, value, onChange, hint }) {
  *                       undefined when unchanged: configuring turns them on,
  *                       so the parent sets this once the configuration is saved
  * onDailyChanged(): only on/off changed, and is saved: the parent shows it
+ * suggestedSituations: what the API suggests after the latest situation lesson
+ *   (its next_situations), offered first in the situation picker above A0
  */
 export default function DailyLessonSettingsDialog({
   api,
@@ -91,6 +92,7 @@ export default function DailyLessonSettingsDialog({
   onSubmit,
   onDailyChanged,
   onDismiss,
+  suggestedSituations = [],
 }) {
   // At A0 every lesson is a situation the learner learns to get through (see
   // future-work/a0-audio-lessons.md in the docs repo): no Vocabulary, no Topic.
@@ -286,23 +288,16 @@ export default function DailyLessonSettingsDialog({
         Daily lessons
       </h2>
 
-      {a0 ? (
-        <A0SituationPicker
-          api={api}
-          language={userDetails?.learned_language}
-          subject={currentSubject}
-          setSubject={setCurrentSubject}
-        />
-      ) : (
-        <SuggestionSelector
-          suggestionType={pillType}
-          setSuggestionType={setPillType}
-          suggestion={currentSubject}
-          setSuggestion={setCurrentSubject}
-          autoDisabled={autoDisabled}
-          types={types}
-        />
-      )}
+      <SuggestionSelector
+        suggestionType={pillType}
+        setSuggestionType={setPillType}
+        suggestion={currentSubject}
+        setSuggestion={setCurrentSubject}
+        autoDisabled={autoDisabled}
+        types={types}
+        placeholder={a0 ? "A situation to get through, e.g. at the post office" : undefined}
+        situationPicker={{ api, language, a0, suggested: suggestedSituations }}
+      />
 
       {pillType === "auto" && vocabulary && (
         <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
