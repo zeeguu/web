@@ -1,5 +1,4 @@
 import React, { useContext } from "react";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { UserContext } from "../contexts/UserContext";
 import LessonPlaybackView from "./LessonPlaybackView";
 import { LessonTitle, CompletionCheck } from "./LessonView.sc";
@@ -11,11 +10,10 @@ import {
   FooterWrapper,
   LessonTitleWrapper,
   LessonSettingsCard,
-  AudioSettingsRow,
   TitleWord,
   TitleTranslation,
 } from "./TodayEpisodeCard.sc";
-import { ChangeLink } from "./NextLessonRow.sc";
+import PaceLink from "./PaceLink";
 
 // A Vocabulary lesson's title, from its words: each on its own line with its
 // translation in parentheses. The API's title says the same on one line
@@ -105,9 +103,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
 
   const { userPreferences } = useContext(UserContext);
 
-  // Under the player, one card for how lessons are made: the daily lessons'
-  // saved subject (nextLesson), not this lesson's topic, with a way to change
-  // it (the dialog), and under it the general audio lesson settings. Before
+  // Under the player: the daily lessons' saved subject (nextLesson), not this
+  // lesson's topic, with a way to change it (the dialog), and under it a quiet
+  // link to the pace (PaceLink). Before
   // this lesson is finished the first row is the setting, "Daily lessons" over
   // the subject. Once it is finished, the next lesson is what matters: the
   // card gets its orange border and the row says when it comes (the API's
@@ -117,8 +115,8 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   const done = dailyOn && !!lessonData.is_completed;
   const footer = (
     <FooterWrapper>
-      <LessonSettingsCard $done={done && !!nextLesson}>
-        {nextLesson && (
+      {nextLesson && (
+        <LessonSettingsCard $done={done}>
           <NextLessonRow
             type={nextLesson.type}
             subject={nextLesson.subject}
@@ -127,17 +125,14 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
             quiet={!done}
             inCard
             nextDate={lessonData.next_lesson_date}
-            detail={vocabularyDetail(nextLesson.type, userPreferences)}
+            detail={[dailyOn ? null : "Off", vocabularyDetail(nextLesson.type, userPreferences)]
+              .filter(Boolean)
+              .join(" · ") || null}
             onClick={onChangeTopic}
           />
-        )}
-        <AudioSettingsRow to="/account_settings/audio_lessons">
-          Audio lesson settings
-          <ChangeLink>
-            <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
-          </ChangeLink>
-        </AudioSettingsRow>
-      </LessonSettingsCard>
+        </LessonSettingsCard>
+      )}
+      <PaceLink api={playbackProps.api} style={{ marginTop: "18px" }} />
     </FooterWrapper>
   );
 

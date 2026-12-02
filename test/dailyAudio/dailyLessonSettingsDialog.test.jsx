@@ -16,6 +16,7 @@ function setup(
     preferences = { audio_lesson_character: "man" },
     saveFails = false,
     preferencesFail = false,
+    subscription = null,
   } = {},
 ) {
   const calls = [];
@@ -30,6 +31,8 @@ function setup(
         { raw_suggestion: "Gaming", canonical_suggestion: "gaming", lessons: 1 },
       ]),
     ),
+    getDailySubscription: vi.fn((lang, ok) => ok(subscription)),
+    setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok()),
     saveUserPreferences: vi.fn((prefs, ok, fail) => {
       calls.push("preferences");
       saveFails ? fail("HTTP 500") : ok("OK");
@@ -37,6 +40,7 @@ function setup(
   };
   const onSubmit = vi.fn(() => calls.push("situation"));
   const onDismiss = vi.fn();
+  const onDailyChanged = vi.fn();
   render(
     <MemoryRouter>
       <UserContext.Provider value={{ userDetails: { learned_language: "da", da_cefr_level: level } }}>
@@ -44,14 +48,15 @@ function setup(
           api={api}
           initialType={initialType}
           initialSuggestion={initialSuggestion}
-          alreadySubscribed={false}
+          alreadySubscribed={!!subscription}
           onSubmit={onSubmit}
+          onDailyChanged={onDailyChanged}
           onDismiss={onDismiss}
         />
       </UserContext.Provider>
     </MemoryRouter>,
   );
-  return { api, onSubmit, onDismiss, calls };
+  return { api, onSubmit, onDismiss, onDailyChanged, calls };
 }
 
 describe("DailyLessonSettingsDialog", () => {
@@ -94,6 +99,48 @@ describe("DailyLessonSettingsDialog", () => {
     );
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onDismiss).toHaveBeenCalled();
+  });
+
+  const ON = { lesson_type: "topic", enabled: true };
+
+  it("turns daily lessons off, without touching what they are about", () => {
+    const { api, onSubmit, onDailyChanged, onDismiss } = setup(1, {
+      initialType: "topic",
+      initialSuggestion: "football",
+      subscription: ON,
+    });
+    expect(screen.getByRole("checkbox", { name: /New lesson every day/ }).checked).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /New lesson every day/ }));
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function));
+    expect(onDailyChanged).toHaveBeenCalled();
+    expect(onDismiss).toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("with a new topic as well, leaves turning them off to the parent, after the topic is saved", () => {
+    const { api, onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", subscription: ON });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /New lesson every day/ }));
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
+    expect(api.setDailySubscriptionEnabled).not.toHaveBeenCalled();
+  });
+
+  it("keeps daily lessons off when only the subject changes: configuring would turn them on", () => {
+    const { onSubmit } = setup(1, {
+      initialType: "topic",
+      initialSuggestion: "football",
+      subscription: { lesson_type: "topic", enabled: false },
+    });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
+  });
+
+  it("has no on/off when setting daily lessons up: that turns them on", () => {
+    setup(1, { initialType: null });
+    expect(screen.queryByRole("checkbox", { name: /New lesson every day/ })).toBeNull();
   });
 
   it("never offers the Vocabulary settings at A0", async () => {
@@ -187,14 +234,15 @@ describe("DailyLessonSettingsDialog", () => {
     expect(onSubmit).toHaveBeenCalledWith("situation", "at the post office", true);
   });
 
-  it("at A0 does not ask for the role once it is chosen: that is in Settings > Audio lessons", async () => {
+  it("at A0 keeps the role here once it is chosen, to change it", async () => {
     const { api } = setup(0, {
       initialType: "situation",
       initialSuggestion: "at a café",
       preferences: { audio_lesson_character: "woman" },
     });
     await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
-    expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
+    expect((await screen.findByRole("radio", { name: "A woman" })).getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByText(/Choose one/)).toBeNull();
   });
 
   it("offers only A man and A woman", async () => {

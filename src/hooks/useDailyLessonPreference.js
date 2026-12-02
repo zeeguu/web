@@ -35,7 +35,10 @@ export default function useDailyLessonPreference(api, lang) {
   }, [api, lang]);
 
   const saveDailyLesson = useCallback(
-    (lessonType, suggestion) => {
+    // onSaved: after the API has it. Configuring turns daily lessons on, so a
+    // caller that wants them off sets that only then.
+    // onFailed: the configuration was not saved.
+    (lessonType, suggestion, onSaved, onFailed) => {
       // Optimistic local update so the UI reflects the choice immediately.
       setDailyType(lessonType);
       const verbatim = lessonType === "three_words_lesson" ? "" : suggestion || "";
@@ -44,9 +47,11 @@ export default function useDailyLessonPreference(api, lang) {
         lang,
         lessonType,
         verbatim,
-        null,
-        (err) =>
-          Sentry.captureException(err, { tags: { feature: "daily_audio_preference" } }),
+        onSaved || null,
+        (err) => {
+          Sentry.captureException(err, { tags: { feature: "daily_audio_preference" } });
+          onFailed?.();
+        },
       );
     },
     [api, lang],

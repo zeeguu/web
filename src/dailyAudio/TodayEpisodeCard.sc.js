@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import { Link } from "react-router-dom";
 import { zeeguuOrange, zeeguuRed } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
@@ -62,10 +61,9 @@ export const LessonTitleWrapper = styled.div`
   margin-bottom: 20px;
 `;
 
-// Under the player: one card for how lessons are made, the daily lessons'
-// subject on top and the general audio lesson preferences under it. Filled
-// like the player; once the lesson is finished it gets the orange border, so
-// what comes next stands out.
+// Under the player: the daily lessons row in a card filled like the player;
+// once the lesson is finished it gets the orange border, so what comes next
+// stands out. The pace is a link under it (PaceLink).
 export const LessonSettingsCard = styled.div`
   max-width: 600px;
   margin: 0 auto;
@@ -74,31 +72,6 @@ export const LessonSettingsCard = styled.div`
   background: var(--card-bg);
   border: 2px solid ${({ $done }) => ($done ? zeeguuOrange : "transparent")};
   text-align: left;
-`;
-
-// The general audio lesson preferences (daily on/off, time to answer,
-// repetition): the card's second row.
-export const AudioSettingsRow = styled(Link)`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--border-light);
-  /* As the subject in the row above (NextLessonSubject): links are 500 elsewhere */
-  font-size: 0.95rem;
-  font-weight: 400;
-  color: var(--text-primary);
-  text-decoration: none;
-
-  /* The card's only row when there is no daily lessons row: no line above it */
-  &:first-child {
-    border-top: none;
-  }
-
-  /* Inside the card, which clips anything past its edge */
-  &:focus-visible {
-    outline-offset: -3px;
-  }
 `;
 
 // A Vocabulary lesson's title: each word on its own line, its translation
@@ -112,11 +85,4 @@ export const TitleTranslation = styled.span`
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
-`;
-
-// On the screens without a lesson: the general audio lesson preferences, as a link.
-export const AudioSettingsLink = styled(Link)`
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  text-decoration: none;
 `;

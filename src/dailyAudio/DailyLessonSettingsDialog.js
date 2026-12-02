@@ -6,16 +6,15 @@ import Button from "../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
-import A0SituationPicker from "./A0SituationPicker";
+import ToggleOption from "../components/Toggles/ToggleOption";
 
 // At A0 the learner drills their own role in the dialogue. Who they speak as is
 // theirs to say, never guessed from their name. There is no "either": in
 // languages where the words depend on the speaker's gender (French, Bulgarian…)
 // it made the learner's gender change from one lesson to the next. Stored as the
 // audio_lesson_character user preference; old app versions may still have
-// stored "either", which counts as not chosen. Asked here only until it is
-// chosen, since the first lesson needs it; after that it is changed with the
-// other audio lesson settings (Settings > Audio lessons), as is the length.
+// stored "either", which counts as not chosen. Set here: it is about what the
+// lessons say, not how fast (the Pace page has the length).
 const CHARACTERS = [
   { value: "man", label: "A man" },
   { value: "woman", label: "A woman" },
@@ -30,19 +29,22 @@ const WORD_COUNTS = ["2", "3", "4", "5"];
 // lesson on 2 Dec 2026 was 4:52. The learner's time to answer and repetition
 // make it longer or shorter, which the hint says rather than computes.
 const MINUTES_PER_WORD = 5;
-const lengthHint = (words) =>
-  `About ${Number(words) * MINUTES_PER_WORD} minutes, depending on your audio lesson settings.`;
+const lengthHint = (words) => `About ${Number(words) * MINUTES_PER_WORD} minutes at your pace.`;
 const WORD_PRIORITIES = [
   {
     value: "struggling",
     label: "Struggling",
-    description: "Words you got wrong or needed help with lately come first.",
+    description: "Words you got wrong lately come first.",
   },
   // Stored as "due"; shown as "Scheduled", which says it without the jargon
-  { value: "due", label: "Scheduled", description: "Words your practice schedule has lined up next come first." },
+  { value: "due", label: "Scheduled", description: "Words your practice has lined up come first." },
 ];
 
-function VocabularyChoice({ id, label, options, value, onChange, hint }) {
+// Whether a new lesson is made every day: a switch, the control people know
+// for on/off. Off only stops that: a lesson can still be made on the Listen
+// page whenever the learner wants, which the switch says when it is off.
+
+function Choice({ id, label, options, value, onChange, hint }) {
   return (
     <SettingGroup>
       <SettingLabel id={id}>{label}</SettingLabel>
@@ -71,10 +73,16 @@ function VocabularyChoice({ id, label, options, value, onChange, hint }) {
  * generates audio itself — it hands the chosen (type, suggestion) back to the
  * parent via onSubmit, which owns the generation state machine and progress UI.
  *
- * onSubmit(backendType, verbatimSuggestion, generateNow):
+ * onSubmit(backendType, verbatimSuggestion, generateNow, enabled):
  *   generateNow=true  → first-ever setup: generate today's lesson now
  *   generateNow=false → reconfigure: save; the change applies from the next
  *                       scheduled lesson (we never regenerate the same day)
+ *   enabled           → daily lessons on (true) or off (false) as changed here,
+ *                       undefined when unchanged: configuring turns them on,
+ *                       so the parent sets this once the configuration is saved
+ * onDailyChanged(): only on/off changed, and is saved: the parent shows it
+ * suggestedSituations: what the API suggests after the latest situation lesson
+ *   (its next_situations), offered first in the situation picker above A0
  */
 export default function DailyLessonSettingsDialog({
   api,
@@ -82,7 +90,9 @@ export default function DailyLessonSettingsDialog({
   initialSuggestion,
   alreadySubscribed,
   onSubmit,
+  onDailyChanged,
   onDismiss,
+  suggestedSituations = [],
 }) {
   // At A0 every lesson is a situation the learner learns to get through (see
   // future-work/a0-audio-lessons.md in the docs repo): no Vocabulary, no Topic.
@@ -111,6 +121,30 @@ export default function DailyLessonSettingsDialog({
   // How Vocabulary lessons are made: null until loaded, and then shown.
   const [savedVocabulary, setSavedVocabulary] = useState(null);
   const [vocabulary, setVocabulary] = useState(null);
+
+  // Whether a lesson comes every day: "on" / "off", null until loaded and
+  // when daily lessons are not set up yet (setting them up turns them on).
+  const language = userDetails?.learned_language;
+  const [savedDaily, setSavedDaily] = useState(null);
+  const [daily, setDaily] = useState(null);
+
+  useEffect(() => {
+    if (!alreadySubscribed || !api.getDailySubscription) return;
+    let cancelled = false;
+    api.getDailySubscription(
+      language,
+      (sub) => {
+        if (cancelled || !sub?.lesson_type) return;
+        const value = sub.enabled ? "on" : "off";
+        setSavedDaily(value);
+        setDaily(value);
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [api, language, alreadySubscribed]);
 
   useEffect(() => {
     api
@@ -149,10 +183,11 @@ export default function DailyLessonSettingsDialog({
   const setCurrentSubject = (val) => setSubjectByType((prev) => ({ ...prev, [pillType]: val }));
   const canSubmit = !needsSubject || currentSubject.trim().length > 0;
 
-  const submit = (regenerate) => {
+  const submit = (regenerate, enabled) => {
     if (!canSubmit) return;
     // Store the subject exactly as typed; Vocabulary carries no subject.
-    onSubmit(pillToBackend(pillType), needsSubject ? currentSubject : "", regenerate);
+    const args = [pillToBackend(pillType), needsSubject ? currentSubject : "", regenerate];
+    onSubmit(...(enabled === undefined ? args : [...args, enabled]));
   };
 
   // Did the user actually pick something different from their current setup?
@@ -167,7 +202,8 @@ export default function DailyLessonSettingsDialog({
     vocabulary !== null &&
     (vocabulary.audio_lesson_words !== savedVocabulary.audio_lesson_words ||
       vocabulary.audio_lesson_word_priority !== savedVocabulary.audio_lesson_word_priority);
-  const hasChanges = (canSubmit && changed) || characterChanged || vocabularyChanged;
+  const dailyChanged = daily !== null && daily !== savedDaily;
+  const hasChanges = (canSubmit && changed) || characterChanged || vocabularyChanged || dailyChanged;
   // At A0 nothing saves until the learner says who they speak as.
   const characterMissing = a0 && savedCharacter !== null && !character;
   const canSave = hasChanges && !characterMissing;
@@ -177,18 +213,33 @@ export default function DailyLessonSettingsDialog({
   // (we never regenerate the same day).
   const handleSaveClick = () => {
     if (!canSave) return;
+    const enabled = dailyChanged ? daily === "on" : undefined;
     const saveSituation = () => {
-      if (canSubmit && changed) submit(!alreadySubscribed);
-      else onDismiss();
+      // Configuring turns daily lessons on: with them known, their state goes
+      // along with every change, so a learner who has them off keeps them off.
+      if (canSubmit && changed) return submit(!alreadySubscribed, daily === null ? undefined : daily === "on");
+      if (!dailyChanged) return onDismiss();
+      api.setDailySubscriptionEnabled(
+        language,
+        enabled,
+        () => {
+          onDailyChanged?.();
+          onDismiss();
+        },
+        () => setSaveError(true),
+      );
     };
-    if (!characterChanged && !vocabularyChanged) return saveSituation();
-    // The preferences first: a lesson generated right after must already use them.
+    const preferences = {
+      ...(characterChanged ? { audio_lesson_character: character } : {}),
+      ...(vocabularyChanged ? vocabulary : {}),
+    };
     setSaveError(false);
-    const preferences = characterChanged ? { audio_lesson_character: character } : { ...vocabulary };
+    if (Object.keys(preferences).length === 0) return saveSituation();
+    // The preferences first: a lesson generated right after must already use them.
     api.saveUserPreferences(
       preferences,
       () => {
-        // Others read these from the context: Settings > Audio lessons.
+        // Others read these from the context: the Listen page's settings card.
         setUserPreferences?.((current) => (current ? { ...current, ...preferences } : current));
         saveSituation();
       },
@@ -232,35 +283,27 @@ export default function DailyLessonSettingsDialog({
         boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
       }}
     >
-      {/* What the daily lessons are about, and only that: the same name as the
-          "Daily lessons: <subject>" line that opens it. Whether they come at
-          all, and how they are said, are general audio lesson preferences:
-          Settings > Audio lessons, linked at the bottom of the Listen page. */}
+      {/* The daily lessons: what they are about, and whether they come. The
+          same name as the "Daily lessons" row that opens it. How they are said
+          is the Pace page, the row under it. */}
       <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
         Daily lessons
       </h2>
 
-      {a0 ? (
-        <A0SituationPicker
-          api={api}
-          language={userDetails?.learned_language}
-          subject={currentSubject}
-          setSubject={setCurrentSubject}
-        />
-      ) : (
-        <SuggestionSelector
-          suggestionType={pillType}
-          setSuggestionType={setPillType}
-          suggestion={currentSubject}
-          setSuggestion={setCurrentSubject}
-          autoDisabled={autoDisabled}
-          types={types}
-        />
-      )}
+      <SuggestionSelector
+        suggestionType={pillType}
+        setSuggestionType={setPillType}
+        suggestion={currentSubject}
+        setSuggestion={setCurrentSubject}
+        autoDisabled={autoDisabled}
+        types={types}
+        placeholder={a0 ? "A situation to get through, e.g. at the post office" : undefined}
+        situationPicker={{ api, language, a0, suggested: suggestedSituations }}
+      />
 
       {pillType === "auto" && vocabulary && (
         <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
-          <VocabularyChoice
+          <Choice
             id="vocabulary-words-label"
             label="Words per lesson"
             options={WORD_COUNTS.map((count) => ({ value: count, label: count }))}
@@ -268,7 +311,7 @@ export default function DailyLessonSettingsDialog({
             onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_words: value }))}
             hint={lengthHint(vocabulary.audio_lesson_words)}
           />
-          <VocabularyChoice
+          <Choice
             id="vocabulary-priority-label"
             label="Word priority"
             options={WORD_PRIORITIES}
@@ -279,7 +322,7 @@ export default function DailyLessonSettingsDialog({
         </div>
       )}
 
-      {a0 && savedCharacter === "" && (
+      {a0 && savedCharacter !== null && (
         <SettingGroup style={{ marginTop: "20px" }}>
           <SettingLabel id="character-label">In the dialogues you speak as</SettingLabel>
           {!character && <SettingHint>Choose one: in many languages the words you say depend on it.</SettingHint>}
@@ -298,6 +341,21 @@ export default function DailyLessonSettingsDialog({
             ))}
           </PillRow>
         </SettingGroup>
+      )}
+
+      {daily && (
+        <div style={{ marginTop: "16px", paddingTop: "8px", borderTop: "1px solid var(--border-light)" }}>
+          <ToggleOption
+            checked={daily === "on"}
+            onToggle={(on) => setDaily(on ? "on" : "off")}
+            label={
+              <span style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "0.9rem" }}>
+                New lesson every day
+                {daily === "off" && <SettingHint>Off: make one on the Listen page when you want.</SettingHint>}
+              </span>
+            }
+          />
+        </div>
       )}
 
       <div style={{ marginTop: "24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>

@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { useHistory } from "react-router-dom";
+import { useHistory, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { orange500, zeeguuOrange } from "../components/colors";
 import { APIContext } from "../contexts/APIContext";
@@ -16,7 +16,7 @@ import useLessonGenerationPolling from "./useLessonGenerationPolling";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
-import { AudioSettingsLink } from "./TodayEpisodeCard.sc";
+import PaceLink from "./PaceLink";
 import { wordsAsTile, shortDate } from "./audioUtils";
 
 // Shown rotating during the backend phases that don't emit sub-step
@@ -58,6 +58,7 @@ export default function TodayAudio() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
   const history = useHistory();
+  const location = useLocation();
 
   // Daily-subscription state for this language (status / awaiting-engagement /
   // next-lesson date), carried on the today's-lesson response. Drives the status
@@ -151,8 +152,16 @@ export default function TodayAudio() {
   // Saving from the settings dialog. regenerate=true applies the change to
   // today's lesson now (delete + regenerate); regenerate=false only stores the
   // preference for tomorrow's lesson.
-  function handleConfigured(backendType, suggestion, regenerate) {
-    saveDailyLesson(backendType, suggestion);
+  // enabled: daily lessons on or off as the dialog set them, undefined when
+  // unchanged. Configuring turns them on, so "off" is sent once it is saved.
+  function handleConfigured(backendType, suggestion, regenerate, enabled) {
+    saveDailyLesson(
+      backendType,
+      suggestion,
+      // Also refreshes the screen, which shows whether they are on (setDailyEnabled)
+      enabled === undefined ? undefined : () => setDailyEnabled(enabled),
+      () => toast.error("Couldn't save your daily lessons. Please try again."),
+    );
     setSettingsOpen(false);
     if (!regenerate) return;
 
@@ -191,6 +200,13 @@ export default function TodayAudio() {
         }
       },
       () => {},
+    );
+  }
+
+  // From the Daily lessons dialog: on or off, then the screen as it now is
+  function setDailyEnabled(enabled) {
+    api.setDailySubscriptionEnabled(lang, enabled, refreshToday, () =>
+      toast.error("Couldn't save whether daily lessons come. Please try again."),
     );
   }
 
@@ -334,6 +350,17 @@ export default function TodayAudio() {
   const pillSubject = dailyType === "three_words_lesson" ? null : currentSubject;
   const a0 = isA0Learner(userDetails);
 
+  // Settings > Listening > Daily lessons comes here with the dialog to open
+  // (openDailySettings in the route state), once the page knows the learner's
+  // daily lessons. The state is cleared, so going back does not reopen it.
+  const openRequested = !!location.state?.openDailySettings;
+  const pageReady = !isLoading && prefLoaded && !connectionError;
+  useEffect(() => {
+    if (!openRequested || !pageReady) return;
+    setSettingsOpen(true);
+    history.replace({ pathname: location.pathname, state: {} });
+  }, [openRequested, pageReady, history, location.pathname]);
+
   const settingsDialog = settingsOpen && (
     <DailyLessonSettingsDialog
       api={api}
@@ -343,6 +370,8 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
+      onDailyChanged={refreshToday}
+      suggestedSituations={lessonData?.next_situations || []}
       onDismiss={() => setSettingsOpen(false)}
     />
   );
@@ -588,9 +617,7 @@ export default function TodayAudio() {
         )}
         {/* As under a lesson (TodayEpisodeCard): the settings are still
             there with no lesson, e.g. after deleting one */}
-        <AudioSettingsLink to="/account_settings/audio_lessons" style={{ marginTop: "24px" }}>
-          Audio lesson settings ›
-        </AudioSettingsLink>
+        <PaceLink api={api} style={{ marginTop: "24px" }} />
       </div>
       {settingsDialog}
     </>

@@ -21,15 +21,16 @@ export const A0_SITUATIONS = [
   { emoji: "📅", label: "Weekend plans", value: "making plans for the weekend" },
 ];
 
-const same = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+// Whether two situations are the same, as typed and as stored
+export const sameSituation = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
 export function findA0Situation(subject) {
-  return A0_SITUATIONS.find((s) => same(s.value, subject)) || null;
+  return A0_SITUATIONS.find((s) => sameSituation(s.value, subject)) || null;
 }
 
 // situations: [{raw_suggestion, canonical_suggestion, lessons}] from the API.
 export function lessonsIn(situationValue, situations) {
   return (situations || [])
-    .filter((s) => same(s.raw_suggestion, situationValue))
+    .filter((s) => sameSituation(s.raw_suggestion, situationValue))
     .reduce((n, s) => n + s.lessons, 0);
 }
