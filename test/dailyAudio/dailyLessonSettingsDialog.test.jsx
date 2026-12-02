@@ -68,6 +68,9 @@ describe("DailyLessonSettingsDialog", () => {
     expect(screen.getByRole("radio", { name: "3" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("radio", { name: "Struggling" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByText("Close")).toBeTruthy();
+    expect(screen.getByText(/^About 15 minutes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "5" }));
+    expect(screen.getByText(/^About 25 minutes/)).toBeTruthy();
   });
 
   it("does not offer them for a Topic", async () => {

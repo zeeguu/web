@@ -26,6 +26,12 @@ const isCharacter = (value) => CHARACTERS.some((c) => c.value === value);
 // audio_lesson_word_priority user preferences (api: UserPreference). The API
 // always sends both, with their defaults when the learner never chose.
 const WORD_COUNTS = ["2", "3", "4", "5"];
+// A rough length for each word, for the hint under the word count: a one-word
+// lesson on 2 Dec 2026 was 4:52. The learner's time to answer and repetition
+// make it longer or shorter, which the hint says rather than computes.
+const MINUTES_PER_WORD = 5;
+const lengthHint = (words) =>
+  `About ${Number(words) * MINUTES_PER_WORD} minutes, depending on your audio lesson settings.`;
 const WORD_PRIORITIES = [
   {
     value: "struggling",
@@ -260,6 +266,7 @@ export default function DailyLessonSettingsDialog({
             options={WORD_COUNTS.map((count) => ({ value: count, label: count }))}
             value={vocabulary.audio_lesson_words}
             onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_words: value }))}
+            hint={lengthHint(vocabulary.audio_lesson_words)}
           />
           <VocabularyChoice
             id="vocabulary-priority-label"
