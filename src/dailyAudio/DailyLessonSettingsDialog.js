@@ -270,7 +270,7 @@ export default function DailyLessonSettingsDialog({
           />
           <VocabularyChoice
             id="vocabulary-priority-label"
-            label="Start with"
+            label="Word priority"
             options={WORD_PRIORITIES}
             value={vocabulary.audio_lesson_word_priority}
             onChange={(value) => setVocabulary((current) => ({ ...current, audio_lesson_word_priority: value }))}
