@@ -1,5 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import React, { useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
 import LessonPlaybackView from "./LessonPlaybackView";
 import { LessonTitle, CompletionCheck } from "./LessonView.sc";
@@ -11,11 +10,10 @@ import {
   FooterWrapper,
   LessonTitleWrapper,
   LessonSettingsCard,
-  AudioSettingsRow,
   TitleWord,
   TitleTranslation,
 } from "./TodayEpisodeCard.sc";
-import { ChangeLink, NextLessonText, NextLessonLabel, NextLessonSubject, NextLessonDetail } from "./NextLessonRow.sc";
+import PaceLink from "./PaceLink";
 
 // A Vocabulary lesson's title, from its words: each on its own line with its
 // translation in parentheses. The API's title says the same on one line
@@ -44,34 +42,6 @@ function TitleText({ lessonData, checks }) {
       {index === words.length - 1 && checks}
     </TitleWord>
   ));
-}
-
-// The label of the step in effect, as GET audio_lesson_settings names it
-// ("5–10 seconds", "each answer said twice")
-const chosenLabel = (setting) => setting?.choices?.find((choice) => choice.value === setting.value)?.label;
-
-// The pace row: how the lessons are said, as the settings page sets it
-function PaceRow({ api }) {
-  // null until loaded, and with an API that does not answer: then the row
-  // only names the page it opens
-  const [settings, setSettings] = useState(null);
-  useEffect(() => {
-    api?.getAudioLessonSettings?.(setSettings, () => {});
-  }, [api]);
-  const answerTime = chosenLabel(settings?.answer_time);
-  const repetition = chosenLabel(settings?.repetition);
-  return (
-    <AudioSettingsRow to="/account_settings/audio_lessons" aria-label="Pace. Change">
-      <NextLessonText>
-        <NextLessonLabel>Pace</NextLessonLabel>
-        <NextLessonSubject>{answerTime ? `${answerTime} to answer` : "Audio lesson settings"}</NextLessonSubject>
-        {repetition && <NextLessonDetail>{repetition}</NextLessonDetail>}
-      </NextLessonText>
-      <ChangeLink>
-        <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
-      </ChangeLink>
-    </AudioSettingsRow>
-  );
 }
 
 // How Vocabulary lessons are made, as the learner set it in the Daily lessons dialog
@@ -133,9 +103,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
 
   const { userPreferences } = useContext(UserContext);
 
-  // Under the player, one card for how lessons are made: the daily lessons'
-  // saved subject (nextLesson), not this lesson's topic, with a way to change
-  // it (the dialog), and under it the general audio lesson settings. Before
+  // Under the player: the daily lessons' saved subject (nextLesson), not this
+  // lesson's topic, with a way to change it (the dialog), and under it a quiet
+  // link to the pace (PaceLink). Before
   // this lesson is finished the first row is the setting, "Daily lessons" over
   // the subject. Once it is finished, the next lesson is what matters: the
   // card gets its orange border and the row says when it comes (the API's
@@ -145,8 +115,8 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   const done = dailyOn && !!lessonData.is_completed;
   const footer = (
     <FooterWrapper>
-      <LessonSettingsCard $done={done && !!nextLesson}>
-        {nextLesson && (
+      {nextLesson && (
+        <LessonSettingsCard $done={done}>
           <NextLessonRow
             type={nextLesson.type}
             subject={nextLesson.subject}
@@ -160,9 +130,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
               .join(" · ") || null}
             onClick={onChangeTopic}
           />
-        )}
-        <PaceRow api={playbackProps.api} />
-      </LessonSettingsCard>
+        </LessonSettingsCard>
+      )}
+      <PaceLink api={playbackProps.api} style={{ marginTop: "18px" }} />
     </FooterWrapper>
   );
 
