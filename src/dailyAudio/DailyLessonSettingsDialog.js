@@ -32,7 +32,8 @@ const WORD_PRIORITIES = [
     label: "Struggling",
     description: "Words you got wrong or needed help with lately come first.",
   },
-  { value: "due", label: "Due", description: "Words your practice schedule has due come first." },
+  // Stored as "due"; shown as "Scheduled", which says it without the jargon
+  { value: "due", label: "Scheduled", description: "Words your practice schedule has lined up next come first." },
 ];
 
 function VocabularyChoice({ id, label, options, value, onChange, hint }) {

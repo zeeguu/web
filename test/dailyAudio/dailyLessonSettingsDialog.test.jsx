@@ -79,7 +79,7 @@ describe("DailyLessonSettingsDialog", () => {
   it("saves a new word count and priority without generating a lesson", async () => {
     const { api, onSubmit, onDismiss } = setup(1, { initialType: "three_words_lesson", preferences: VOCABULARY });
     fireEvent.click(await screen.findByRole("radio", { name: "5" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Due" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Scheduled" }));
     fireEvent.click(screen.getByText("Save settings"));
     expect(api.saveUserPreferences).toHaveBeenCalledWith(
       { audio_lesson_words: "5", audio_lesson_word_priority: "due" },
