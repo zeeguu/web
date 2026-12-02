@@ -19,6 +19,8 @@ const api = {
       { raw_suggestion: "football", lesson_type: "topic", lessons: 3 },
       { raw_suggestion: "a job interview", lesson_type: "situation", lessons: 1 },
     ]),
+  hideAudioLessonSituation: () => {},
+  unhideAudioLessonSituation: () => {},
   saveUserPreferences: (prefs, ok) => ok("OK"),
   getDailySubscription: (lang, ok) => ok({ lesson_type: "three_words_lesson", enabled: true }),
   setDailySubscriptionEnabled: (lang, enabled, ok) => ok(),
@@ -53,7 +55,7 @@ export const Unchanged = {};
 export const Changed = {
   play: async ({ canvasElement }) => {
     const screen = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await screen.findByRole("radio", { name: /at the pharmacy/ }));
+    await userEvent.click(await screen.findByRole("radio", { name: /at the pharmacy/i }));
   },
 };
 
