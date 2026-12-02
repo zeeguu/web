@@ -91,7 +91,7 @@ export default function SuggestionSelector({
                 borderLeft: `3px solid ${zeeguuOrange}`,
               }}
             >
-              Vocabulary lessons need at least two study words — add a few to your list first.
+              Vocabulary lessons need words on your study list — add a few first.
             </small>
           )}
         </>
