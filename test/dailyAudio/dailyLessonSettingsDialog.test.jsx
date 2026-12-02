@@ -15,12 +15,15 @@ function setup(
     initialSuggestion = "",
     preferences = { audio_lesson_character: "man" },
     saveFails = false,
+    preferencesFail = false,
   } = {},
 ) {
   const calls = [];
   const api = {
     checkDailyLessonFeasibility: vi.fn((ok) => ok({ feasible: true })),
-    getUserPreferences: vi.fn(() => Promise.resolve(preferences)),
+    getUserPreferences: vi.fn(() =>
+      preferencesFail ? Promise.reject(new Error("HTTP 500")) : Promise.resolve(preferences),
+    ),
     getAudioLessonSituations: vi.fn((language, ok) =>
       ok([
         { raw_suggestion: "ordering at a café", canonical_suggestion: "café", lessons: 3 },
@@ -91,6 +94,25 @@ describe("DailyLessonSettingsDialog", () => {
     );
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onDismiss).toHaveBeenCalled();
+  });
+
+  it("never offers the Vocabulary settings at A0", async () => {
+    const { api } = setup(0, {
+      initialType: "situation",
+      initialSuggestion: "ordering at a café",
+      preferences: { audio_lesson_character: "man", ...VOCABULARY },
+    });
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.queryByRole("radiogroup", { name: "Words per lesson" })).toBeNull();
+  });
+
+  it("without the preferences, offers Vocabulary without its settings and still saves", async () => {
+    const { api, onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", preferencesFail: true });
+    fireEvent.click(screen.getByRole("radio", { name: "Vocabulary" }));
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.queryByRole("radiogroup", { name: "Words per lesson" })).toBeNull();
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(onSubmit).toHaveBeenCalledWith("three_words_lesson", "", true);
   });
 
   it("offers only situations at A0, from a list, even to someone who had chosen a topic", () => {

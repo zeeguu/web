@@ -38,6 +38,11 @@ export const NextLessonButton = styled.button`
   &:active {
     transform: scale(0.99);
   }
+
+  /* In a card, which clips anything past its edge */
+  &:focus-visible {
+    outline-offset: ${({ $inCard }) => ($inCard ? "-3px" : "0")};
+  }
 `;
 
 export const NextLessonText = styled.span`

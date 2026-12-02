@@ -93,3 +93,6 @@ export const VocabularyFinished = {
   decorators: [withVocabularySettings],
   args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, is_completed: true, listened_count: 1 } },
 };
+
+// No daily lessons row: the card holds only the settings link
+export const WithoutNextLesson = { args: { nextLesson: null } };

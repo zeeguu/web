@@ -89,6 +89,16 @@ export const AudioSettingsRow = styled(Link)`
   font-weight: 400;
   color: var(--text-primary);
   text-decoration: none;
+
+  /* The card's only row when there is no daily lessons row: no line above it */
+  &:first-child {
+    border-top: none;
+  }
+
+  /* Inside the card, which clips anything past its edge */
+  &:focus-visible {
+    outline-offset: -3px;
+  }
 `;
 
 // A Vocabulary lesson's title: each word on its own line, its translation
