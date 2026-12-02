@@ -123,7 +123,15 @@ Zeeguu_API.prototype.resetPassword = function (email, code, newPass, callback, o
   );
 };
 
-Zeeguu_API.prototype.addAnonUser = function (uuid, password, invite_code, languagePrefs, onSuccess, onError) {
+Zeeguu_API.prototype.addAnonUser = function (
+  uuid,
+  password,
+  invite_code,
+  languagePrefs,
+  onSuccess,
+  onError,
+  turnstileToken = null,
+) {
   let url = this.baseAPIurl + `/add_anon_user`;
   let body = qs.stringify({ uuid, password, platform: getPlatform() });
 
@@ -139,6 +147,9 @@ Zeeguu_API.prototype.addAnonUser = function (uuid, password, invite_code, langua
   if (languagePrefs?.learned_cefr_level) {
     body += `&learned_cefr_level=${languagePrefs.learned_cefr_level}`;
   }
+  if (turnstileToken) {
+    body += `&turnstile_token=${encodeURIComponent(turnstileToken)}`;
+  }
 
   return fetch(url, {
     method: "POST",
@@ -151,12 +162,15 @@ Zeeguu_API.prototype.addAnonUser = function (uuid, password, invite_code, langua
           this.setSession(session);
           onSuccess(session);
         });
-      } else if (response.status === 400) {
-        response.json().then((json) => {
-          onError(json.message);
-        });
       } else {
-        onError("Something went wrong. Try again or contact us.");
+        response
+          .json()
+          .then((json) => {
+            onError(json?.message || "Something went wrong. Try again or contact us.");
+          })
+          .catch(() => {
+            onError("Something went wrong. Try again or contact us.");
+          });
       }
     })
     .catch((error) => {

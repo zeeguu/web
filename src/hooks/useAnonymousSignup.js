@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import { toast } from "react-toastify";
 
 import LocalStorage from "../assorted/LocalStorage";
 import { saveLearnedVarietyAfterSignup } from "../utils/misc/saveLearnedVariety";
@@ -13,11 +14,14 @@ const isCapacitor = () => {
 };
 
 /**
- * Anonymous mode: the native apps always, and web with ?anon=1 for testing.
+ * Anonymous mode: enabled on both native apps and web so visitors can read
+ * right away before creating an account. Pass ?anon=0 on web to test the
+ * email-first flow.
  */
 export function isAnonModeEnabled() {
+  if (isCapacitor()) return true;
   const params = new URLSearchParams(window.location.search);
-  return params.get("anon") === "1" || isCapacitor();
+  return params.get("anon") !== "0";
 }
 
 // Generate a UUID v4
@@ -44,7 +48,7 @@ function generateUUID() {
 export default function useAnonymousSignup(api, onFallback) {
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
-  function createAnonymousAccountAndContinue() {
+  function createAnonymousAccountAndContinue(turnstileToken = null) {
     setIsCreatingAccount(true);
     const uuid = generateUUID();
     const password = generateUUID();
@@ -90,9 +94,13 @@ export default function useAnonymousSignup(api, onFallback) {
         console.error("Failed to create anonymous account:", error);
         api.funnelEvent("anon_account_failed", { error: funnelError(error) });
         setIsCreatingAccount(false);
+        if (typeof error === "string" && error.trim()) {
+          toast.info(error, { toastId: "zeeguu-anon-fallback" });
+        }
         // Fall back to regular account creation
         onFallback();
       },
+      turnstileToken,
     );
   }
 

@@ -93,7 +93,7 @@ function HomePage() {
 }
 
 export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
-  const { shouldShowUpgrade, triggerReason, bookmarkCount, dismissUpgrade } = useAnonymousUpgrade();
+  const { shouldShowUpgrade, triggerReason, customMessage, bookmarkCount, dismissUpgrade } = useAnonymousUpgrade();
 
   // Kiosk mode replaces the whole app with a chrome-less news reader. Gate on
   // an existing session so we never strip away the login surface a logged-out
@@ -109,6 +109,7 @@ export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
         open={shouldShowUpgrade}
         onClose={dismissUpgrade}
         triggerReason={triggerReason}
+        customMessage={customMessage}
         bookmarkCount={bookmarkCount}
       />
       <Switch>

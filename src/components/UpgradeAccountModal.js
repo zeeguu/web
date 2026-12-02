@@ -105,7 +105,14 @@ const ModalContent = styled.div`
   }
 `;
 
-export default function UpgradeAccountModal({ open, onClose, onSuccess, triggerReason, bookmarkCount }) {
+export default function UpgradeAccountModal({
+  open,
+  onClose,
+  onSuccess,
+  triggerReason,
+  customMessage,
+  bookmarkCount,
+}) {
   const api = useContext(APIContext);
   const { setUserDetails } = useContext(UserContext);
   const [errorMessage, setErrorMessage] = useState("");
@@ -304,6 +311,7 @@ export default function UpgradeAccountModal({ open, onClose, onSuccess, triggerR
     if (step === "login") return "Log In";
     if (step === "why_not") return "Before you go";
     // Email step - show trigger-based titles
+    if (triggerReason === "anon_limit") return "Create a Free Account to Continue";
     if (triggerReason === "bookmarks") return `You've saved ${bookmarkCount} words!`;
     if (triggerReason === "days") return "Welcome back!";
     if (triggerReason === "settings") return "Save Your Settings";
@@ -317,6 +325,7 @@ export default function UpgradeAccountModal({ open, onClose, onSuccess, triggerR
     if (step === "password") return "Set a password so you can log in on other devices.";
     if (step === "login") return "Log in to your existing Zeeguu account.";
     if (step === "why_not") return "What's holding you back from saving your progress?";
+    if (customMessage) return customMessage;
     return "Please confirm your email to continue.";
   };
 

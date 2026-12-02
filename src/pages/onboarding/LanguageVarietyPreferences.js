@@ -20,6 +20,7 @@ import ButtonContainer from "../_pages_shared/ButtonContainer.sc";
 import Button from "../_pages_shared/Button.sc";
 import RoundedForwardArrow from "@mui/icons-material/ArrowForwardRounded";
 import LoadingAnimation from "../../components/LoadingAnimation";
+import TurnstileWidget from "../../components/TurnstileWidget";
 
 /**
  * The two country questions, on a step of their own.
@@ -44,6 +45,7 @@ export default function LanguageVarietyPreferences() {
   const learnedLanguage = LocalStorage.getLearnedLanguage();
   const [variety, setVariety] = useState(LocalStorage.getLearnedVariety());
   const [dialect, setDialect] = useState(LocalStorage.getLearnedDialect());
+  const [turnstileToken, setTurnstileToken] = useState(null);
 
   const { hasCountryQuestions } = useCountryQuestions(learnedLanguage);
   // Only once the page is really shown: it skips itself for most languages.
@@ -73,7 +75,7 @@ export default function LanguageVarietyPreferences() {
 
   function continueToAccount() {
     if (isAnonModeEnabled()) {
-      createAnonymousAccountAndContinue();
+      createAnonymousAccountAndContinue(turnstileToken);
     } else {
       history.push("/account_details");
     }
@@ -96,6 +98,7 @@ export default function LanguageVarietyPreferences() {
             />
           </FormSection>
           <p className="centered">{strings.youCanChangeLater}</p>
+          {isAnonModeEnabled() && <TurnstileWidget onToken={setTurnstileToken} />}
           <ButtonContainer className={"padding-medium"}>
             <Button
               type={"submit"}

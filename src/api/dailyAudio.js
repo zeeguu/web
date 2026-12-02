@@ -1,5 +1,6 @@
 import { Zeeguu_API } from "./classDef";
 import { AUDIO_STATUS } from "../dailyAudio/AudioLessonConstants";
+import { buildRateLimitError } from "../utils/rateLimitNotice";
 import * as Sentry from "@sentry/react";
 
 function getTimezoneOffsetMinutes() {
@@ -14,6 +15,11 @@ function getTimezoneOffsetMinutes() {
 function postForm(api, path, formData, callback, onError, endpointTag) {
   fetch(api._appendSessionToUrl(path), { method: "POST", body: formData })
     .then((response) => {
+      if (response.status === 429) {
+        return buildRateLimitError(response).then((err) => {
+          throw err;
+        });
+      }
       if (!response.ok) {
         return response.json().then((data) => {
           throw new Error(data.error || "Network response was not ok");
@@ -26,7 +32,9 @@ function postForm(api, path, formData, callback, onError, endpointTag) {
     })
     .catch((error) => {
       console.error(`Error in ${endpointTag}:`, error);
-      Sentry.captureException(error, { tags: { endpoint: endpointTag } });
+      if (!error?.rateLimited) {
+        Sentry.captureException(error, { tags: { endpoint: endpointTag } });
+      }
       if (onError) onError(error);
     });
 }
@@ -99,9 +107,14 @@ Zeeguu_API.prototype.generateDailyLesson = function (callback, onError, suggesti
     body: formData,
   })
     .then((response) => {
+      if (response.status === 429) {
+        return buildRateLimitError(response).then((err) => {
+          throw err;
+        });
+      }
       if (!response.ok) {
-        return response.json().then(data => {
-          throw new Error(data.error || "Network response was not ok");
+        return response.json().then((data) => {
+          throw new Error(data.message || data.error || "Network response was not ok");
         });
       }
       return response.json();
@@ -120,7 +133,9 @@ Zeeguu_API.prototype.generateDailyLesson = function (callback, onError, suggesti
     })
     .catch((error) => {
       console.error("Error generating daily lesson:", error);
-      Sentry.captureException(error, { tags: { endpoint: "generate_daily_lesson" } });
+      if (!error?.rateLimited) {
+        Sentry.captureException(error, { tags: { endpoint: "generate_daily_lesson" } });
+      }
       if (onError) {
         onError(error);
       }
@@ -162,14 +177,16 @@ Zeeguu_API.prototype.deleteTodaysLesson = function (callback, onError, lessonId)
   })
     .then((response) => {
       if (response.status === 429) {
-        // The rate limiter answers in HTML, not JSON.
-        const error = new Error("You've deleted several lessons recently. Please try again in a few hours.");
-        error.rateLimited = true;
-        throw error;
+        return buildRateLimitError(
+          response,
+          "You've deleted several lessons recently. Please try again in a few hours.",
+        ).then((err) => {
+          throw err;
+        });
       }
       if (!response.ok) {
-        return response.json().then(data => {
-          throw new Error(data.error || "Network response was not ok");
+        return response.json().then((data) => {
+          throw new Error(data.message || data.error || "Network response was not ok");
         });
       }
       return response.json();
@@ -179,7 +196,9 @@ Zeeguu_API.prototype.deleteTodaysLesson = function (callback, onError, lessonId)
     })
     .catch((error) => {
       console.error("Error deleting today's lesson:", error);
-      Sentry.captureException(error, { tags: { endpoint: "delete_todays_lesson" } });
+      if (!error?.rateLimited) {
+        Sentry.captureException(error, { tags: { endpoint: "delete_todays_lesson" } });
+      }
       if (onError) {
         onError(error);
       }

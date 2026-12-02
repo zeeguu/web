@@ -25,6 +25,7 @@ import ButtonContainer from "../_pages_shared/ButtonContainer.sc";
 import Button from "../_pages_shared/Button.sc";
 import RoundedForwardArrow from "@mui/icons-material/ArrowForwardRounded";
 import LoadingAnimation from "../../components/LoadingAnimation";
+import TurnstileWidget from "../../components/TurnstileWidget";
 import { levelValueFromCefr } from "../../assorted/cefrLevels";
 
 export default function LanguagePreferences() {
@@ -32,6 +33,7 @@ export default function LanguagePreferences() {
   const location = useLocation();
   const api = useContext(APIContext);
   const { sortedSystemLanguages } = useContext(SystemLanguagesContext);
+  const [turnstileToken, setTurnstileToken] = useState(null);
   const { isCreatingAccount, createAnonymousAccountAndContinue } = useAnonymousSignup(api, () =>
     history.push("/account_details"),
   );
@@ -108,14 +110,19 @@ export default function LanguagePreferences() {
       return;
     }
 
-    // On mobile (Capacitor) or if ?anon=1, create anonymous account and go to interests
+    // On mobile (Capacitor) or web anon mode, create anonymous account and go to interests
     if (isAnonModeEnabled()) {
-      createAnonymousAccountAndContinue();
+      createAnonymousAccountAndContinue(turnstileToken);
     } else {
-      // On web, go to account creation page
+      // Fall back to email account creation page (e.g. ?anon=0)
       history.push("/account_details");
     }
   }
+
+  const inviteCode = LocalStorage.getInviteCode();
+  const inviteCodeUrl = learnedLanguage
+    ? `/invite_code?selected_language=${encodeURIComponent(learnedLanguage)}`
+    : "/invite_code";
 
   return (
     <CardPage pageWidth={"narrow"} isBackgroundFixed={true}>
@@ -126,6 +133,7 @@ export default function LanguagePreferences() {
         <Form action={""}>
           <LanguageChoiceFields fields={languageChoice} />
           <p className="centered">{strings.youCanChangeLater}</p>
+          {isAnonModeEnabled() && !hasCountryQuestions && <TurnstileWidget onToken={setTurnstileToken} />}
           <ButtonContainer className={"padding-medium"}>
             <Button
               type={"submit"}
@@ -141,6 +149,23 @@ export default function LanguagePreferences() {
             <Link className="bold underlined-link" to="/log_in">
               {strings.login}
             </Link>
+          </p>
+          <p className="centered" style={{ fontSize: "0.9rem" }}>
+            {inviteCode ? (
+              <>
+                Invite code applied: <strong>{inviteCode}</strong>{" "}
+                <Link className="underlined-link" to={inviteCodeUrl}>
+                  Change
+                </Link>
+              </>
+            ) : (
+              <>
+                Have a class or researcher invite code?{" "}
+                <Link className="underlined-link" to={inviteCodeUrl}>
+                  Enter it here
+                </Link>
+              </>
+            )}
           </p>
         </Form>
       </Main>
