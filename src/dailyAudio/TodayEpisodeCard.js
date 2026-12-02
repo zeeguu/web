@@ -155,7 +155,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
             quiet={!done}
             inCard
             nextDate={lessonData.next_lesson_date}
-            detail={vocabularyDetail(nextLesson.type, userPreferences)}
+            detail={[dailyOn ? null : "Off", vocabularyDetail(nextLesson.type, userPreferences)]
+              .filter(Boolean)
+              .join(" · ") || null}
             onClick={onChangeTopic}
           />
         )}

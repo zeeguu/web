@@ -102,3 +102,9 @@ export const VocabularyFinished = {
 
 // No daily lessons row: the card holds only the settings link
 export const WithoutNextLesson = { args: { nextLesson: null } };
+
+// Daily lessons off: the row says so
+export const VocabularyOff = {
+  decorators: [withVocabularySettings],
+  args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, subscription_status: "off" } },
+};
