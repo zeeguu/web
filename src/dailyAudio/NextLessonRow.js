@@ -62,7 +62,10 @@ export function comingUpLabel(nextDate, now = new Date()) {
 //
 // inCard: a row of a card that holds it (TodayEpisodeCard's settings card),
 // which owns the fill and the border. detail: a line under the subject, how
-// the lessons are made ("3 words · struggling first").
+// the lessons are made ("3 words · struggling first"). words: for Vocabulary,
+// the words the next lesson would teach (the API's next_lesson_words), said in
+// place of "Vocabulary", which says what kind of lesson but not what is in it
+// (the caller then names the kind in the detail line).
 export default function NextLessonRow({
   type,
   subject,
@@ -75,8 +78,12 @@ export default function NextLessonRow({
   quiet = false,
   inCard = false,
   detail = null,
+  words = null,
 }) {
-  const label = (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
+  // Each word or expression kept on one line ("i øvrigt" not split)
+  const vocabularyWords =
+    type === "three_words_lesson" && words?.length ? words.map((w) => w.replace(/ /g, "\u00a0")).join(", ") : null;
+  const label = vocabularyWords || (type !== "three_words_lesson" && subjectLabel(subject, a0)) || chipLabel(type);
   if (inline) {
     return (
       <InlineLine>
@@ -103,9 +110,8 @@ export default function NextLessonRow({
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
         {detail && <NextLessonDetail>{detail}</NextLessonDetail>}
       </NextLessonText>
-      {/* In a card, a chevron alone: a "Change" on every row repeats itself */}
       <ChangeLink>
-        {!inCard && "Change"}
+        Change
         <ChevronRightRoundedIcon style={{ fontSize: "1.2rem" }} />
       </ChangeLink>
     </NextLessonButton>

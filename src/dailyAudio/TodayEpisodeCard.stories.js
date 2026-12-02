@@ -94,10 +94,24 @@ export const Vocabulary = {
   },
 };
 
-// Finished, with the settings card's orange border
+// Finished, with the settings card's orange border, and the words the next
+// lesson would teach (api: next_lesson_words)
 export const VocabularyFinished = {
   decorators: [withVocabularySettings],
-  args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, is_completed: true, listened_count: 1 } },
+  args: {
+    ...Vocabulary.args,
+    lessonData: {
+      ...Vocabulary.args.lessonData,
+      is_completed: true,
+      listened_count: 1,
+      next_lesson_date: null,
+      next_lesson_words: [
+        { origin: "at savne", translation: "to miss" },
+        { origin: "hyggelig", translation: "cosy" },
+        { origin: "i øvrigt", translation: "by the way" },
+      ],
+    },
+  },
 };
 
 // No daily lessons row: the card holds only the settings link

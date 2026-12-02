@@ -112,6 +112,8 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   // next_lesson_date). With daily lessons off nothing comes by itself, so then
   // it stays quiet.
   const dailyOn = lessonData.subscription_status !== "off";
+  // The words the next Vocabulary lesson would teach (api: next_lesson_words)
+  const nextWords = (lessonData.next_lesson_words || []).map((word) => word.origin);
   const done = dailyOn && !!lessonData.is_completed;
   const footer = (
     <FooterWrapper>
@@ -125,7 +127,13 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
             quiet={!done}
             inCard
             nextDate={lessonData.next_lesson_date}
-            detail={[dailyOn ? null : "Off", vocabularyDetail(nextLesson.type, userPreferences)]
+            words={nextWords}
+            detail={[
+              dailyOn ? null : "Off",
+              // With the words as the subject, the kind of lesson goes here
+              nextWords.length && nextLesson.type === "three_words_lesson" ? "Vocabulary" : null,
+              vocabularyDetail(nextLesson.type, userPreferences),
+            ]
               .filter(Boolean)
               .join(" · ") || null}
             onClick={onChangeTopic}
