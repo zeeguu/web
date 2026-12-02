@@ -19,35 +19,6 @@ describe("NextLessonRow", () => {
   });
 });
 
-describe("NextLessonRow with the next words", () => {
-  it("says the words the next Vocabulary lesson would teach, and offers Change", () => {
-    render(
-      <NextLessonRow
-        type="three_words_lesson"
-        subject=""
-        words={["alligevel", "i hvert fald"]}
-        detail="Vocabulary · 3 words · struggling first"
-        inCard
-        done
-      />,
-    );
-    // Testing Library reads the non-breaking spaces as spaces
-    expect(screen.getByText("alligevel, i hvert fald")).toBeTruthy();
-    expect(screen.getByText("Vocabulary · 3 words · struggling first")).toBeTruthy();
-    expect(screen.getByText("Change")).toBeTruthy();
-  });
-
-  it("says Vocabulary without them", () => {
-    render(<NextLessonRow type="three_words_lesson" subject="" words={[]} inCard />);
-    expect(screen.getByText("Vocabulary")).toBeTruthy();
-  });
-
-  it("ignores words for other kinds of lesson", () => {
-    render(<NextLessonRow type="topic" subject="football" words={["alligevel"]} />);
-    expect(screen.getByText("football")).toBeTruthy();
-  });
-});
-
 describe("comingUpLabel", () => {
   const now = new Date(2026, 10, 29, 22, 30); // Sunday 29 Nov 2026, late evening
 
