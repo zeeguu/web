@@ -1,10 +1,8 @@
 import styled, { css } from "styled-components";
-import { Link } from "react-router-dom";
 
 // Under the lesson type card on the Listen page: the settings set once and
 // seldom changed (Schedule, Pace), each a quiet line with an icon, what it is
-// now, and a chevron. A link where it opens a page, a button where it opens a
-// dialog; they look the same.
+// now, and a chevron, opening its dialog.
 
 const quiet = css`
   display: inline-flex;
@@ -19,10 +17,6 @@ const quiet = css`
   color: var(--text-secondary);
   text-decoration: none;
   cursor: pointer;
-`;
-
-export const QuietLink = styled(Link)`
-  ${quiet}
 `;
 
 export const QuietButton = styled.button`

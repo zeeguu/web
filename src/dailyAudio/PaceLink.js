@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { QuietLink } from "./QuietLink.sc";
+import { QuietButton } from "./QuietLink.sc";
+import PaceDialog from "./PaceDialog";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 
-// Under the daily lessons on the Listen page: how the lessons are said, as the
-// Pace page sets them, and the way there. A quiet link rather than a row of the
-// card above it: the pace is set once and seldom changed, while the card says
-// what comes next. The gear says it is a setting, and the values say what it is
-// now, so the learner need not open it to know.
+// Under the lesson type card on the Listen page: how the lessons are said, and
+// a way to change it (PaceDialog, an overlay as the Schedule's is). A quiet
+// line rather than a row of the card: the pace is set once and seldom changed,
+// while the card says what comes next. The gear says it is a setting, and the
+// values say what it is now, so the learner need not open it to know.
 
 // The label of the step in effect, as GET audio_lesson_settings names it
 // ("5–10 seconds", "each answer said twice")
@@ -29,14 +30,18 @@ export function paceSummary(settings) {
 export default function PaceLink({ api, style }) {
   // null until loaded, and with an API that does not answer
   const [settings, setSettings] = useState(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     api?.getAudioLessonSettings?.(setSettings, () => {});
   }, [api]);
   return (
-    <QuietLink to="/account_settings/audio_lessons" style={style}>
-      <SettingsOutlinedIcon style={{ fontSize: "1rem" }} aria-hidden="true" />
-      {paceSummary(settings)}
-      <ChevronRightRoundedIcon style={{ fontSize: "1.1rem", marginLeft: "-4px" }} aria-hidden="true" />
-    </QuietLink>
+    <>
+      <QuietButton type="button" style={style} onClick={() => setOpen(true)}>
+        <SettingsOutlinedIcon style={{ fontSize: "1rem" }} aria-hidden="true" />
+        {paceSummary(settings)}
+        <ChevronRightRoundedIcon style={{ fontSize: "1.1rem", marginLeft: "-4px" }} aria-hidden="true" />
+      </QuietButton>
+      {open && <PaceDialog api={api} settings={settings} setSettings={setSettings} onDismiss={() => setOpen(false)} />}
+    </>
   );
 }
