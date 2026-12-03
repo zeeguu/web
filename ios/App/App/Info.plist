@@ -60,6 +60,8 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Zeeguu uses the camera to read the text on a photo you take, such as a sign, a menu or a letter.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone to allow you to practice speech for Danish (at the moment).</string>
 	<key>NSAppTransportSecurity</key>

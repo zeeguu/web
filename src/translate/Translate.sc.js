@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { zeeguuOrange } from "../components/colors";
+import FullWidthInfoMsg from "../components/FullWidthInfoMsg.sc";
 
 export const DirectionSelector = styled.div`
   display: flex;
@@ -112,9 +113,10 @@ export const ClearButton = styled.button`
   }
 `;
 
-// Quiet, beside the field: the way in for a word or a message copied from
-// another app (WhatsApp has no share button for text on Android).
-export const PasteButton = styled.button`
+// Quiet, beside the field: the ways in for text from elsewhere. Paste, for a
+// word or a message copied from another app (WhatsApp has no share button for
+// text on Android), and the camera, for a sign, a flyer or a letter.
+export const FieldSideButton = styled.button`
   flex-shrink: 0;
   width: 2.5rem;
   height: 2.5rem;
@@ -128,8 +130,13 @@ export const PasteButton = styled.button`
   color: var(--text-muted);
   cursor: pointer;
 
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   @media (hover: hover) {
-    &:hover {
+    &:hover:not(:disabled) {
       color: ${zeeguuOrange};
       border-color: ${zeeguuOrange};
     }
@@ -316,6 +323,13 @@ export const NoExamples = styled.div`
   font-size: 0.9rem;
   font-style: italic;
   padding: 0.5rem 0;
+`;
+
+// Something the learner should know, not a failure: the info box, spaced
+// like ErrorMessage
+export const Notice = styled(FullWidthInfoMsg)`
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
 `;
 
 export const ErrorMessage = styled.div`

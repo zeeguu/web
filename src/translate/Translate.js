@@ -1,4 +1,6 @@
 import React, { useContext, useState, useEffect, useLayoutEffect, useRef } from "react";
+import { Capacitor } from "@capacitor/core";
+import { Menu, MenuItem } from "@mui/material";
 import { useHistory, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { APIContext } from "../contexts/APIContext";
@@ -14,17 +16,20 @@ import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import ContentPasteRoundedIcon from "@mui/icons-material/ContentPasteRounded";
+import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { languageName } from "../utils/misc/languageCodeToName";
 import { needsVirtualKeyboard } from "../utils/misc/languageScripts";
 import VirtualKeyboard from "../components/VirtualKeyboard/VirtualKeyboard";
 import SpecialCharacterBar, { hasSpecialCharacters } from "../components/VirtualKeyboard/SpecialCharacterBar";
 import { readClipboard } from "../utils/clipboard/readClipboard";
+import { shrinkPhoto } from "../utils/image/shrinkPhoto";
 import { isSubmitEnter } from "../utils/input/keys";
 import { readableApiError } from "../utils/misc/readableApiError";
 import { MAX_SHARED_TEXT_CHARS } from "../texts/sharedText";
 import strings from "../i18n/definitions";
 import { isTooLongToTranslate, looksLikeWords } from "./longText";
+import { learnerMovedOn } from "./photoText";
 import { highlightTargetWord, getTranslationKey, filterTranslations } from "./translateHelpers";
 import * as s from "./Translate.sc";
 
@@ -54,6 +59,8 @@ export default function Translate() {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState("");
+  // Not a failure, so not shown as one: "no text on this photo"
+  const [notice, setNotice] = useState("");
 
   // Examples state: { translationKey: { loading: bool, examples: [], error: string } }
   const [examplesState, setExamplesState] = useState({});
@@ -69,6 +76,13 @@ export default function Translate() {
   const { speak, isSpeaking } = useSpeech();
   const searchWordRef = useRef("");
   const inputRef = useRef(null);
+  const photoInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const [photoMenuAnchor, setPhotoMenuAnchor] = useState(null);
+  // What the field and direction are now, for a photo's text that arrives
+  // after the learner may have moved on (see readPhoto)
+  const latestInputRef = useRef({});
+  latestInputRef.current = { searchWord, direction };
 
   const sourceLang = direction === "toNative" ? learnedLang : nativeLang;
   const targetLang = direction === "toNative" ? nativeLang : learnedLang;
@@ -120,6 +134,7 @@ export default function Translate() {
 
     setIsLoading(true);
     setError("");
+    setNotice("");
     setHasSearched(true);
     setTranslations([]);
     setExamplesState({});
@@ -169,6 +184,7 @@ export default function Translate() {
   function readAsText(text) {
     setIsLoading(true);
     setError("");
+    setNotice("");
     api.addShortText(
       text.slice(0, MAX_SHARED_TEXT_CHARS), // the API keeps at most this much
       {},
@@ -200,6 +216,7 @@ export default function Translate() {
     setTranslations([]);
     setHasSearched(false);
     setError("");
+    setNotice("");
   }
 
   function clearInput() {
@@ -238,6 +255,56 @@ export default function Translate() {
     clearResults();
     setSearchWord(text);
     if (looksLikeWords(text)) performSearch(text);
+  }
+
+  function choosePhoto(e) {
+    if (Capacitor.getPlatform() === "android") setPhotoMenuAnchor(e.currentTarget);
+    else photoInputRef.current?.click();
+  }
+
+  function closePhotoMenu() {
+    setPhotoMenuAnchor(null);
+  }
+
+  function pickFrom(inputRef) {
+    closePhotoMenu();
+    inputRef.current?.click();
+  }
+
+  // A photo of a sign, a flyer, a letter: its text goes into the field like a
+  // paste, so the learner sees what was read (and can correct it) before
+  // translating or reading it. The photo itself is not kept.
+  async function readPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // the same photo again is a new choice
+    if (!file || isLoading) return;
+    clearResults();
+    setError("");
+    setIsLoading(true);
+    const atStart = { ...latestInputRef.current };
+    const failed = (errorMessage) => {
+      setIsLoading(false);
+      setError(readableApiError(errorMessage, strings.couldNotReadPhoto));
+    };
+    try {
+      const photo = await shrinkPhoto(file);
+      api.textFromImage(
+        photo,
+        ({ text }) => {
+          setIsLoading(false);
+          if (learnerMovedOn(atStart, latestInputRef.current)) return;
+          if (!text) {
+            setNotice(strings.noTextOnPhoto);
+            return;
+          }
+          setSearchWord(text);
+          if (looksLikeWords(text)) performSearch(text);
+        },
+        failed,
+      );
+    } catch (error) {
+      failed(error?.message);
+    }
   }
 
   // displayKey: the key used for caching (based on what's displayed in UI)
@@ -423,9 +490,40 @@ export default function Translate() {
                 </s.ClearButton>
               )}
             </s.FieldWithClear>
-            <s.PasteButton type="button" onClick={pasteFromClipboard} aria-label={strings.paste} title={strings.paste}>
+            <s.FieldSideButton
+              type="button"
+              onClick={pasteFromClipboard}
+              aria-label={strings.paste}
+              title={strings.paste}
+            >
               <ContentPasteRoundedIcon fontSize="small" />
-            </s.PasteButton>
+            </s.FieldSideButton>
+            <s.FieldSideButton
+              type="button"
+              onClick={choosePhoto}
+              disabled={isLoading}
+              aria-label={strings.textFromPhoto}
+              title={strings.textFromPhoto}
+            >
+              <PhotoCameraOutlinedIcon fontSize="small" />
+            </s.FieldSideButton>
+            {/* A phone's browser and iOS offer the camera or the library */}
+            <input ref={photoInputRef} type="file" accept="image/*" hidden onChange={readPhoto} />
+            {/* The Android app opens the camera only with `capture`, and only the
+                library without it (Capacitor's BridgeWebChromeClient), so there
+                it is one input each, chosen from a menu */}
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              onChange={readPhoto}
+            />
+            <Menu anchorEl={photoMenuAnchor} open={Boolean(photoMenuAnchor)} onClose={closePhotoMenu}>
+              <MenuItem onClick={() => pickFrom(cameraInputRef)}>{strings.takePhoto}</MenuItem>
+              <MenuItem onClick={() => pickFrom(photoInputRef)}>{strings.choosePhoto}</MenuItem>
+            </Menu>
           </s.InputRow>
 
           {showVirtualKeyboard && (
@@ -454,6 +552,7 @@ export default function Translate() {
       </form>
 
       {error && <s.ErrorMessage>{error}</s.ErrorMessage>}
+      {notice && <s.Notice>{notice}</s.Notice>}
 
       {isLoading && <LoadingAnimation />}
 
