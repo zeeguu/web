@@ -27,6 +27,7 @@ import { readableApiError } from "../utils/misc/readableApiError";
 import { MAX_SHARED_TEXT_CHARS } from "../texts/sharedText";
 import strings from "../i18n/definitions";
 import { isTooLongToTranslate, looksLikeWords } from "./longText";
+import { learnerMovedOn } from "./photoText";
 import { highlightTargetWord, getTranslationKey, filterTranslations } from "./translateHelpers";
 import * as s from "./Translate.sc";
 
@@ -72,6 +73,10 @@ export default function Translate() {
   const searchWordRef = useRef("");
   const inputRef = useRef(null);
   const photoInputRef = useRef(null);
+  // What the field and direction are now, for a photo's text that arrives
+  // after the learner may have moved on (see readPhoto)
+  const latestInputRef = useRef({});
+  latestInputRef.current = { searchWord, direction };
 
   const sourceLang = direction === "toNative" ? learnedLang : nativeLang;
   const targetLang = direction === "toNative" ? nativeLang : learnedLang;
@@ -253,23 +258,30 @@ export default function Translate() {
     clearResults();
     setError("");
     setIsLoading(true);
-    const photo = await shrinkPhoto(file);
-    api.textFromImage(
-      photo,
-      ({ text }) => {
-        setIsLoading(false);
-        if (!text) {
-          setError(strings.noTextOnPhoto);
-          return;
-        }
-        setSearchWord(text);
-        if (looksLikeWords(text)) performSearch(text);
-      },
-      (errorMessage) => {
-        setIsLoading(false);
-        setError(readableApiError(errorMessage, strings.couldNotReadPhoto));
-      },
-    );
+    const atStart = { ...latestInputRef.current };
+    const failed = (errorMessage) => {
+      setIsLoading(false);
+      setError(readableApiError(errorMessage, strings.couldNotReadPhoto));
+    };
+    try {
+      const photo = await shrinkPhoto(file);
+      api.textFromImage(
+        photo,
+        ({ text }) => {
+          setIsLoading(false);
+          if (learnerMovedOn(atStart, latestInputRef.current)) return;
+          if (!text) {
+            setError(strings.noTextOnPhoto);
+            return;
+          }
+          setSearchWord(text);
+          if (looksLikeWords(text)) performSearch(text);
+        },
+        failed,
+      );
+    } catch (error) {
+      failed(error?.message);
+    }
   }
 
   // displayKey: the key used for caching (based on what's displayed in UI)

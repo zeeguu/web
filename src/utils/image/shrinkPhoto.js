@@ -12,21 +12,29 @@ export function shrunkSize(width, height, max = MAX_PHOTO_SIDE) {
 }
 
 // The photo as a JPEG no larger than MAX_PHOTO_SIDE, or the file as it came
-// when the browser cannot decode it (the API then says which types it takes).
+// when the browser cannot decode or redraw it (the API then says which types
+// it takes, and how large).
 export async function shrinkPhoto(file) {
   let bitmap;
   try {
     // imageOrientation: a portrait iPhone photo is stored sideways
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const { width, height } = shrunkSize(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    // getContext gives null when iOS is short of memory: drawImage then throws
+    const context = canvas.getContext("2d");
+    // JPEG has no transparency, and a transparent pixel would come out black:
+    // dark text on a transparent PNG would be black on black
+    context.fillStyle = "white";
+    context.fillRect(0, 0, width, height);
+    context.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+    return blob || file;
   } catch {
     return file;
+  } finally {
+    bitmap?.close?.();
   }
-  const { width, height } = shrunkSize(bitmap.width, bitmap.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
-  bitmap.close?.();
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
-  return blob || file;
 }

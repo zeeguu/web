@@ -112,9 +112,9 @@ export const ClearButton = styled.button`
   }
 `;
 
-// Quiet, beside the field: the way in for a word or a message copied from
-// another app (WhatsApp has no share button for text on Android).
-// Paste, and text from a photo: square buttons beside the field
+// Quiet, beside the field: the ways in for text from elsewhere. Paste, for a
+// word or a message copied from another app (WhatsApp has no share button for
+// text on Android), and the camera, for a sign, a flyer or a letter.
 export const FieldSideButton = styled.button`
   flex-shrink: 0;
   width: 2.5rem;
@@ -129,8 +129,13 @@ export const FieldSideButton = styled.button`
   color: var(--text-muted);
   cursor: pointer;
 
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   @media (hover: hover) {
-    &:hover {
+    &:hover:not(:disabled) {
       color: ${zeeguuOrange};
       border-color: ${zeeguuOrange};
     }
