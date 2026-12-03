@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { zeeguuOrange } from "../components/colors";
+import FullWidthInfoMsg from "../components/FullWidthInfoMsg.sc";
 
 export const DirectionSelector = styled.div`
   display: flex;
@@ -322,6 +323,13 @@ export const NoExamples = styled.div`
   font-size: 0.9rem;
   font-style: italic;
   padding: 0.5rem 0;
+`;
+
+// Something the learner should know, not a failure: the info box, spaced
+// like ErrorMessage
+export const Notice = styled(FullWidthInfoMsg)`
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
 `;
 
 export const ErrorMessage = styled.div`
