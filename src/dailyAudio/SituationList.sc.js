@@ -1,7 +1,7 @@
 import styled from "styled-components";
 
-// The situation list above A0 (SituationList.js): one line per situation, the
-// whole line the tap target.
+// The situation list above A0 (SituationList.js): one row per situation, its
+// name whole, the row the tap target.
 
 export const SituationRows = styled.div`
   display: flex;
@@ -12,7 +12,7 @@ export const SituationRows = styled.div`
 
 export const SituationRow = styled.div`
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   border-bottom: 1px solid var(--border-light);
 `;
 
@@ -21,9 +21,9 @@ export const PickButton = styled.button`
   min-width: 0;
   min-height: 2.75rem;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
-  padding: 0.5rem 0.25rem;
+  padding: 0.65rem 0.25rem;
   background: none;
   border: none;
   font-family: inherit;
@@ -44,6 +44,7 @@ export const CheckSlot = styled.span`
   flex: none;
   width: 1.1rem;
   display: flex;
+  padding-top: 0.05rem;
   color: var(--orange-text);
 
   svg {
@@ -54,14 +55,13 @@ export const CheckSlot = styled.span`
 export const SituationName = styled.span`
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
   font-weight: ${({ $selected }) => ($selected ? 600 : 400)};
 `;
 
 export const LessonCount = styled.span`
   flex: none;
+  padding-top: 0.15rem;
   font-size: 0.75rem;
   color: var(--text-secondary);
 `;

@@ -11,13 +11,15 @@ import {
   RemoveButton,
 } from "./SituationList.sc";
 
-// The learner's situations above A0, one line each (rows: situationRows.js).
-// Their own wording is often a sentence, and as pills it wrapped into a wall
-// of two-line buttons; on one line, cut with an ellipsis, a list scans.
-// While editing, each row has a ✕ to remove it from the list.
-export default function SituationList({ rows, subject, onPick, editing, onRemove }) {
+// The learner's situations above A0 (rows: situationRows.js), on the screen
+// that lists them ("Choose another situation"). Their own wording is often a
+// sentence: each row shows it whole, wrapping, left-aligned. Cut to a line it
+// could not be told apart; as pills it was a wall of buttons. A row the
+// learner had lessons in has a ✕ to remove it (onRemove); a suggestion has
+// none, it is not theirs. label: the list's name for screen readers.
+export default function SituationList({ rows, subject, onPick, onRemove, label = "Situation" }) {
   return (
-    <SituationRows role="radiogroup" aria-label="Situation">
+    <SituationRows role="radiogroup" aria-label={label}>
       {rows.map((row) => {
         const selected = rowHas(row, subject);
         const count = lessonCountText(row.lessons);
@@ -34,7 +36,7 @@ export default function SituationList({ rows, subject, onPick, editing, onRemove
               <SituationName $selected={selected}>{row.label}</SituationName>
               {count && <LessonCount>{count}</LessonCount>}
             </PickButton>
-            {editing && (
+            {onRemove && !row.suggested && (
               <RemoveButton type="button" aria-label={`Remove ${row.label}`} onClick={() => onRemove(row)}>
                 <CloseRounded />
               </RemoveButton>

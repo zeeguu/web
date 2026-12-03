@@ -17,6 +17,8 @@ import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
 import PaceLink from "./PaceLink";
+import ScheduleLink, { ScheduleDialog } from "./ScheduleLink";
+import { QuietLinks } from "./QuietLink.sc";
 import { wordsAsTile, shortDate } from "./audioUtils";
 
 // Shown rotating during the backend phases that don't emit sub-step
@@ -203,10 +205,20 @@ export default function TodayAudio() {
     );
   }
 
-  // From the Daily lessons dialog: on or off, then the screen as it now is
-  function setDailyEnabled(enabled) {
-    api.setDailySubscriptionEnabled(lang, enabled, refreshToday, () =>
-      toast.error("Couldn't save whether daily lessons come. Please try again."),
+  // From the Schedule, or after the Lesson type dialog's configuration: on
+  // or off, then the screen as it now is. done(): once the API answered.
+  function setDailyEnabled(enabled, done) {
+    api.setDailySubscriptionEnabled(
+      lang,
+      enabled,
+      () => {
+        refreshToday();
+        done?.();
+      },
+      () => {
+        toast.error("Couldn't save whether daily lessons come. Please try again.");
+        done?.();
+      },
     );
   }
 
@@ -350,16 +362,31 @@ export default function TodayAudio() {
   const pillSubject = dailyType === "three_words_lesson" ? null : currentSubject;
   const a0 = isA0Learner(userDetails);
 
-  // Settings > Listening > Daily lessons comes here with the dialog to open
-  // (openDailySettings in the route state), once the page knows the learner's
-  // daily lessons. The state is cleared, so going back does not reopen it.
+  // Settings > Listening > Lesson type or Schedule comes here with a dialog to
+  // open (openDailySettings / openSchedule in the route state), once the page
+  // knows the learner's daily lessons. The state is cleared, so going back
+  // does not reopen it.
   const openRequested = !!location.state?.openDailySettings;
+  const scheduleRequested = !!location.state?.openSchedule;
   const pageReady = !isLoading && prefLoaded && !connectionError;
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  // Before daily lessons are set up there is no schedule: the Lesson type
+  // dialog sets them up, so Schedule opens that
+  const subscribedStatus = subscription?.subscription_status;
+  const hasSchedule = subscribedStatus === "active" || subscribedStatus === "off";
   useEffect(() => {
-    if (!openRequested || !pageReady) return;
-    setSettingsOpen(true);
+    if ((!openRequested && !scheduleRequested) || !pageReady) return;
+    if (scheduleRequested && hasSchedule) setScheduleOpen(true);
+    else setSettingsOpen(true);
     history.replace({ pathname: location.pathname, state: {} });
-  }, [openRequested, pageReady, history, location.pathname]);
+  }, [openRequested, scheduleRequested, pageReady, hasSchedule, history, location.pathname]);
+  const scheduleDialog = scheduleOpen && hasSchedule && (
+    <ScheduleDialog
+      on={subscribedStatus === "active"}
+      onChange={setDailyEnabled}
+      onDismiss={() => setScheduleOpen(false)}
+    />
+  );
 
   const settingsDialog = settingsOpen && (
     <DailyLessonSettingsDialog
@@ -370,7 +397,6 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
-      onDailyChanged={refreshToday}
       suggestedSituations={lessonData?.next_situations || []}
       onDismiss={() => setSettingsOpen(false)}
     />
@@ -524,8 +550,10 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
+          onScheduleChange={setDailyEnabled}
         />
         {settingsDialog}
+        {scheduleDialog}
       </>
     );
   }
@@ -617,9 +645,15 @@ export default function TodayAudio() {
         )}
         {/* As under a lesson (TodayEpisodeCard): the settings are still
             there with no lesson, e.g. after deleting one */}
-        <PaceLink api={api} style={{ marginTop: "24px" }} />
+        <QuietLinks style={{ marginTop: "24px" }}>
+          {(subStatus === "active" || subStatus === "off") && (
+            <ScheduleLink on={subStatus === "active"} onChange={setDailyEnabled} />
+          )}
+          <PaceLink api={api} />
+        </QuietLinks>
       </div>
       {settingsDialog}
+      {scheduleDialog}
     </>
   );
 }

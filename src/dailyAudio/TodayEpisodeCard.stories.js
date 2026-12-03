@@ -27,6 +27,7 @@ const lesson = {
   duration_seconds: 370,
   has_dialogue: true,
   words: [],
+  subscription_status: "active",
 };
 
 export default {
@@ -42,6 +43,7 @@ export default {
     currentPlaybackTime: 0,
     setCurrentPlaybackTime: fn(),
     onChangeTopic: fn(),
+    onScheduleChange: fn((enabled, done) => done()),
     nextLesson: { type: "situation", subject: "Talking with elderly neighbour lady" },
   },
 };

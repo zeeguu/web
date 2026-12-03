@@ -54,7 +54,7 @@ export function comingUpLabel(nextDate, now = new Date()) {
 // and a card competed with that button. No "Next:" before the subject: right
 // above "Generate now" it is plain what the subject is for.
 // quiet: before the current lesson is finished, the row is the setting, so
-// it says "Daily lessons" and has no box: the same row as the card it becomes
+// it says "Lesson type" and has no box: the same row as the card it becomes
 // once the lesson is finished, minus the emphasis. Both end in "Change ›".
 //
 // waiting: this lesson is unfinished and new ones are held until it is
@@ -94,11 +94,11 @@ export default function NextLessonRow({
       $quiet={quiet}
       $inCard={inCard}
       onClick={onClick}
-      aria-label={quiet ? `Daily lessons: ${label}. Change` : `Next lesson: ${label}. Change`}
+      aria-label={quiet ? `Lesson type: ${label}. Change` : `Next lesson: ${label}. Change`}
     >
       <NextLessonText>
         <NextLessonLabel>
-          {done ? comingUpLabel(nextDate) : quiet ? "Daily lessons" : waiting ? "After this one" : "Next lesson"}
+          {done ? comingUpLabel(nextDate) : quiet ? "Lesson type" : waiting ? "After this one" : "Next lesson"}
         </NextLessonLabel>
         <NextLessonSubject $done={done}>{label}</NextLessonSubject>
         {detail && <NextLessonDetail>{detail}</NextLessonDetail>}

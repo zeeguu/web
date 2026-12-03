@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import styled from "styled-components";
-import { Link } from "react-router-dom";
+import { QuietLink } from "./QuietLink.sc";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 
@@ -9,16 +8,6 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 // card above it: the pace is set once and seldom changed, while the card says
 // what comes next. The gear says it is a setting, and the values say what it is
 // now, so the learner need not open it to know.
-
-const PaceAnchor = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--text-secondary);
-  text-decoration: none;
-`;
 
 // The label of the step in effect, as GET audio_lesson_settings names it
 // ("5–10 seconds", "each answer said twice")
@@ -44,10 +33,10 @@ export default function PaceLink({ api, style }) {
     api?.getAudioLessonSettings?.(setSettings, () => {});
   }, [api]);
   return (
-    <PaceAnchor to="/account_settings/audio_lessons" style={style}>
+    <QuietLink to="/account_settings/audio_lessons" style={style}>
       <SettingsOutlinedIcon style={{ fontSize: "1rem" }} aria-hidden="true" />
       {paceSummary(settings)}
       <ChevronRightRoundedIcon style={{ fontSize: "1.1rem", marginLeft: "-4px" }} aria-hidden="true" />
-    </PaceAnchor>
+    </QuietLink>
   );
 }
