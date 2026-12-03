@@ -14,12 +14,14 @@ import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import ContentPasteRoundedIcon from "@mui/icons-material/ContentPasteRounded";
+import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { languageName } from "../utils/misc/languageCodeToName";
 import { needsVirtualKeyboard } from "../utils/misc/languageScripts";
 import VirtualKeyboard from "../components/VirtualKeyboard/VirtualKeyboard";
 import SpecialCharacterBar, { hasSpecialCharacters } from "../components/VirtualKeyboard/SpecialCharacterBar";
 import { readClipboard } from "../utils/clipboard/readClipboard";
+import { shrinkPhoto } from "../utils/image/shrinkPhoto";
 import { isSubmitEnter } from "../utils/input/keys";
 import { readableApiError } from "../utils/misc/readableApiError";
 import { MAX_SHARED_TEXT_CHARS } from "../texts/sharedText";
@@ -69,6 +71,7 @@ export default function Translate() {
   const { speak, isSpeaking } = useSpeech();
   const searchWordRef = useRef("");
   const inputRef = useRef(null);
+  const photoInputRef = useRef(null);
 
   const sourceLang = direction === "toNative" ? learnedLang : nativeLang;
   const targetLang = direction === "toNative" ? nativeLang : learnedLang;
@@ -238,6 +241,35 @@ export default function Translate() {
     clearResults();
     setSearchWord(text);
     if (looksLikeWords(text)) performSearch(text);
+  }
+
+  // A photo of a sign, a flyer, a letter: its text goes into the field like a
+  // paste, so the learner sees what was read (and can correct it) before
+  // translating or reading it. The photo itself is not kept.
+  async function readPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // the same photo again is a new choice
+    if (!file || isLoading) return;
+    clearResults();
+    setError("");
+    setIsLoading(true);
+    const photo = await shrinkPhoto(file);
+    api.textFromImage(
+      photo,
+      ({ text }) => {
+        setIsLoading(false);
+        if (!text) {
+          setError(strings.noTextOnPhoto);
+          return;
+        }
+        setSearchWord(text);
+        if (looksLikeWords(text)) performSearch(text);
+      },
+      (errorMessage) => {
+        setIsLoading(false);
+        setError(readableApiError(errorMessage, strings.couldNotReadPhoto));
+      },
+    );
   }
 
   // displayKey: the key used for caching (based on what's displayed in UI)
@@ -423,9 +455,25 @@ export default function Translate() {
                 </s.ClearButton>
               )}
             </s.FieldWithClear>
-            <s.PasteButton type="button" onClick={pasteFromClipboard} aria-label={strings.paste} title={strings.paste}>
+            <s.FieldSideButton
+              type="button"
+              onClick={pasteFromClipboard}
+              aria-label={strings.paste}
+              title={strings.paste}
+            >
               <ContentPasteRoundedIcon fontSize="small" />
-            </s.PasteButton>
+            </s.FieldSideButton>
+            <s.FieldSideButton
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+              disabled={isLoading}
+              aria-label={strings.textFromPhoto}
+              title={strings.textFromPhoto}
+            >
+              <PhotoCameraOutlinedIcon fontSize="small" />
+            </s.FieldSideButton>
+            {/* On a phone: take a photo or pick one from the library */}
+            <input ref={photoInputRef} type="file" accept="image/*" hidden onChange={readPhoto} />
           </s.InputRow>
 
           {showVirtualKeyboard && (

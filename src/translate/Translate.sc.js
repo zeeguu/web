@@ -114,7 +114,8 @@ export const ClearButton = styled.button`
 
 // Quiet, beside the field: the way in for a word or a message copied from
 // another app (WhatsApp has no share button for text on Android).
-export const PasteButton = styled.button`
+// Paste, and text from a photo: square buttons beside the field
+export const FieldSideButton = styled.button`
   flex-shrink: 0;
   width: 2.5rem;
   height: 2.5rem;

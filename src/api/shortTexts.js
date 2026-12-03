@@ -37,3 +37,11 @@ Zeeguu_API.prototype.forgetShortText = function (id, onSuccess, onError) {
     .then((response) => (response.ok ? onSuccess?.() : onError?.(`HTTP ${response.status}`)))
     .catch((e) => onError?.(e));
 };
+
+// The text on a photo (a sign, a flyer, a letter), as { text }: "" when it
+// has none. Nothing is kept; the learner reads it as a short text if they want.
+Zeeguu_API.prototype.textFromImage = function (image, onSuccess, onError) {
+  const formData = new FormData();
+  formData.append("image", image, "photo.jpg");
+  this._postFormData("text_from_image", formData, onSuccess, onError);
+};
