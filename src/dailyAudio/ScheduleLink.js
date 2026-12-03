@@ -16,9 +16,11 @@ import { PillRow, SelectablePill, SettingHint, SettingGroup } from "./Suggestion
 // on: whether daily lessons are on. onChange(enabled, done): save it; done()
 // once saved. A later step may offer morning or afternoon here.
 
+// Off first, then how often: a later step may add the time of day under
+// "Every day" (morning, afternoon). Which days belong with the daily goal.
 export const SCHEDULES = [
-  { value: true, label: "Every day", description: "A new lesson is ready for you every day." },
   { value: false, label: "Off", description: "Make one on the Listen page whenever you want." },
+  { value: true, label: "Every day", description: "A new lesson is ready for you every day." },
 ];
 
 export const scheduleSummary = (on) => `New lesson: ${on ? "every day" : "off"}`;
