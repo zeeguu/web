@@ -8,8 +8,8 @@ import { ONBOARDING_MESSAGE_IDS } from "../appConstants";
  * the modal is shown when user enters the Exercises tab for the first time.
  */
 export default function useDailyExercisesOnboarding(api, userDetails) {
-  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.dailyExercises);
   const currentUserId = userDetails?.username;
+  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.dailyExercises, currentUserId);
 
   useEffect(() => {
     if (!currentUserId || modal.alreadyShown) return;

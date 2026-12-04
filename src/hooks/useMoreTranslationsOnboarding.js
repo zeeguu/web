@@ -3,8 +3,8 @@ import { ONBOARDING_MESSAGE_IDS } from "../appConstants";
 import useOnboardingModal from "./useOnboardingModal";
 
 export default function useMoreTranslationsOnboarding(api, userDetails) {
-  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.moreTranslations);
   const currentUserId = userDetails?.username;
+  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.moreTranslations, currentUserId);
 
   useEffect(() => {
     if (!currentUserId || modal.alreadyShown) return;

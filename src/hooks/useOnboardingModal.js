@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Feature from "../features/Feature";
 
-export default function useOnboardingModal(api, messageId) {
+// `userId` gates the status check: without a session the request gets a 401
+// (Sentry ZEEGUU-WEB-HZ), the error is swallowed and the popup never shows.
+// Hooks mounted in App run before login or signup, so the check has to run
+// again once a user is known.
+export default function useOnboardingModal(api, messageId, userId) {
   const [open, setOpen] = useState(false);
   const hideOnboardingMessages = Feature.hide_onboarding_messages();
 
@@ -11,7 +15,10 @@ export default function useOnboardingModal(api, messageId) {
   const [alreadyShown, setAlreadyShown] = useState(true);
 
   useEffect(() => {
-    if (hideOnboardingMessages) return;
+    if (hideOnboardingMessages || !userId) return;
+
+    // A new user starts unknown, not with the previous user's answer.
+    setAlreadyShown(true);
 
     // `cancelled` guards against the user logging out (or messageId changing)
     // while this network request is still in flight — see the cleanup below.
@@ -32,7 +39,7 @@ export default function useOnboardingModal(api, messageId) {
     return () => {
       cancelled = true;
     };
-  }, [api, messageId, hideOnboardingMessages]);
+  }, [api, messageId, userId, hideOnboardingMessages]);
 
   const show = useCallback(() => {
     if (hideOnboardingMessages || alreadyShown) return; // no-op: disabled, unknown, or already shown
