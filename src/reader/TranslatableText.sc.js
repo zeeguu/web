@@ -36,6 +36,10 @@ const TranslatableText = styled.div`
     position: relative;
     margin: 0;
     line-height: 29px;
+    /* The phone's own tap flash marks only the tapped word, which reads as
+       "only this word is being translated" when the whole expression is.
+       The loading pulse is the feedback. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Highlight-only preview (e.g. Translate > History): keeps translated-word
