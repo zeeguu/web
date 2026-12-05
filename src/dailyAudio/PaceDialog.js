@@ -6,29 +6,16 @@ import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from
 
 // The pace of the audio lessons, opened from the Listen page (PaceLink) as
 // the Schedule and the Lesson type are: an overlay, not a page to go to. The
-// same settings as the Pace page (Settings > Pace), each step a short pill
-// ("5–10", "Twice"; the unit in the heading, so the five fit on a phone's
-// line), and under them what the setting does. A tap saves at once.
+// same settings as the Pace page (Settings > Pace), each step a pill with the
+// API's short label ("5–10", "Twice"; the unit in the heading, so the five
+// fit on a phone's line), and under them what the setting does. A tap saves
+// at once.
 //
 // settings: GET audio_lesson_settings; setSettings: to show a change at once
 // (the link shows it too).
 
 // api: lesson_tuning.LESSON_MINUTES_CHOICES; A0 only
 const LESSON_MINUTES = ["5", "10", "15", "20", "25"];
-
-// The labels as the API words them: lesson_tuning.answer_time_label and
-// repetition_label (zeeguu/api, core/audio_lessons/lesson_tuning.py). A label
-// these do not match is shown whole.
-
-// "5–10 seconds" → "5–10"
-export const shortAnswerTime = (label) => label.replace(/ seconds?$/, "");
-
-// "each answer said twice" → "Twice"; "each new word comes back 5 times" → "5 times"
-export function shortRepetition(label) {
-  const match = /(?:said|comes back) (.+)$/.exec(label);
-  const text = match ? match[1] : label;
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 function PaceChoice({ id, label, hint, options, value, onChange }) {
   return (
@@ -86,8 +73,8 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
     if (!save(key, value, putBack)) putBack();
   }
 
-  const answerTimes = settings?.answer_time?.choices.map((c) => ({ ...c, short: shortAnswerTime(c.label) }));
-  const repetitions = settings?.repetition?.choices.map((c) => ({ ...c, short: shortRepetition(c.label) }));
+  const answerTimes = settings?.answer_time?.choices;
+  const repetitions = settings?.repetition?.choices;
   const minutes = settings?.a0 && userPreferences?.audio_lesson_minutes;
 
   return (

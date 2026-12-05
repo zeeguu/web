@@ -12,11 +12,19 @@ const settings = {
   a0: false,
   answer_time: {
     value: "0",
-    choices: ["3–6", "4–8", "5–10", "6–12", "7–14"].map((s, i) => ({ value: String(i - 2), label: `${s} seconds` })),
+    choices: ["3–6", "4–8", "5–10", "6–12", "7–14"].map((s, i) => ({
+      value: String(i - 2),
+      label: `${s} seconds`,
+      short: s,
+    })),
   },
   repetition: {
     value: "0",
-    choices: ["once", "twice", "three times"].map((t, i) => ({ value: String(i - 1), label: `each answer said ${t}` })),
+    choices: ["once", "twice", "three times"].map((t, i) => ({
+      value: String(i - 1),
+      label: `each answer said ${t}`,
+      short: t[0].toUpperCase() + t.slice(1),
+    })),
   },
 };
 
