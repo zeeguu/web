@@ -40,7 +40,6 @@ function setup(
   };
   const onSubmit = vi.fn(() => calls.push("situation"));
   const onDismiss = vi.fn();
-  const onDailyChanged = vi.fn();
   render(
     <MemoryRouter>
       <UserContext.Provider value={{ userDetails: { learned_language: "da", da_cefr_level: level } }}>
@@ -50,20 +49,19 @@ function setup(
           initialSuggestion={initialSuggestion}
           alreadySubscribed={!!subscription}
           onSubmit={onSubmit}
-          onDailyChanged={onDailyChanged}
           onDismiss={onDismiss}
         />
       </UserContext.Provider>
     </MemoryRouter>,
   );
-  return { api, onSubmit, onDismiss, onDailyChanged, calls };
+  return { api, onSubmit, onDismiss, calls };
 }
 
 describe("DailyLessonSettingsDialog", () => {
   it("offers all three types above A0, and no role", () => {
     const { api } = setup(1);
     expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Vocabulary", "Topic", "Situation"]);
-    expect(screen.getByRole("heading", { name: "Daily lessons" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Lesson type" })).toBeTruthy();
     expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
   });
 
@@ -103,28 +101,16 @@ describe("DailyLessonSettingsDialog", () => {
 
   const ON = { lesson_type: "topic", enabled: true };
 
-  it("turns daily lessons off, without touching what they are about", () => {
-    const { api, onSubmit, onDailyChanged, onDismiss } = setup(1, {
-      initialType: "topic",
-      initialSuggestion: "football",
-      subscription: ON,
-    });
-    expect(screen.getByRole("checkbox", { name: /New lesson every day/ }).checked).toBe(true);
-    fireEvent.click(screen.getByRole("checkbox", { name: /New lesson every day/ }));
-    fireEvent.click(screen.getByText("Save settings"));
-    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function));
-    expect(onDailyChanged).toHaveBeenCalled();
-    expect(onDismiss).toHaveBeenCalled();
-    expect(onSubmit).not.toHaveBeenCalled();
+  it("has no on/off switch: that is the Schedule's", () => {
+    setup(1, { initialType: "topic", initialSuggestion: "football", subscription: ON });
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
-  it("with a new topic as well, leaves turning them off to the parent, after the topic is saved", () => {
-    const { api, onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", subscription: ON });
+  it("keeps daily lessons on when the subject changes, as they were", () => {
+    const { onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", subscription: ON });
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: /New lesson every day/ }));
     fireEvent.click(screen.getByText("Save settings"));
-    expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
-    expect(api.setDailySubscriptionEnabled).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, true);
   });
 
   it("keeps daily lessons off when only the subject changes: configuring would turn them on", () => {
@@ -138,9 +124,11 @@ describe("DailyLessonSettingsDialog", () => {
     expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
   });
 
-  it("has no on/off when setting daily lessons up: that turns them on", () => {
-    setup(1, { initialType: null });
-    expect(screen.queryByRole("checkbox", { name: /New lesson every day/ })).toBeNull();
+  it("sends no on/off when setting daily lessons up: that turns them on", () => {
+    const { onSubmit } = setup(1, { initialType: null });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
+    fireEvent.click(screen.getByText("Save settings"));
+    expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", true);
   });
 
   it("never offers the Vocabulary settings at A0", async () => {
@@ -165,7 +153,7 @@ describe("DailyLessonSettingsDialog", () => {
   it("offers only situations at A0, from a list, even to someone who had chosen a topic", () => {
     const { api, onSubmit } = setup(0, { initialType: "topic", initialSuggestion: "football" });
     expect(screen.queryByRole("radio", { name: "Topic" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Daily lessons" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Lesson type" })).toBeTruthy();
     expect(api.checkDailyLessonFeasibility).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("radio", { name: /I don't understand/ }));

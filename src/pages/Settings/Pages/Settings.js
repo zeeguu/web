@@ -29,6 +29,7 @@ import GoalIcon from "@mui/icons-material/FlagOutlined";
 import TimerIcon from "@mui/icons-material/TimerOutlined";
 import HeadphonesIcon from "@mui/icons-material/HeadphonesOutlined";
 import SpeedIcon from "@mui/icons-material/SpeedOutlined";
+import ScheduleIcon from "@mui/icons-material/AccessTime";
 import ScienceIcon from "@mui/icons-material/ScienceOutlined";
 import CodeIcon from "@mui/icons-material/CodeOutlined";
 import InfoIcon from "@mui/icons-material/InfoOutlined";
@@ -124,10 +125,13 @@ export default function Settings() {
         </ListOfSettingsItems>
 
         <ListOfSettingsItems header={"Listening"}>
-          {/* The daily lessons are set in their dialog on the Listen page, which
-              this opens: what they are about, and whether one comes every day */}
+          {/* What the lessons are about and when they come are set in their
+              dialogs on the Listen page, which these open */}
           <SettingsItem path={"/daily-audio"} state={{ openDailySettings: true }} icon={<HeadphonesIcon />}>
-            Daily lessons
+            Lesson type
+          </SettingsItem>
+          <SettingsItem path={"/daily-audio"} state={{ openSchedule: true }} icon={<ScheduleIcon />}>
+            Schedule
           </SettingsItem>
           <SettingsItem path={"/account_settings/audio_lessons"} icon={<SpeedIcon />}>
             Pace

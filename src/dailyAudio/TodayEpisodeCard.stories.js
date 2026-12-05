@@ -11,8 +11,14 @@ const api = {
   getAudioLessonSettings: (ok) =>
     ok({
       a0: false,
-      answer_time: { value: "0", choices: [{ value: "0", label: "5–10 seconds" }] },
-      repetition: { value: "0", choices: [{ value: "0", label: "each answer said twice" }] },
+      answer_time: {
+        value: "0",
+        choices: ["3–6", "4–8", "5–10", "6–12", "7–14"].map((x, i) => ({ value: String(i - 2), label: `${x} seconds` })),
+      },
+      repetition: {
+        value: "0",
+        choices: ["once", "twice", "three times"].map((t, i) => ({ value: String(i - 1), label: `each answer said ${t}` })),
+      },
     }),
 };
 
@@ -27,6 +33,7 @@ const lesson = {
   duration_seconds: 370,
   has_dialogue: true,
   words: [],
+  subscription_status: "active",
 };
 
 export default {
@@ -42,6 +49,7 @@ export default {
     currentPlaybackTime: 0,
     setCurrentPlaybackTime: fn(),
     onChangeTopic: fn(),
+    onScheduleChange: fn((enabled, done) => done()),
     nextLesson: { type: "situation", subject: "Talking with elderly neighbour lady" },
   },
 };

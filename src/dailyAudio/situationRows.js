@@ -11,9 +11,10 @@ import { sameSituation } from "./a0Situations";
 // ("ordering at café", "Going out to eat" → "restaurant"); prod, Dec 2026.
 // It is a good key for near-duplicates, though, so it merges rows.
 //
-// A row: {label, value, values, lessons}. value is what a tap saves (the
-// learner's own wording, as the API matches it); values are all the wordings
-// merged into the row, hidden together when the row is removed.
+// A row: {label, value, values, lessons, suggested}. value is what a tap saves
+// (the learner's own wording, as the API matches it); values are all the
+// wordings merged into the row, hidden together when the row is removed;
+// suggested: only the API suggested it, the learner never had a lesson in it.
 
 const key = (text) => (text || "").trim().replace(/\s+/g, " ").toLowerCase();
 
@@ -33,7 +34,7 @@ export function lessonCountText(lessons) {
 // lesson stored without the learner's wording goes by the canonical one.
 export function situationRows(suggested, situations) {
   const entries = [
-    ...(suggested || []).filter(Boolean).map((s) => ({ value: s, canonical: null, lessons: 0 })),
+    ...(suggested || []).filter(Boolean).map((s) => ({ value: s, canonical: null, lessons: 0, suggested: true })),
     ...(situations || [])
       .filter((s) => s.lesson_type === "situation")
       .map((s) => ({
@@ -63,6 +64,7 @@ export function situationRows(suggested, situations) {
       value: main.value,
       values: [...new Set(group.map((e) => e.value))],
       lessons: group.reduce((n, e) => n + e.lessons, 0),
+      suggested: group.every((e) => e.suggested),
     };
   });
 }

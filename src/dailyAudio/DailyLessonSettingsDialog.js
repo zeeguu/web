@@ -6,7 +6,6 @@ import Button from "../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
-import ToggleOption from "../components/Toggles/ToggleOption";
 
 // At A0 the learner drills their own role in the dialogue. Who they speak as is
 // theirs to say, never guessed from their name. There is no "either": in
@@ -77,10 +76,9 @@ function Choice({ id, label, options, value, onChange, hint }) {
  *   generateNow=true  → first-ever setup: generate today's lesson now
  *   generateNow=false → reconfigure: save; the change applies from the next
  *                       scheduled lesson (we never regenerate the same day)
- *   enabled           → daily lessons on (true) or off (false) as changed here,
- *                       undefined when unchanged: configuring turns them on,
+ *   enabled           → whether daily lessons are on (true) or off (false),
+ *                       undefined when not known: configuring turns them on,
  *                       so the parent sets this once the configuration is saved
- * onDailyChanged(): only on/off changed, and is saved: the parent shows it
  * suggestedSituations: what the API suggests after the latest situation lesson
  *   (its next_situations), offered first in the situation picker above A0
  */
@@ -90,7 +88,6 @@ export default function DailyLessonSettingsDialog({
   initialSuggestion,
   alreadySubscribed,
   onSubmit,
-  onDailyChanged,
   onDismiss,
   suggestedSituations = [],
 }) {
@@ -122,11 +119,12 @@ export default function DailyLessonSettingsDialog({
   const [savedVocabulary, setSavedVocabulary] = useState(null);
   const [vocabulary, setVocabulary] = useState(null);
 
-  // Whether a lesson comes every day: "on" / "off", null until loaded and
+  // Whether a lesson comes every day (true / false), null until loaded and
   // when daily lessons are not set up yet (setting them up turns them on).
+  // Not set here (the Schedule is), but sent along with every change: saving a
+  // type or subject configures the daily lessons, which turns them on.
   const language = userDetails?.learned_language;
-  const [savedDaily, setSavedDaily] = useState(null);
-  const [daily, setDaily] = useState(null);
+  const [dailyOn, setDailyOn] = useState(null);
 
   useEffect(() => {
     if (!alreadySubscribed || !api.getDailySubscription) return;
@@ -135,9 +133,7 @@ export default function DailyLessonSettingsDialog({
       language,
       (sub) => {
         if (cancelled || !sub?.lesson_type) return;
-        const value = sub.enabled ? "on" : "off";
-        setSavedDaily(value);
-        setDaily(value);
+        setDailyOn(!!sub.enabled);
       },
       () => {},
     );
@@ -202,8 +198,7 @@ export default function DailyLessonSettingsDialog({
     vocabulary !== null &&
     (vocabulary.audio_lesson_words !== savedVocabulary.audio_lesson_words ||
       vocabulary.audio_lesson_word_priority !== savedVocabulary.audio_lesson_word_priority);
-  const dailyChanged = daily !== null && daily !== savedDaily;
-  const hasChanges = (canSubmit && changed) || characterChanged || vocabularyChanged || dailyChanged;
+  const hasChanges = (canSubmit && changed) || characterChanged || vocabularyChanged;
   // At A0 nothing saves until the learner says who they speak as.
   const characterMissing = a0 && savedCharacter !== null && !character;
   const canSave = hasChanges && !characterMissing;
@@ -213,21 +208,11 @@ export default function DailyLessonSettingsDialog({
   // (we never regenerate the same day).
   const handleSaveClick = () => {
     if (!canSave) return;
-    const enabled = dailyChanged ? daily === "on" : undefined;
     const saveSituation = () => {
       // Configuring turns daily lessons on: with them known, their state goes
       // along with every change, so a learner who has them off keeps them off.
-      if (canSubmit && changed) return submit(!alreadySubscribed, daily === null ? undefined : daily === "on");
-      if (!dailyChanged) return onDismiss();
-      api.setDailySubscriptionEnabled(
-        language,
-        enabled,
-        () => {
-          onDailyChanged?.();
-          onDismiss();
-        },
-        () => setSaveError(true),
-      );
+      if (canSubmit && changed) return submit(!alreadySubscribed, dailyOn === null ? undefined : dailyOn);
+      onDismiss();
     };
     const preferences = {
       ...(characterChanged ? { audio_lesson_character: character } : {}),
@@ -272,7 +257,7 @@ export default function DailyLessonSettingsDialog({
   return (
     <Dialog
       onDismiss={onDismiss}
-      aria-label="Daily lesson settings"
+      aria-label="Lesson type"
       style={{
         background: "var(--card-bg)",
         color: "var(--text-primary)",
@@ -283,11 +268,11 @@ export default function DailyLessonSettingsDialog({
         boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
       }}
     >
-      {/* The daily lessons: what they are about, and whether they come. The
-          same name as the "Daily lessons" row that opens it. How they are said
-          is the Pace page, the row under it. */}
+      {/* What the lessons are about, daily or made on the Listen page: the
+          same name as the "Lesson type" row that opens it. When they come is
+          the Schedule, how they are said the Pace, the links under that row. */}
       <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
-        Daily lessons
+        Lesson type
       </h2>
 
       <SuggestionSelector
@@ -341,21 +326,6 @@ export default function DailyLessonSettingsDialog({
             ))}
           </PillRow>
         </SettingGroup>
-      )}
-
-      {daily && (
-        <div style={{ marginTop: "16px", paddingTop: "8px", borderTop: "1px solid var(--border-light)" }}>
-          <ToggleOption
-            checked={daily === "on"}
-            onToggle={(on) => setDaily(on ? "on" : "off")}
-            label={
-              <span style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "0.9rem" }}>
-                New lesson every day
-                {daily === "off" && <SettingHint>Off: make one on the Listen page when you want.</SettingHint>}
-              </span>
-            }
-          />
-        </div>
       )}
 
       <div style={{ marginTop: "24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>

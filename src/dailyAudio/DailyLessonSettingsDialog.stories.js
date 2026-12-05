@@ -15,9 +15,18 @@ const api = {
   getAudioLessonSituations: (language, ok) =>
     ok([
       { raw_suggestion: "Talking with elderly neighbour lady", lesson_type: "situation", lessons: 4 },
-      { raw_suggestion: "at the doctor's", lesson_type: "situation", lessons: 2 },
+      { raw_suggestion: "Meeting another foreigner in Copenhagen", lesson_type: "situation", lessons: 1 },
+      {
+        raw_suggestion: "Adriana, a setter, discusses with an outside hitter about quick attacks",
+        lesson_type: "situation",
+        lessons: 1,
+      },
       { raw_suggestion: "football", lesson_type: "topic", lessons: 3 },
-      { raw_suggestion: "a job interview", lesson_type: "situation", lessons: 1 },
+      {
+        raw_suggestion: "Talking with a colleague about our work life as computer science professors",
+        lesson_type: "situation",
+        lessons: 5,
+      },
     ]),
   hideAudioLessonSituation: () => {},
   unhideAudioLessonSituation: () => {},
@@ -55,6 +64,7 @@ export const Unchanged = {};
 export const Changed = {
   play: async ({ canvasElement }) => {
     const screen = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await screen.findByText(/Choose another situation/));
     await userEvent.click(await screen.findByRole("radio", { name: /at the pharmacy/i }));
   },
 };
@@ -83,4 +93,12 @@ export const A0 = {
       </UserContext.Provider>
     ),
   ],
+};
+
+// Above A0, "Choose another situation": the learner's situations, whole
+export const ChooseAnotherSituation = {
+  play: async ({ canvasElement }) => {
+    const screen = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await screen.findByText(/Choose another situation/));
+  },
 };
