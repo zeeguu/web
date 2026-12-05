@@ -1,10 +1,10 @@
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 
 // Under the lesson type card on the Listen page: the settings set once and
 // seldom changed (Schedule, Pace), each a quiet line with an icon, what it is
 // now, and a chevron, opening its dialog.
 
-const quiet = css`
+export const QuietButton = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -19,11 +19,7 @@ const quiet = css`
   cursor: pointer;
 `;
 
-export const QuietButton = styled.button`
-  ${quiet}
-`;
-
-// The links stacked, centred under the card
+// The links stacked, centered under the card
 export const QuietLinks = styled.div`
   display: flex;
   flex-direction: column;

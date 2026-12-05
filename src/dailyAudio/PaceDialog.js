@@ -18,6 +18,10 @@ import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from
 // api: lesson_tuning.LESSON_MINUTES_CHOICES; A0 only
 const LESSON_MINUTES = ["5", "10", "15", "20", "25"];
 
+// The labels as the API words them: lesson_tuning.answer_time_label and
+// repetition_label (zeeguu/api, core/audio_lessons/lesson_tuning.py). A label
+// these do not match is shown whole.
+
 // "5–10 seconds" → "5–10"
 export const shortAnswerTime = (label) => label.replace(/ seconds?$/, "");
 
@@ -55,21 +59,33 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
   const { userPreferences, setUserPreferences } = useContext(UserContext);
   const [error, setError] = useState(false);
 
-  function save(key, value) {
+  // false when nothing was sent (the preferences are not loaded yet): then
+  // the learner is told, rather than shown a step that was not saved
+  function save(key, value, onFailed) {
     setError(false);
-    savePreferences({
+    const sent = savePreferences({
       api,
       preferences: userPreferences,
       setUserPreferences,
       changes: { [key]: value },
-      onFailed: () => setError(true),
+      onFailed: () => {
+        onFailed?.();
+        setError(true);
+      },
     });
+    if (!sent) setError(true);
+    return sent;
   }
 
-  // A step of a setting from the endpoint: shown at once, then saved
+  // A step of a setting from the endpoint: shown at once, then saved. A failed
+  // save puts the step back, unless another tap changed it meanwhile.
   function choose(setting, key, value) {
-    setSettings((current) => ({ ...current, [setting]: { ...current[setting], value } }));
-    save(key, value);
+    const before = settings[setting].value;
+    const withValue = (current, v) => ({ ...current, [setting]: { ...current[setting], value: v } });
+    const putBack = () =>
+      setSettings((current) => (current[setting].value === value ? withValue(current, before) : current));
+    setSettings((current) => withValue(current, value));
+    if (!save(key, value, putBack)) putBack();
   }
 
   const answerTimes = settings?.answer_time?.choices.map((c) => ({ ...c, short: shortAnswerTime(c.label) }));

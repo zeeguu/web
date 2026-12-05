@@ -163,10 +163,10 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
   // The saved situation, fixed for the life of the dialog: tapping another one
   // must not reshuffle the list.
   const [saved] = useState(() => (subject || "").trim() || null);
-  // Above A0: removing situations (✕ on the list). removed: the wordings
-  // removed in this dialog (key()), lastRemoved: the row "Undo" brings back.
   // Above A0: on the screen that lists the situations ("Choose another")
   const [choosing, setChoosing] = useState(false);
+  // Above A0: removing situations (✕ on the list). removed: the wordings
+  // removed in this dialog (key()), lastRemoved: the row "Undo" brings back.
   const [removed, setRemoved] = useState(() => new Set());
   const [lastRemoved, setLastRemoved] = useState(null);
 

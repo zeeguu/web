@@ -18,8 +18,8 @@ const SETTINGS = {
   },
 };
 
-function setup(settings = SETTINGS, preferences = { daily_goal_minutes: "10" }) {
-  const api = { saveUserPreferences: vi.fn((prefs, ok) => ok?.()) };
+function setup(settings = SETTINGS, preferences = { daily_goal_minutes: "10" }, saves = true) {
+  const api = { saveUserPreferences: vi.fn((prefs, ok, fail) => (saves ? ok?.() : fail?.())) };
   function Harness() {
     const [current, setCurrent] = useState(settings);
     const [prefs, setPrefs] = useState(preferences);
@@ -48,6 +48,21 @@ describe("PaceDialog", () => {
     fireEvent.click(screen.getByRole("radio", { name: "6–12" }));
     expect(api.saveUserPreferences).toHaveBeenCalledWith({ audio_lesson_answer_time: "1" }, expect.any(Function), expect.any(Function));
     expect(screen.getByRole("radio", { name: "6–12" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("puts the step back when the save fails", () => {
+    setup(SETTINGS, { daily_goal_minutes: "10" }, false);
+    fireEvent.click(screen.getByRole("radio", { name: "6–12" }));
+    expect(screen.getByRole("radio", { name: "5–10" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toMatch(/Could not save/);
+  });
+
+  it("does not show a step chosen when nothing could be sent", () => {
+    const api = setup(SETTINGS, null);
+    fireEvent.click(screen.getByRole("radio", { name: "6–12" }));
+    expect(api.saveUserPreferences).not.toHaveBeenCalled();
+    expect(screen.getByRole("radio", { name: "5–10" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("alert")).toBeTruthy();
   });
 
   it("at A0 also offers the lesson length", () => {
