@@ -329,6 +329,9 @@ export default class InteractiveText {
       .then((result) => {
         if (result?.alternatives?.length) {
           word.alternatives = result.alternatives;
+          if (result.alternatives.length > 1) {
+            window.dispatchEvent(new CustomEvent("zeeguu-translation-with-alternatives"));
+          }
         }
         onComplete && onComplete();
       })

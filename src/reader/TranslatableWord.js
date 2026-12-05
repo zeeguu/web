@@ -179,6 +179,9 @@ export default function TranslatableWord({
     // eagerly by /translate_word). Opening the menu is normally a pure
     // render — no network call, no row-shifting under the user's finger.
     setShowingAlterMenu(true);
+    if ((word.alternatives?.length ?? 0) > 1) {
+      window.dispatchEvent(new CustomEvent("zeeguu-translation-with-alternatives"));
+    }
 
     // Exception: if /translate_word came back without alternatives — which
     // happens on the own-past-translation early-return path where the
