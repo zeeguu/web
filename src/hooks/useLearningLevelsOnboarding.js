@@ -8,8 +8,8 @@ import useOnboardingModal from "./useOnboardingModal";
  * which indicates they've completed their first exercise.
  */
 export default function useLearningLevelsOnboarding(api, userDetails) {
-  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.learningLevels);
   const currentUserId = userDetails?.username;
+  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.learningLevels, currentUserId);
 
   useEffect(() => {
     if (!currentUserId || modal.alreadyShown) return;

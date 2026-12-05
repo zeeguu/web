@@ -8,8 +8,8 @@ import { ONBOARDING_MESSAGE_IDS } from "../appConstants";
  * the modal is shown when user enters the Reading tab for the first time.
  */
 export default function useTranslationOnboarding(api, userDetails) {
-  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.translation);
   const currentUserId = userDetails?.username;
+  const modal = useOnboardingModal(api, ONBOARDING_MESSAGE_IDS.translation, currentUserId);
 
   useEffect(() => {
     if (!currentUserId || modal.alreadyShown) return;
