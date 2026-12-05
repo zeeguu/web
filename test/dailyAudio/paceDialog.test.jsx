@@ -3,18 +3,26 @@ import { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 
 import { UserContext } from "../../src/contexts/UserContext";
-import PaceDialog, { shortAnswerTime, shortRepetition } from "../../src/dailyAudio/PaceDialog";
+import PaceDialog from "../../src/dailyAudio/PaceDialog";
 
 // As GET audio_lesson_settings labels the steps above A0
 const SETTINGS = {
   a0: false,
   answer_time: {
     value: "0",
-    choices: ["3–6", "4–8", "5–10", "6–12", "7–14"].map((s, i) => ({ value: String(i - 2), label: `${s} seconds` })),
+    choices: ["3–6", "4–8", "5–10", "6–12", "7–14"].map((s, i) => ({
+      value: String(i - 2),
+      label: `${s} seconds`,
+      short: s,
+    })),
   },
   repetition: {
     value: "0",
-    choices: ["once", "twice", "three times"].map((t, i) => ({ value: String(i - 1), label: `each answer said ${t}` })),
+    choices: ["once", "twice", "three times"].map((t, i) => ({
+      value: String(i - 1),
+      label: `each answer said ${t}`,
+      short: t[0].toUpperCase() + t.slice(1),
+    })),
   },
 };
 
@@ -68,13 +76,5 @@ describe("PaceDialog", () => {
   it("at A0 also offers the lesson length", () => {
     setup({ ...SETTINGS, a0: true }, { daily_goal_minutes: "10", audio_lesson_minutes: "15" });
     expect(screen.getByRole("radio", { name: "15" }).getAttribute("aria-checked")).toBe("true");
-  });
-});
-
-describe("short labels", () => {
-  it("shortens the API's wording", () => {
-    expect(shortAnswerTime("5–10 seconds")).toBe("5–10");
-    expect(shortRepetition("each answer said three times")).toBe("Three times");
-    expect(shortRepetition("each new word comes back 5 times")).toBe("5 times");
   });
 });
