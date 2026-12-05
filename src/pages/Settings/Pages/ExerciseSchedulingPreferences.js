@@ -61,10 +61,11 @@ export default function ExerciseSchedulingPreferences() {
   const [maxWordsToSchedule, setMaxWordsToSchedule, validateMaxWords, isMaxWordsValid, maxWordsErrorMessage] =
     useFormField(-1, PositiveIntegerValidator());
   const [strategy, setStrategy] = useState(FIRST_COME);
-  // As loaded; the choice is sent only when the learner changed it, so that
-  // pressing Save for the word count does not pin an unset strategy to the
-  // current default.
+  // As loaded; each is sent only when the learner changed it, so that pressing
+  // Save does not pin an unset preference to the current default (4090
+  // learners had the old default of 20 words saved this way).
   const [loadedStrategy, setLoadedStrategy] = useState(FIRST_COME);
+  const [loadedMaxWords, setLoadedMaxWords] = useState(null);
 
   useEffect(() => {
     setTitle("Exercise Scheduling");
@@ -73,6 +74,7 @@ export default function ExerciseSchedulingPreferences() {
   useEffect(() => {
     api.getUserPreferences().then((preferences) => {
       setMaxWordsToSchedule(preferences[PREF_KEY_MAX_WORDS_TO_SCHEDULE]);
+      setLoadedMaxWords(preferences[PREF_KEY_MAX_WORDS_TO_SCHEDULE]);
       const shown = strategyShown(preferences[PREF_KEY_WORD_SCHEDULING_STRATEGY]);
       setStrategy(shown);
       setLoadedStrategy(shown);
@@ -86,9 +88,14 @@ export default function ExerciseSchedulingPreferences() {
       return;
     }
 
+    // The field may hold the number as a string: compare as numbers.
+    const changedMaxWords =
+      Number(maxWordsToSchedule) !== Number(loadedMaxWords)
+        ? { [PREF_KEY_MAX_WORDS_TO_SCHEDULE]: maxWordsToSchedule }
+        : {};
     const changedStrategy = strategy !== loadedStrategy ? { [PREF_KEY_WORD_SCHEDULING_STRATEGY]: strategy } : {};
     api.saveUserPreferences({
-      max_words_to_schedule: maxWordsToSchedule,
+      ...changedMaxWords,
       ...changedStrategy,
     });
     history.goBack();
