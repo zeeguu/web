@@ -1,8 +1,6 @@
 import React, { useContext, useState } from "react";
-import { Dialog } from "../components/DialogWrapper";
-import Button from "../pages/_pages_shared/Button.sc";
-import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
+import SettingsDialog from "./SettingsDialog";
 import { savePreferences } from "../utils/preferences/savePreferences";
 import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from "./SuggestionSelector.sc";
 
@@ -93,20 +91,7 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
   const minutes = settings?.a0 && userPreferences?.audio_lesson_minutes;
 
   return (
-    <Dialog
-      onDismiss={onDismiss}
-      aria-label="Pace"
-      style={{
-        background: "var(--card-bg)",
-        color: "var(--text-primary)",
-        borderRadius: "16px",
-        width: "min(86vw, 330px)",
-        padding: "1.5rem",
-        border: "1px solid rgba(255, 255, 255, 0.14)",
-        boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
-      }}
-    >
-      <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>Pace</h2>
+    <SettingsDialog title="Pace" onDismiss={onDismiss} close>
       <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
         {answerTimes && (
           <PaceChoice
@@ -143,11 +128,6 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
           Could not save. Please try again.
         </p>
       )}
-      <div style={{ marginTop: "24px" }}>
-        <Button className="full-width-btn small grey" onClick={onDismiss}>
-          Close
-        </Button>
-      </div>
-    </Dialog>
+    </SettingsDialog>
   );
 }
