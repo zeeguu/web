@@ -61,21 +61,33 @@ export default function AudioLessons() {
     api.getAudioLessonSettings(setSettings, () => {});
   }, [api]);
 
-  // A step of a setting from the endpoint: shown at once, then saved
+  // A step of a setting from the endpoint: shown at once, then saved. A failed
+  // save puts the step back, unless another tap changed it meanwhile.
   function choose(setting, key, value) {
-    setSettings((current) => ({ ...current, [setting]: { ...current[setting], value } }));
-    save(key, value);
+    const before = settings[setting].value;
+    const withValue = (current, v) => ({ ...current, [setting]: { ...current[setting], value: v } });
+    const putBack = () =>
+      setSettings((current) => (current[setting].value === value ? withValue(current, before) : current));
+    setSettings((current) => withValue(current, value));
+    if (!save(key, value, putBack)) putBack();
   }
 
-  function save(key, value) {
+  // false when nothing was sent (the preferences are not loaded yet): then
+  // the learner is told, rather than shown a step that was not saved
+  function save(key, value, onFailed) {
     setError(false);
-    savePreferences({
+    const sent = savePreferences({
       api,
       preferences: userPreferences,
       setUserPreferences,
       changes: { [key]: value },
-      onFailed: () => setError(true),
+      onFailed: () => {
+        onFailed?.();
+        setError(true);
+      },
     });
+    if (!sent) setError(true);
+    return sent;
   }
 
   return (

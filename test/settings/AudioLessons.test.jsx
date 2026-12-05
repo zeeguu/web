@@ -41,11 +41,11 @@ const B1_SETTINGS = {
   },
 };
 
-function renderPage({ level = 3, preferences = LOADED, settings = B1_SETTINGS, subscription = null } = {}) {
+function renderPage({ level = 3, preferences = LOADED, settings = B1_SETTINGS, subscription = null, saves = true } = {}) {
   const api = {
     getDailySubscription: vi.fn((lang, ok) => ok(subscription || { lesson_type: null, enabled: false })),
     setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok?.()),
-    saveUserPreferences: vi.fn((prefs, ok) => ok?.()),
+    saveUserPreferences: vi.fn((prefs, ok, fail) => (saves ? ok?.() : fail?.())),
     getAudioLessonSettings: vi.fn((ok, fail) => (settings ? ok(settings) : fail?.())),
   };
   render(
@@ -87,6 +87,21 @@ describe("AudioLessons", () => {
       expect.any(Function),
       expect.any(Function),
     );
+  });
+
+  it("puts the step back when the save fails", () => {
+    renderPage({ saves: false });
+    fireEvent.click(screen.getByRole("radio", { name: "6–12 seconds" }));
+    expect(screen.getByRole("radio", { name: "5–10 seconds" }).checked).toBe(true);
+    expect(screen.getByText(/Couldn't save this/)).toBeTruthy();
+  });
+
+  it("does not show a step chosen when nothing could be sent", () => {
+    const api = renderPage({ preferences: null });
+    fireEvent.click(screen.getByRole("radio", { name: "6–12 seconds" }));
+    expect(api.saveUserPreferences).not.toHaveBeenCalled();
+    expect(screen.getByRole("radio", { name: "5–10 seconds" }).checked).toBe(true);
+    expect(screen.getByText(/Couldn't save this/)).toBeTruthy();
   });
 
   it("at A0 also shows the lesson length, and not who the learner speaks as", () => {
