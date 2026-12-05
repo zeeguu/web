@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
-import { Dialog } from "../components/DialogWrapper";
-import Button from "../pages/_pages_shared/Button.sc";
-import { zeeguuOrange } from "../components/colors";
+import SettingsDialog from "./SettingsDialog";
 import { QuietButton } from "./QuietLink.sc";
 import { PillRow, SelectablePill, SettingHint, SettingGroup } from "./SuggestionSelector.sc";
 
@@ -33,20 +31,7 @@ export function ScheduleDialog({ on, onChange, onDismiss }) {
     onChange(value, onDismiss);
   };
   return (
-    <Dialog
-      onDismiss={onDismiss}
-      aria-label="Schedule"
-      style={{
-        background: "var(--card-bg)",
-        color: "var(--text-primary)",
-        borderRadius: "16px",
-        width: "min(86vw, 330px)",
-        padding: "1.5rem",
-        border: "1px solid rgba(255, 255, 255, 0.14)",
-        boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
-      }}
-    >
-      <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>Schedule</h2>
+    <SettingsDialog title="Schedule" onDismiss={onDismiss} close>
       <SettingGroup>
         <PillRow role="radiogroup" aria-label="New lesson">
           {SCHEDULES.map((option) => (
@@ -64,12 +49,7 @@ export function ScheduleDialog({ on, onChange, onDismiss }) {
         </PillRow>
         <SettingHint>{SCHEDULES.find((option) => option.value === on)?.description}</SettingHint>
       </SettingGroup>
-      <div style={{ marginTop: "24px" }}>
-        <Button className="full-width-btn small grey" onClick={onDismiss}>
-          Close
-        </Button>
-      </div>
-    </Dialog>
+    </SettingsDialog>
   );
 }
 

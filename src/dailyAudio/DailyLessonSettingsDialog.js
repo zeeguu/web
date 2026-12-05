@@ -1,9 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Dialog } from "../components/DialogWrapper";
+import SettingsDialog from "./SettingsDialog";
 import SuggestionSelector, { pillToBackend, backendToPill } from "./SuggestionSelector";
 import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from "./SuggestionSelector.sc";
 import Button from "../pages/_pages_shared/Button.sc";
-import { zeeguuOrange } from "../components/colors";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 
@@ -255,25 +254,10 @@ export default function DailyLessonSettingsDialog({
   );
 
   return (
-    <Dialog
-      onDismiss={onDismiss}
-      aria-label="Lesson type"
-      style={{
-        background: "var(--card-bg)",
-        color: "var(--text-primary)",
-        borderRadius: "16px",
-        width: "min(86vw, 330px)",
-        padding: "1.5rem",
-        border: "1px solid rgba(255, 255, 255, 0.14)",
-        boxShadow: "0 16px 48px rgba(0, 0, 0, 0.6)",
-      }}
-    >
-      {/* What the lessons are about, daily or made on the Listen page: the
-          same name as the "Lesson type" row that opens it. When they come is
-          the Schedule, how they are said the Pace, the links under that row. */}
-      <h2 style={{ margin: "0 0 16px", fontSize: "1.25rem", color: zeeguuOrange }}>
-        Lesson type
-      </h2>
+    // What the lessons are about, daily or made on the Listen page: the same
+    // name as the "Lesson type" row that opens it. When they come is the
+    // Schedule, how they are said the Pace, the links under that row.
+    <SettingsDialog title="Lesson type" onDismiss={onDismiss}>
 
       <SuggestionSelector
         suggestionType={pillType}
@@ -339,6 +323,6 @@ export default function DailyLessonSettingsDialog({
           </p>
         )}
       </div>
-    </Dialog>
+    </SettingsDialog>
   );
 }
