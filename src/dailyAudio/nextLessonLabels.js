@@ -25,19 +25,3 @@ export function vocabularyDetail(type, preferences) {
   const priority = preferences.audio_lesson_word_priority === "due" ? "scheduled" : "struggling";
   return `${preferences.audio_lesson_words} words, priority to ${priority} ones`;
 }
-
-// When the next lesson comes, once the current one is finished. nextDate is
-// the API's next_lesson_date ("YYYY-MM-DD", the learner's local day), which
-// follows their weekday schedule and is null when no date can honestly be
-// promised (lessons off, paused, or no lesson made today yet). Then we say
-// "next", not a day.
-export function comingUpLabel(nextDate, now = new Date()) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nextDate || "");
-  if (!m) return "Coming up next";
-  const day = new Date(+m[1], +m[2] - 1, +m[3]);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Math.round((day - today) / 86400000);
-  if (days === 1) return "Coming up tomorrow";
-  if (days > 1 && days < 7) return `Coming up ${day.toLocaleDateString("en", { weekday: "long" })}`;
-  return "Coming up next";
-}

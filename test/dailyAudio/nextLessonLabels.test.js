@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { aboutLabel, comingUpLabel, vocabularyDetail } from "../../src/dailyAudio/nextLessonLabels";
+import { aboutLabel, vocabularyDetail } from "../../src/dailyAudio/nextLessonLabels";
 
 describe("aboutLabel", () => {
   it("names a situation from the A0 list with its emoji for an A0 learner", () => {
@@ -17,23 +17,5 @@ describe("aboutLabel", () => {
 
   it("falls back on the type's name with no subject", () => {
     expect(aboutLabel("topic", "")).toBe("Topic");
-  });
-});
-
-describe("comingUpLabel", () => {
-  const now = new Date(2026, 10, 29, 22, 30); // Sunday 29 Nov 2026, late evening
-
-  it("says tomorrow for the next day", () => {
-    expect(comingUpLabel("2026-11-30", now)).toBe("Coming up tomorrow");
-  });
-
-  it("names the weekday when it is later this week", () => {
-    expect(comingUpLabel("2026-12-02", now)).toBe("Coming up Wednesday");
-  });
-
-  it("says next when there is no date, or it is not within the week", () => {
-    expect(comingUpLabel(null, now)).toBe("Coming up next");
-    expect(comingUpLabel("2026-11-29", now)).toBe("Coming up next");
-    expect(comingUpLabel("2026-12-10", now)).toBe("Coming up next");
   });
 });

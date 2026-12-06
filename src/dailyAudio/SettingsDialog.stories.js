@@ -2,7 +2,6 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 import { UserContext } from "../contexts/UserContext";
 import PaceDialog from "./PaceDialog";
-import { ScheduleDialog } from "./ScheduleDialog";
 
 // The Listen page's small settings dialogs on SettingsDialog (the Lesson type
 // one has stories of its own: DailyLessonSettingsDialog)
@@ -40,27 +39,9 @@ function Pace() {
   );
 }
 
-function Schedule({ initiallyOn }) {
-  const [on, setOn] = useState(initiallyOn);
-  return (
-    <ScheduleDialog
-      on={on}
-      onChange={(value, done) => {
-        setOn(value);
-        done();
-      }}
-      onDismiss={fn()}
-    />
-  );
-}
-
 export default {
   title: "Audio Lessons/SettingsDialog",
   parameters: { layout: "fullscreen" },
 };
 
 export const PaceAboveA0 = { render: () => <Pace /> };
-
-export const ScheduleOn = { render: () => <Schedule initiallyOn /> };
-
-export const ScheduleOff = { render: () => <Schedule initiallyOn={false} /> };

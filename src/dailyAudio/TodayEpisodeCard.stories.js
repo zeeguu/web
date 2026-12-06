@@ -51,7 +51,6 @@ export default {
     currentPlaybackTime: 0,
     setCurrentPlaybackTime: fn(),
     onChangeTopic: fn(),
-    onScheduleChange: fn((enabled, done) => done()),
     nextLesson: { type: "situation", subject: "Talking with elderly neighbour lady" },
   },
 };
@@ -59,7 +58,7 @@ export default {
 // A new lesson, not started
 export const New = {};
 
-// Finished: the Next lesson row says when the next one comes
+// Finished: the Next lesson card stands out
 export const Finished = {
   args: {
     lessonData: { ...lesson, is_completed: true, listened_count: 1, next_lesson_date: null },

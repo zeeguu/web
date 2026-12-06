@@ -232,7 +232,7 @@ export default function TodayAudio() {
     );
   }
 
-  // From the Schedule, or after the Lesson type dialog's configuration: on
+  // After the Lesson type dialog's configuration: on
   // or off, then the screen as it now is. done(saved): once the API answered.
   function setDailyEnabled(enabled, done) {
     api.setDailySubscriptionEnabled(
@@ -244,25 +244,6 @@ export default function TodayAudio() {
       },
       () => {
         toast.error("Couldn't save whether daily lessons come. Please try again.");
-        done?.(false);
-      },
-    );
-  }
-
-  // From the Schedule row under a lesson. Daily lessons not set up yet (the
-  // lesson was made with "Generate now"): "Every day" sets them up with this
-  // lesson type and subject, which turns them on; "Off" is what they already
-  // are. Set up, or not known (a lesson without the status): on or off, so
-  // what the dialog shows is what the API saved.
-  function changeSchedule(enabled, done) {
-    if (lessonData?.subscription_status !== "not_subscribed") return setDailyEnabled(enabled, done);
-    if (!enabled) return done?.();
-    saveDailyLesson(
-      dailyType || lessonData.lesson_type,
-      currentSubject,
-      () => setDailyEnabled(true, done),
-      () => {
-        toast.error("Couldn't save your daily lessons. Please try again.");
         done?.(false);
       },
     );
@@ -597,7 +578,6 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
-          onScheduleChange={changeSchedule}
           bottom={pastLessonsLink}
         />
         {settingsDialog}
@@ -695,7 +675,6 @@ export default function TodayAudio() {
             a0={a0}
             onChangeType={() => setSettingsOpen(true)}
             api={api}
-            schedule={{ on: subStatus === "active", onChange: setDailyEnabled }}
             style={{ width: "100%", maxWidth: "400px", marginTop: "28px" }}
           />
         )}

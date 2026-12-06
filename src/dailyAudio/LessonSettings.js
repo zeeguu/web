@@ -2,40 +2,40 @@ import React, { useContext, useEffect, useState } from "react";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { UserContext } from "../contexts/UserContext";
 import { chipLabel } from "./lessonTypeChip";
-import { aboutLabel, comingUpLabel, vocabularyDetail } from "./nextLessonLabels";
+import { aboutLabel, vocabularyDetail } from "./nextLessonLabels";
 import PaceDialog, { paceValue } from "./PaceDialog";
-import { ScheduleDialog } from "./ScheduleDialog";
 import {
   SettingsCard,
   SettingRow,
   SettingName,
   SettingValue,
   ValueText,
-  ComingUp,
+  NextLessonHeading,
   Chevron,
 } from "./LessonSettings.sc";
 
-// Under today's lesson: what the lessons are about (Type), how they are said
-// (Pace), and when they come (Schedule), one row each, each opening its own
-// dialog. No heading: the names and chevrons say these are settings. The
-// first row's name stays "Type" whatever the type, its value saying which and
-// what about ("Topic · Importance of sleep"), so a new type (news) fits too. They used to be a
-// card for the lesson type with two centered lines under it (Pace, Schedule),
-// which never sat well: lines of different lengths, icons that did not line up.
+// Under today's lesson, the next lesson: what it is about (Type) and how it is
+// said (Pace), one row each, each opening its own dialog, under the heading
+// "Next lesson". The heading says the rows are about the next lesson, not the
+// one above, whose title they need not match. No day ("· tomorrow"): it said
+// little and asked for a schedule to back it. The first row's name stays
+// "Type" whatever the type, its value saying which and what about ("Topic ·
+// Importance of sleep"), so a new type (news) fits too.
+// Whether daily lessons come is not here: a standing setting, it is in
+// Settings > Listening > Daily lessons. A Schedule row ("Every day") over
+// "Coming up tomorrow" read as two answers to one question.
 //
 // type, subject, a0: the saved lesson type and what it is about; for Vocabulary, how the lessons are made, from the user preferences
 // ("3 words, priority to struggling ones"). onChangeType opens the Lesson
 // type dialog.
 // api: for the pace, which this card loads and saves itself (PaceDialog).
-// schedule: { on, onChange } once daily lessons are set up, on or off, else
-// null and the Schedule row is left out. onChange(enabled, done) as ScheduleDialog.
-// done: today's lesson is finished; then the card stands out and the Schedule row
-// says when the next one comes (nextDate, the API's next_lesson_date).
-export default function LessonSettings({ type, subject, a0, onChangeType, api, schedule, done = false, nextDate, style }) {
+// done: today's lesson is finished; then the card stands out, the next lesson
+// being now the thing to think about.
+export default function LessonSettings({ type, subject, a0, onChangeType, api, done = false, style }) {
   const { userPreferences } = useContext(UserContext);
   const [pace, setPace] = useState(null);
   const [paceFailed, setPaceFailed] = useState(false);
-  const [open, setOpen] = useState(null); // "pace" | "schedule" | null
+  const [paceOpen, setPaceOpen] = useState(false);
   useEffect(() => {
     api?.getAudioLessonSettings?.(setPace, () => setPaceFailed(true));
   }, [api]);
@@ -44,25 +44,17 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, s
   const about = aboutLabel(type, subject, a0, vocabularyDetail(type, userPreferences));
 
   return (
-    <SettingsCard $done={done} style={style} aria-label="Lesson settings">
+    <SettingsCard $done={done} style={style} aria-labelledby="next-lesson-heading">
+      <NextLessonHeading id="next-lesson-heading">Next lesson</NextLessonHeading>
       <Row name="Type" onClick={onChangeType}>
         <ValueText>{about === typeName ? typeName : `${typeName} · ${about}`}</ValueText>
       </Row>
       {!paceFailed && (
-        <Row name="Pace" onClick={() => setOpen("pace")}>
+        <Row name="Pace" onClick={() => setPaceOpen(true)}>
           <ValueText>{paceValue(pace) || "…"}</ValueText>
         </Row>
       )}
-      {schedule && (
-        <Row name="Schedule" onClick={() => setOpen("schedule")}>
-          <ValueText>{schedule.on ? "Every day" : "Off"}</ValueText>
-          {done && schedule.on && <ComingUp>{comingUpLabel(nextDate)}</ComingUp>}
-        </Row>
-      )}
-      {open === "pace" && <PaceDialog api={api} settings={pace} setSettings={setPace} onDismiss={() => setOpen(null)} />}
-      {open === "schedule" && (
-        <ScheduleDialog on={schedule.on} onChange={schedule.onChange} onDismiss={() => setOpen(null)} />
-      )}
+      {paceOpen && <PaceDialog api={api} settings={pace} setSettings={setPace} onDismiss={() => setPaceOpen(false)} />}
     </SettingsCard>
   );
 }

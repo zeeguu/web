@@ -18,12 +18,6 @@ const api = {
     }),
 };
 
-const tomorrow = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
 export default {
   title: "Audio lessons/LessonSettings",
   component: LessonSettings,
@@ -32,7 +26,6 @@ export default {
     subject: "Talking to a nine year old about their school day",
     api,
     onChangeType: fn(),
-    schedule: { on: true, onChange: fn((enabled, done) => done()) },
   },
   decorators: [
     (Story) => (
@@ -57,10 +50,5 @@ export const LongTopic = {
   args: { type: "topic", subject: "asking a colleague whether I can borrow the lab equipment over the weekend" },
 };
 
-// Today's lesson is finished: the card stands out and says when the next comes
-export const Finished = { args: { done: true, nextDate: tomorrow() } };
-
-export const DailyOff = { args: { schedule: { on: false, onChange: fn() } } };
-
-// No schedule given: no Schedule row
-export const NoSchedule = { args: { schedule: null } };
+// Today's lesson is finished: the card stands out
+export const Finished = { args: { done: true } };

@@ -18,6 +18,7 @@ import Developer from "./Pages/Developer";
 import AikiMode from "./Pages/AikiMode";
 import DailyGoal from "./Pages/DailyGoal";
 import Voices from "./Pages/Voices";
+import DailyLessons from "./Pages/DailyLessons";
 
 export default function SettingsRouter({ setUser }) {
   return (
@@ -57,6 +58,7 @@ export default function SettingsRouter({ setUser }) {
       <PrivateRoute path="/account_settings/daily_goal" component={DailyGoal} />
 
       <PrivateRoute path="/account_settings/voices" component={Voices} />
+      <PrivateRoute path="/account_settings/daily_lessons" component={DailyLessons} />
       {/* The old Pace page: the pace is set on the Listen page now */}
       <Redirect from="/account_settings/audio_lessons" to="/daily-audio" />
     </Switch>

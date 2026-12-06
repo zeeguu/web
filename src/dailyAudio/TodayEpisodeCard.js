@@ -89,17 +89,15 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onScheduleChange, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
-  // Under the player: the lesson settings (LessonSettings). The first row is
-  // the saved lesson type and subject (nextLesson), not this lesson's topic.
-  // Once this lesson is finished, the next one is what matters: the card gets
-  // its orange border and says when it comes (the API's next_lesson_date).
+  // Under the player: the next lesson (LessonSettings), its type and subject
+  // as saved (nextLesson), not this lesson's topic. Once this lesson is
+  // finished, the next one is what matters: the card gets its orange border.
   // With daily lessons off nothing comes by itself, so then it stays quiet.
   // Not set up (a lesson made with "Generate now") counts as off: nothing
-  // comes by itself. The Schedule row says "Off" then, and "Every day" sets them
-  // up (onScheduleChange, TodayAudio's changeSchedule).
+  // comes by itself.
   const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
   const done = dailyOn && !!lessonData.is_completed;
   const footer = (
@@ -111,9 +109,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onSchedule
           a0={nextLesson.a0}
           onChangeType={onChangeTopic}
           api={playbackProps.api}
-          schedule={onScheduleChange ? { on: dailyOn, onChange: onScheduleChange } : null}
           done={done}
-          nextDate={lessonData.next_lesson_date}
         />
       )}
     </FooterWrapper>

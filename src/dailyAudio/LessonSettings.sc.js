@@ -63,9 +63,12 @@ export const ValueText = styled.span`
   overflow: hidden;
 `;
 
-// Under the schedule once today's lesson is finished: when the next one comes
-export const ComingUp = styled.span`
-  font-size: 0.8rem;
+// "Next lesson · tomorrow": what the rows under it are about. h3: under the
+// lesson's title (h2).
+export const NextLessonHeading = styled.h3`
+  margin: 0;
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--orange-text);
 `;

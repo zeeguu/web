@@ -11,9 +11,9 @@ import { SectionHeading, SectionDescription } from "./FeedPreferences.sc";
 import { savePreferences } from "../../../utils/preferences/savePreferences";
 import { CHARACTERS, isCharacter } from "../../../dailyAudio/characters";
 
-// The voices in the audio lessons. The one setting of the lessons in the app's
-// Settings: what they are about, their pace, and when they come are set on the
-// Listen page (its settings card), where the lessons are. Who the learner
+// The voices in the audio lessons. Beside Daily lessons in the app's Settings:
+// what they are about and their pace are set on the Listen page (its Next
+// lesson card), where the lessons are. Who the learner
 // speaks as is asked when they set up their lessons at A0, the only level
 // whose lessons give them a role, and changed here. Shown at every level: it
 // is about the learner, who may be A0 in one language and A2 in another.
