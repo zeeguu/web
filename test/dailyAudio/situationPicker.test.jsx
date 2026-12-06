@@ -99,6 +99,11 @@ describe("SituationPicker above A0, in the dialog", () => {
     expect(onChoose).toHaveBeenCalledWith("at the pharmacy");
   });
 
+  it("does not count a typed situation without lessons among the past ones", () => {
+    setup({ subject: "talking to a nine year old" });
+    expect(screen.getByText("Past situations (2) ›")).toBeTruthy();
+  });
+
   it("with nothing to pick from, is the text field", () => {
     setup({ situations: [] });
     expect(screen.getByPlaceholderText("A situation")).toBeTruthy();

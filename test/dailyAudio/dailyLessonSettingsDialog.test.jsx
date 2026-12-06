@@ -17,6 +17,7 @@ function setup(
     saveFails = false,
     preferencesFail = false,
     subscription = null,
+    subscriptionPending = false,
   } = {},
 ) {
   const calls = [];
@@ -31,7 +32,7 @@ function setup(
         { raw_suggestion: "Gaming", canonical_suggestion: "gaming", lessons: 1 },
       ]),
     ),
-    getDailySubscription: vi.fn((lang, ok) => ok(subscription)),
+    getDailySubscription: vi.fn((lang, ok) => subscriptionPending || ok(subscription)),
     setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok()),
     saveUserPreferences: vi.fn((prefs, ok, fail) => {
       calls.push("preferences");
@@ -123,6 +124,22 @@ describe("DailyLessonSettingsDialog", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
     fireEvent.click(screen.getByText("Save settings"));
     expect(onSubmit).toHaveBeenCalledWith("topic", "cooking", false, false);
+  });
+
+  it("above A0, a suggestion tapped is saved at once, keeping daily lessons off", () => {
+    const { onSubmit } = setup(1, {
+      initialType: "topic",
+      initialSuggestion: "football",
+      subscription: { lesson_type: "topic", enabled: false },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: /Cooking/ }));
+    expect(onSubmit).toHaveBeenCalledWith("topic", "Cooking", false, false);
+  });
+
+  it("does not save a tap before it knows whether daily lessons are on: that would turn them on", () => {
+    const { onSubmit } = setup(1, { initialType: "topic", initialSuggestion: "football", subscription: ON, subscriptionPending: true });
+    fireEvent.click(screen.getByRole("radio", { name: /Cooking/ }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("sends no on/off when setting daily lessons up: that turns them on", () => {

@@ -196,9 +196,11 @@ export default function DailyLessonSettingsDialog({
   // typed one waits for "Save settings". At first setup the button also makes
   // today's lesson, so there it stays the one way to save; at A0 also while
   // the learner has not said who they speak as, which is asked here then.
+  // Also until it is known whether daily lessons are on: saving configures
+  // them, which would turn them on if sent without it.
   const chooseSubject =
-    alreadySubscribed && (!a0 || !!savedCharacter)
-      ? (value) => onSubmit(pillToBackend(pillType), value, false, ...(dailyOn === null ? [] : [dailyOn]))
+    alreadySubscribed && dailyOn !== null && (!a0 || !!savedCharacter)
+      ? (value) => onSubmit(pillToBackend(pillType), value, false, dailyOn)
       : undefined;
 
   // First-ever setup generates today's lesson now; reconfiguring an existing

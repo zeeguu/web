@@ -16,4 +16,10 @@ describe("LessonSettings", () => {
     expect(row("Schedule").textContent).toContain("Off");
   });
 
+  it("leaves the Pace row out when the pace could not be loaded", () => {
+    const failing = { getAudioLessonSettings: (ok, fail) => fail() };
+    render(<LessonSettings type="topic" subject="sleep" api={failing} onChangeType={vi.fn()} schedule={null} />);
+    expect(screen.queryByText("Pace")).toBeNull();
+  });
+
 });

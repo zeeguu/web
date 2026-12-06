@@ -213,7 +213,8 @@ export default function SituationPicker({
     };
 
     const suggestedRows = list.filter((row) => row.suggested && !rowHas(row, saved));
-    const ownRows = list.filter((row) => !row.suggested);
+    // A typed one without lessons yet is in the field, not in the past ones
+    const ownRows = list.filter((row) => !row.suggested && (row !== customRow || row.lessons > 0));
 
     // The dialog opens on the situation the lessons are about, in a field:
     // changing a word of it is the most common change, and clearing it is how

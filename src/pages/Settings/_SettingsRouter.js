@@ -1,5 +1,5 @@
 import { PrivateRoute } from "../../PrivateRoute";
-import { Switch } from "react-router-dom";
+import { Redirect, Switch } from "react-router-dom";
 import Settings from "./Pages/Settings";
 import ProfileDetails from "./Pages/ProfileDetails";
 import LanguageSettings from "./Pages/LanguageSettings";
@@ -57,6 +57,8 @@ export default function SettingsRouter({ setUser }) {
       <PrivateRoute path="/account_settings/daily_goal" component={DailyGoal} />
 
       <PrivateRoute path="/account_settings/voices" component={Voices} />
+      {/* The old Pace page: the pace is set on the Listen page now */}
+      <Redirect from="/account_settings/audio_lessons" to="/daily-audio" />
     </Switch>
   );
 }

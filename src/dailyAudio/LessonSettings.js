@@ -34,9 +34,10 @@ import {
 export default function LessonSettings({ type, subject, a0, onChangeType, api, schedule, done = false, nextDate, style }) {
   const { userPreferences } = useContext(UserContext);
   const [pace, setPace] = useState(null);
+  const [paceFailed, setPaceFailed] = useState(false);
   const [open, setOpen] = useState(null); // "pace" | "schedule" | null
   useEffect(() => {
-    api?.getAudioLessonSettings?.(setPace, () => {});
+    api?.getAudioLessonSettings?.(setPace, () => setPaceFailed(true));
   }, [api]);
 
   const typeName = chipLabel(type);
@@ -47,9 +48,11 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, s
       <Row name="Type" onClick={onChangeType}>
         <ValueText>{about === typeName ? typeName : `${typeName} · ${about}`}</ValueText>
       </Row>
-      <Row name="Pace" onClick={() => setOpen("pace")}>
-        <ValueText>{paceValue(pace) || "…"}</ValueText>
-      </Row>
+      {!paceFailed && (
+        <Row name="Pace" onClick={() => setOpen("pace")}>
+          <ValueText>{paceValue(pace) || "…"}</ValueText>
+        </Row>
+      )}
       {schedule && (
         <Row name="Schedule" onClick={() => setOpen("schedule")}>
           <ValueText>{schedule.on ? "Every day" : "Off"}</ValueText>

@@ -219,9 +219,10 @@ export default function TodayAudio() {
   // From the Schedule row under a lesson. Daily lessons not set up yet (the
   // lesson was made with "Generate now"): "Every day" sets them up with this
   // lesson type and subject, which turns them on; "Off" is what they already
-  // are. Set up: on or off.
+  // are. Set up, or not known (a lesson without the status): on or off, so
+  // what the dialog shows is what the API saved.
   function changeSchedule(enabled, done) {
-    if (["active", "off"].includes(lessonData?.subscription_status)) return setDailyEnabled(enabled, done);
+    if (lessonData?.subscription_status !== "not_subscribed") return setDailyEnabled(enabled, done);
     if (!enabled) return done?.();
     saveDailyLesson(
       dailyType || lessonData.lesson_type,

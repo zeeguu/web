@@ -128,5 +128,25 @@ describe("The Listen page", () => {
       expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", true, expect.any(Function), expect.any(Function)),
     );
   });
+
+  it("under a lesson without its subscription status, Off turns daily lessons off for real", async () => {
+    const store = {};
+    vi.stubGlobal("localStorage", {
+      getItem: (k) => store[k] ?? null,
+      setItem: (k, v) => (store[k] = String(v)),
+      removeItem: (k) => delete store[k],
+    });
+    const api = renderListenPage({
+      subscription: { lesson_type: "topic", enabled: true },
+      lesson: { lesson_id: 7, title: "Why we sleep", lesson_type: "topic", canonical_suggestion: "sleep", audio_url: "", words: [] },
+    });
+    expect((await screen.findByText("Schedule")).closest("button").textContent).toContain("Every day");
+    await openRow("Schedule");
+    await screen.findByRole("dialog", { name: "Schedule" });
+    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+    await waitFor(() =>
+      expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function)),
+    );
+  });
   afterEach(() => vi.unstubAllGlobals());
 });
