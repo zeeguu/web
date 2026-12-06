@@ -11,7 +11,7 @@ import TodayAudio from "../../src/dailyAudio/TodayAudio";
  * The Listen page with no lesson today and daily lessons off: its settings
  * card, and the dialogs its rows open.
  */
-function renderListenPage({ configureFails = false, lesson = null, subscription, level = 3, preferences = {} } = {}) {
+function renderListenPage({ configureFails = false, lesson = null, subscription, level = 3, preferences = {}, pastLessons = 0 } = {}) {
   const api = {
     configureDailySubscription: vi.fn((lang, type, suggestion, ok, fail) => (configureFails ? fail(new Error("500")) : ok?.())),
     setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok?.()),
@@ -29,6 +29,7 @@ function renderListenPage({ configureFails = false, lesson = null, subscription,
     saveUserPreferences: vi.fn((prefs, ok) => ok?.("OK")),
     generateDailyLesson: vi.fn(),
     checkDailyLessonFeasibility: vi.fn((ok) => ok({ feasible: true })),
+    getPastDailyLessons: vi.fn((limit, offset, ok) => ok({ lessons: [], pagination: { total: pastLessons } })),
   };
   render(
     <MemoryRouter initialEntries={["/daily-audio"]}>
@@ -51,6 +52,18 @@ describe("The Listen page", () => {
     renderListenPage();
     await screen.findByText("Daily lessons are off");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("links to past lessons, as a page of its own, once there are some", async () => {
+    renderListenPage({ pastLessons: 4 });
+    const link = await screen.findByRole("link", { name: "Past Lessons" });
+    expect(link.getAttribute("href")).toBe("/daily-audio/past-lessons");
+  });
+
+  it("has no past lessons link before there are any", async () => {
+    renderListenPage();
+    await screen.findByText("Daily lessons are off");
+    expect(screen.queryByRole("link", { name: "Past Lessons" })).toBeNull();
   });
 
   it("shows the lesson settings under the screen without a lesson", async () => {

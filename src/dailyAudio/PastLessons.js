@@ -2,6 +2,9 @@ import React, { useState, useContext, useEffect } from "react";
 import { APIContext } from "../contexts/APIContext";
 import { UserContext } from "../contexts/UserContext";
 import LoadingAnimation from "../components/LoadingAnimation";
+import BackArrow from "../pages/Settings/SharedComponents/BackArrow";
+import { PageTitle } from "../components/PageTitle";
+import strings from "../i18n/definitions";
 import useListeningSession from "../hooks/useListeningSession";
 import CustomAudioPlayer from "../components/CustomAudioPlayer";
 import { SubtleTextButton, LessonTitle, CompletionCheck } from "./LessonView.sc";
@@ -173,6 +176,7 @@ export default function PastLessons() {
   if (isLoading && pastLessons.length === 0) {
     return (
       <div style={{ padding: "20px" }}>
+        <BackArrow redirectLink="/daily-audio" label={strings.dailyAudio} />
         <LoadingAnimation>
           <p>Loading your past lessons...</p>
         </LoadingAnimation>
@@ -193,6 +197,8 @@ export default function PastLessons() {
 
   return (
     <div style={{ padding: "20px" }}>
+      <BackArrow redirectLink="/daily-audio" label={strings.dailyAudio} />
+      <PageTitle>{strings.pastLessons}</PageTitle>
       {error && <div style={{ color: "red", marginBottom: "20px" }}>{error}</div>}
 
       {pastLessons.length > 0 && (
