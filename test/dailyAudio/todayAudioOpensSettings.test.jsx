@@ -11,7 +11,7 @@ import TodayAudio from "../../src/dailyAudio/TodayAudio";
  * The Listen page with no lesson today and daily lessons off: its settings
  * card, and the dialogs its rows open.
  */
-function renderListenPage({ configureFails = false, lesson = null, subscription } = {}) {
+function renderListenPage({ configureFails = false, lesson = null, subscription, level = 3, preferences = {} } = {}) {
   const api = {
     configureDailySubscription: vi.fn((lang, type, suggestion, ok, fail) => (configureFails ? fail(new Error("500")) : ok?.())),
     setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok?.()),
@@ -25,14 +25,16 @@ function renderListenPage({ configureFails = false, lesson = null, subscription 
     logUserActivity: vi.fn(),
     updateLessonState: vi.fn(),
     getAudioLessonGenerationProgress: vi.fn((ok) => ok(null)),
-    getUserPreferences: vi.fn(() => Promise.resolve({})),
+    getUserPreferences: vi.fn(() => Promise.resolve(preferences)),
+    saveUserPreferences: vi.fn((prefs, ok) => ok?.("OK")),
+    generateDailyLesson: vi.fn(),
     checkDailyLessonFeasibility: vi.fn((ok) => ok({ feasible: true })),
   };
   render(
     <MemoryRouter initialEntries={["/daily-audio"]}>
       <APIContext.Provider value={api}>
         <UserContext.Provider
-          value={{ userDetails: { learned_language: "da", da_cefr_level: 3 }, setUserDetails: vi.fn() }}
+          value={{ userDetails: { learned_language: "da", da_cefr_level: level }, setUserDetails: vi.fn() }}
         >
           <TodayAudio />
         </UserContext.Provider>
@@ -147,6 +149,38 @@ describe("The Listen page", () => {
     await waitFor(() =>
       expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function)),
     );
+  });
+
+  it("at A0, asks who the learner speaks as before Generate now makes a lesson, if they never said", async () => {
+    const api = renderListenPage({ level: 0 });
+    fireEvent.click(await screen.findByText("Generate now"));
+    await screen.findByRole("dialog", { name: "In the dialogues you speak as" });
+    expect(api.generateDailyLesson).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("radio", { name: "A woman" }));
+    expect(api.saveUserPreferences.mock.calls[0][0]).toEqual({ audio_lesson_character: "woman" });
+    await waitFor(() => expect(api.generateDailyLesson).toHaveBeenCalled());
+    expect(screen.queryByRole("dialog", { name: "In the dialogues you speak as" })).toBeNull();
+  });
+
+  it("at A0 with the role chosen, Generate now makes the lesson without asking", async () => {
+    const api = renderListenPage({ level: 0, preferences: { audio_lesson_character: "man" } });
+    fireEvent.click(await screen.findByText("Generate now"));
+    await waitFor(() => expect(api.generateDailyLesson).toHaveBeenCalled());
+    expect(screen.queryByRole("dialog", { name: "In the dialogues you speak as" })).toBeNull();
+  });
+
+  it("at A0, the old either counts as not chosen", async () => {
+    const api = renderListenPage({ level: 0, preferences: { audio_lesson_character: "either" } });
+    fireEvent.click(await screen.findByText("Generate now"));
+    await screen.findByRole("dialog", { name: "In the dialogues you speak as" });
+    expect(api.generateDailyLesson).not.toHaveBeenCalled();
+  });
+
+  it("above A0, Generate now never asks for the role", async () => {
+    const api = renderListenPage();
+    fireEvent.click(await screen.findByText("Generate now"));
+    expect(api.generateDailyLesson).toHaveBeenCalled();
+    expect(api.getUserPreferences).not.toHaveBeenCalled();
   });
   afterEach(() => vi.unstubAllGlobals());
 });
