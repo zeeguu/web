@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { orange500, zeeguuOrange } from "../components/colors";
 import { APIContext } from "../contexts/APIContext";
@@ -18,6 +19,7 @@ import LessonSettings from "./LessonSettings";
 import RoleDialog from "./RoleDialog";
 import { isCharacter } from "./characters";
 import { wordsAsTile, shortDate } from "./audioUtils";
+import strings from "../i18n/definitions";
 
 // Shown rotating during the backend phases that don't emit sub-step
 // progress (no record yet, "pending", "generating_script",
@@ -58,6 +60,7 @@ export default function TodayAudio() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [askingRole, setAskingRole] = useState(false);
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
+  const [hasPastLessons, setHasPastLessons] = useState(false);
 
   // Daily-subscription state for this language (status / awaiting-engagement /
   // next-lesson date), carried on the today's-lesson response. Drives the status
@@ -80,6 +83,33 @@ export default function TodayAudio() {
   // Listening session tracking via hook
   const listeningSession = useListeningSession(lessonData?.lesson_id);
   const words = lessonData?.words || [];
+
+  // Is there anything to show behind the "Past Lessons" link? Asks for one
+  // lesson and reads the total. Reset first, so the link doesn't stay up from
+  // the previous language while the new request is in flight.
+  // A late answer for the previous language is ignored.
+  useEffect(() => {
+    let current = true;
+    setHasPastLessons(false);
+    api.getPastDailyLessons(
+      1, // limit
+      0, // offset
+      (data) => current && setHasPastLessons((data.pagination?.total || 0) > 0),
+      (err) => console.error("Error getting past lessons count:", err),
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, lang]);
+
+  // A quiet link at the bottom of the page, under the lesson settings: the
+  // way into past lessons, now that there is no tab bar. fromListen tells
+  // the Past Lessons back arrow it can simply go back in history.
+  const pastLessonsLink = hasPastLessons && (
+    <SubtleTextButton as={Link} to={{ pathname: "/daily-audio/past-lessons", state: { fromListen: true } }}>
+      {strings.pastLessons}
+    </SubtleTextButton>
+  );
 
   // Re-initialize when the learned language changes
   useEffect(() => {
@@ -568,6 +598,7 @@ export default function TodayAudio() {
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
           onScheduleChange={changeSchedule}
+          bottom={pastLessonsLink}
         />
         {settingsDialog}
       </>
@@ -623,11 +654,9 @@ export default function TodayAudio() {
     <>
       <div
         style={{
-          // More padding below than above: the "Current | Past Lessons" tabs
-          // sit above this box but are not counted in its height, so centred
-          // in it the block sat low. border-box keeps the padding inside the
-          // height, so it lifts the block without making the page scroll.
-          padding: "20px 20px 7rem",
+          // border-box keeps the padding inside the height, so the block
+          // centres without making the page scroll.
+          padding: "20px",
           boxSizing: "border-box",
           textAlign: "center",
           display: "flex",
@@ -670,6 +699,7 @@ export default function TodayAudio() {
             style={{ width: "100%", maxWidth: "400px", marginTop: "28px" }}
           />
         )}
+        {pastLessonsLink && <div style={{ marginTop: "32px" }}>{pastLessonsLink}</div>}
       </div>
       {settingsDialog}
       {roleDialog}

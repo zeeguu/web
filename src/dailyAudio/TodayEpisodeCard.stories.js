@@ -1,4 +1,6 @@
 import { fn, userEvent, within } from "storybook/test";
+import { Link } from "react-router-dom";
+import { SubtleTextButton } from "./LessonView.sc";
 import { UserContext } from "../contexts/UserContext";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 
@@ -115,4 +117,16 @@ export const WithoutNextLesson = { args: { nextLesson: null } };
 export const VocabularyOff = {
   decorators: [withVocabularySettings],
   args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, subscription_status: "off" } },
+};
+
+// With a back catalogue: the quiet "Past Lessons" link at the page's bottom
+// (TodayAudio passes it as `bottom`; the Listen page has no tabs)
+export const WithPastLessonsLink = {
+  args: {
+    bottom: (
+      <SubtleTextButton as={Link} to="/daily-audio/past-lessons">
+        Past Lessons
+      </SubtleTextButton>
+    ),
+  },
 };

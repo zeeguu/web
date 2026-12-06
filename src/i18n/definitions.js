@@ -110,7 +110,6 @@ let strings = new LocalizedStrings(
       removeText: "Remove",
       couldNotRemoveText: "Could not remove this text.",
       couldNotReadText: "Could not read this text. Please try again.",
-      currentLesson: "Current",
       pastLessons: "Past Lessons",
       topbarProgressDisplay: "Topbar Progress Display",
       myClasses: "My Classrooms",

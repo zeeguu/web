@@ -1,7 +1,11 @@
 import React, { useState, useContext, useEffect } from "react";
+import { useHistory, useLocation } from "react-router-dom";
 import { APIContext } from "../contexts/APIContext";
 import { UserContext } from "../contexts/UserContext";
 import LoadingAnimation from "../components/LoadingAnimation";
+import BackArrow from "../pages/Settings/SharedComponents/BackArrow";
+import { PageTitle } from "../components/PageTitle";
+import strings from "../i18n/definitions";
 import useListeningSession from "../hooks/useListeningSession";
 import CustomAudioPlayer from "../components/CustomAudioPlayer";
 import { SubtleTextButton, LessonTitle, CompletionCheck } from "./LessonView.sc";
@@ -76,6 +80,8 @@ export default function PastLessons() {
   const api = useContext(APIContext);
   const { userDetails } = useContext(UserContext);
   const learnedLanguage = userDetails?.learned_language;
+  const history = useHistory();
+  const location = useLocation();
   const [pastLessons, setPastLessons] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -170,9 +176,19 @@ export default function PastLessons() {
     });
   };
 
+  // Opened from the Listen page's link: go back in history, so the phone's
+  // Back button doesn't return here afterwards. Opened directly (a bookmark,
+  // a reload): there is nothing to go back to, so go to the Listen page.
+  const backArrow = location.state?.fromListen ? (
+    <BackArrow func={history.goBack} label={strings.dailyAudio} />
+  ) : (
+    <BackArrow redirectLink="/daily-audio" label={strings.dailyAudio} />
+  );
+
   if (isLoading && pastLessons.length === 0) {
     return (
       <div style={{ padding: "20px" }}>
+        {backArrow}
         <LoadingAnimation>
           <p>Loading your past lessons...</p>
         </LoadingAnimation>
@@ -193,6 +209,8 @@ export default function PastLessons() {
 
   return (
     <div style={{ padding: "20px" }}>
+      {backArrow}
+      <PageTitle>{strings.pastLessons}</PageTitle>
       {error && <div style={{ color: "red", marginBottom: "20px" }}>{error}</div>}
 
       {pastLessons.length > 0 && (
