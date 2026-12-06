@@ -14,8 +14,8 @@ const HAD = [
 function setup({ a0 = false, situations = HAD, suggested = [], subject = "", onChoose, kind } = {}) {
   const api = {
     getAudioLessonSituations: vi.fn((language, ok) => ok(situations)),
-    hideAudioLessonSituation: vi.fn(),
-    unhideAudioLessonSituation: vi.fn(),
+    hideAudioLessonSubject: vi.fn(),
+    unhideAudioLessonSubject: vi.fn(),
   };
   let latest = subject;
   function Harness() {
@@ -176,7 +176,7 @@ describe("SituationPicker above A0, removing situations", () => {
     openList();
     remove("A job interview");
     expect(rows()).toEqual(["At the doctor's3 lessons"]);
-    expect(api.hideAudioLessonSituation).toHaveBeenCalledWith("da", "a job interview", null, expect.any(Function));
+    expect(api.hideAudioLessonSubject).toHaveBeenCalledWith("da", "situation", "a job interview", null, expect.any(Function));
     expect(screen.getByRole("status").textContent).toContain("Removed");
   });
 
@@ -189,7 +189,7 @@ describe("SituationPicker above A0, removing situations", () => {
     });
     openList();
     remove("Ordering a coffee");
-    expect(api.hideAudioLessonSituation.mock.calls.map((c) => c[1])).toEqual(["Ordering a coffee", "ordering coffee"]);
+    expect(api.hideAudioLessonSubject.mock.calls.map((c) => c[2])).toEqual(["Ordering a coffee", "ordering coffee"]);
   });
 
   it("brings it back with Undo", () => {
@@ -198,7 +198,7 @@ describe("SituationPicker above A0, removing situations", () => {
     remove("A job interview");
     fireEvent.click(screen.getByText("Undo"));
     expect(rows()).toEqual(["At the doctor's3 lessons", "A job interview"]);
-    expect(api.unhideAudioLessonSituation).toHaveBeenCalledWith("da", "a job interview");
+    expect(api.unhideAudioLessonSubject).toHaveBeenCalledWith("da", "situation", "a job interview");
     expect(screen.queryByRole("status")).toBeNull();
   });
 
@@ -213,7 +213,7 @@ describe("SituationPicker above A0, removing situations", () => {
 
   it("puts a row back when the API could not hide it", () => {
     const { api } = setup();
-    api.hideAudioLessonSituation.mockImplementation((language, raw, ok, onError) => onError());
+    api.hideAudioLessonSubject.mockImplementation((language, type, raw, ok, onError) => onError());
     openList();
     remove("A job interview");
     expect(rows()).toContain("A job interview");
@@ -237,6 +237,13 @@ describe("SituationPicker for topics", () => {
     fireEvent.click(screen.getByText("Past topics (1) ›"));
     const rows = [...screen.getByRole("radiogroup", { name: "Past topics" }).querySelectorAll("[role=radio]")];
     expect(rows.map((r) => r.textContent)).toEqual(["Football2 lessons"]);
+  });
+
+  it("removes a past topic as a topic: a situation with the same wording stays", () => {
+    const { api } = setup({ kind: "topic" });
+    fireEvent.click(screen.getByText("Past topics (1) ›"));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Football" }));
+    expect(api.hideAudioLessonSubject).toHaveBeenCalledWith("da", "topic", "football", null, expect.any(Function));
   });
 });
 

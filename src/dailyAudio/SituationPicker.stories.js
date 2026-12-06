@@ -30,8 +30,8 @@ function Picker({ subject: initial, ...props }) {
 
 const api = (situations) => ({
   getAudioLessonSituations: (language, ok) => ok(situations),
-  hideAudioLessonSituation: fn(),
-  unhideAudioLessonSituation: fn(),
+  hideAudioLessonSubject: fn(),
+  unhideAudioLessonSubject: fn(),
 });
 
 export default {

@@ -278,7 +278,7 @@ export default function SituationPicker({
       if (removal.wasSelected) setSubject("");
       setLastRemoved(removal);
       row.values.forEach((v) =>
-        api.hideAudioLessonSituation(language, v, null, () => {
+        api.hideAudioLessonSubject(language, kind, v, null, () => {
           putBack(removal);
           setLastRemoved(null);
         }),
@@ -287,7 +287,7 @@ export default function SituationPicker({
 
     const undo = () => {
       putBack(lastRemoved);
-      lastRemoved.row.values.forEach((v) => api.unhideAudioLessonSituation(language, v));
+      lastRemoved.row.values.forEach((v) => api.unhideAudioLessonSubject(language, kind, v));
       setLastRemoved(null);
     };
 
