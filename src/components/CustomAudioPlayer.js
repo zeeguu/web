@@ -56,6 +56,7 @@ export default function CustomAudioPlayer({
   onError,
   onProgressUpdate,
   initialProgress = 0,
+  finished = false,
   style,
   language,
   title = "Audio Lesson",
@@ -66,6 +67,11 @@ export default function CustomAudioPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  // finished: the lesson was listened to the end. The API then forgets the
+  // position (a replay starts from 0), but a bar at 0:00 next to the ✓ read as
+  // "not started". So until the learner plays or seeks, the bar shows the end;
+  // only the display: the audio itself stays at 0, ready to replay.
+  const [showFinished, setShowFinished] = useState(finished);
   const [isLoading, setIsLoading] = useState(true);
   // AppLayout keys the page on the learned language, so a language that
   // arrives or changes remounts the player: the initial load is enough.
@@ -402,6 +408,7 @@ export default function CustomAudioPlayer({
     // after play() so that every start counts — including the headset, the
     // lock screen and the native player resuming after a phone call.
     const handlePlay = () => {
+      setShowFinished(false);
       setIsPlaying(true);
       startProgressTimer();
       callbacksRef.current.onPlay && callbacksRef.current.onPlay();
@@ -551,6 +558,7 @@ export default function CustomAudioPlayer({
   const seekToStart = () => {
     const audio = audioRef.current;
     if (!audio) return;
+    setShowFinished(false);
     audio.currentTime = 0;
     setCurrentTime(0);
   };
@@ -559,14 +567,17 @@ export default function CustomAudioPlayer({
     const audio = audioRef.current;
     if (!audio) return;
 
-    const newTime = Math.max(0, audio.currentTime - SEEK_SECONDS);
+    // From the shown end of a finished lesson, back from the end
+    const from = showFinished ? duration : audio.currentTime;
+    setShowFinished(false);
+    const newTime = Math.max(0, from - SEEK_SECONDS);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
   };
 
   const seekForward = () => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || showFinished) return; // already shown at the end
 
     const newTime = Math.min(duration, audio.currentTime + SEEK_SECONDS);
     audio.currentTime = newTime;
@@ -582,6 +593,7 @@ export default function CustomAudioPlayer({
     const percentage = clickX / rect.width;
     const newTime = percentage * duration;
 
+    setShowFinished(false);
     audio.currentTime = newTime;
     setCurrentTime(newTime);
   };
@@ -595,7 +607,8 @@ export default function CustomAudioPlayer({
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const shownTime = showFinished && duration > 0 ? duration : currentTime;
+  const progressPercentage = duration > 0 ? (shownTime / duration) * 100 : 0;
 
   const handleSpeedChange = (newRate) => {
     setPlaybackRate(newRate);
@@ -701,7 +714,7 @@ export default function CustomAudioPlayer({
                   whiteSpace: "nowrap",
                 }}
               >
-                {formatTime(currentTime, true)}
+                {formatTime(shownTime, true)}
               </span>
             );
           })()}
