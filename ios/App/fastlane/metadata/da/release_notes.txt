@@ -1,7 +1,8 @@
-Lydlektioner, der er nemmere at sætte op, og ordforrådslektioner, du kan læse med i.
+Læs teksten fra et foto, og lektionsindstillinger, der er hurtigere at ændre.
 
-- Ordforrådslektioner: hvert ords dialog vises under afspilleren, så du kan læse med, mens du lytter.
-- Daglige lektioner, enklere: én dialog med en til/fra-knap for hver lektionstype, hvor mange ord pr. ordforrådslektion, og hvilke ord der kommer først (planlagte eller de mest almindelige).
-- Lyt-siden har ét samlet indstillingskort, hvor tempoet vises som et diskret link under dine daglige lektioner.
-- Ingen flere spørgsmål efter en lektion: vælg din næste situation i dialogen, på alle niveauer.
-- Rettelser: daglige lektioner, der er slået fra, forbliver slået fra, og begyndere får igen forslag til situationer.
+- Oversæt: en ny kameraknap læser teksten fra et foto, så du kan oversætte et skilt, et menukort eller en side fra en bog.
+- Lyt-siden: ét kort med lektionsindstillinger: Type, Tempo og Plan. Hver af dem åbner sit eget korte spørgsmål.
+- Situationer over A0 vises nu som en liste, med Rediger til at fjerne dem, du ikke længere vil have.
+- Begyndere: før en lektion bliver lavet, spørger Zeeguu, hvem du taler som, hvis du ikke har sagt det endnu.
+- Læser: et tryk på et ord blinker ikke længere, så et udtryk på flere ord ikke længere ligner ét ord.
+- Rettelser: en ændring af tempo eller antal ord, der ikke kunne gemmes, bliver sat tilbage i stedet for at se gemt ud, og første opstart efter oprettelse er mere pålidelig.

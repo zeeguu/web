@@ -1,7 +1,8 @@
-Audiolektionen, die sich leichter einrichten lassen, und Wortschatzlektionen zum Mitlesen.
+Lies den Text von einem Foto, und Lektionseinstellungen, die schneller zu ändern sind.
 
-- Wortschatzlektionen: Der Dialog zu jedem Wort erscheint unter dem Player, sodass du beim Zuhören mitlesen kannst.
-- Tägliche Lektionen, einfacher: ein Dialog mit einem An/Aus-Schalter für jede Lektionsart, wie viele Wörter pro Wortschatzlektion und welche Wörter zuerst kommen (geplante oder die häufigsten).
-- Die Seite Hören hat eine einzige Einstellungskarte, und das Tempo steht als dezenter Link unter deinen täglichen Lektionen.
-- Keine Fragen mehr nach einer Lektion: Wähle deine nächste Situation im Dialog, auf jedem Niveau.
-- Korrekturen: Ausgeschaltete tägliche Lektionen bleiben aus, und Anfänger bekommen wieder ihre Vorschläge für Situationen.
+- Übersetzen: Ein neuer Kamera-Button liest den Text von einem Foto, damit du ein Schild, eine Speisekarte oder eine Buchseite übersetzen kannst.
+- Hören-Seite: eine Karte mit Lektionseinstellungen: Typ, Tempo und Zeitplan. Jede öffnet ihre eigene kurze Frage.
+- Situationen über A0 sind jetzt eine Liste, mit Bearbeiten, um die zu entfernen, die du nicht mehr willst.
+- Anfänger: Bevor eine Lektion erstellt wird, fragt Zeeguu, als wer du sprichst, falls du es noch nicht gesagt hast.
+- Leser: Das Antippen eines Wortes blinkt nicht mehr, sodass ein Ausdruck aus mehreren Wörtern nicht mehr wie ein einzelnes Wort aussieht.
+- Fehlerbehebungen: Eine Änderung von Tempo oder Wortanzahl, die nicht gespeichert werden konnte, wird zurückgesetzt, statt gespeichert auszusehen, und der erste Start nach der Anmeldung ist zuverlässiger.

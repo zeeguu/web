@@ -1,7 +1,8 @@
-Audio lessons that are easier to set up, and Vocabulary lessons you can read along.
+Read the text off a photo, and lesson settings that are quicker to change.
 
-- Vocabulary lessons: each word's dialogue appears under the player, so you can read along while you listen.
-- Daily lessons, simpler: one dialog with an on/off switch for every lesson type, how many words per Vocabulary lesson, and which words come first (scheduled or most frequent).
-- The Listen page has a single settings card, with the pace shown as a quiet link under your daily lessons.
-- After a lesson there are no more questions: pick your next situation in the dialog, at every level.
-- Fixes: daily lessons that are off stay off, and beginners get their situation suggestions again.
+- Translate: a new camera button reads the text off a photo, so you can translate a sign, a menu or a page from a book.
+- Listen page: one Lesson settings card with Type, Pace and Schedule. Each opens its own short question.
+- Situations above A0 are now a list, with Edit to remove the ones you no longer want.
+- Beginners: before generating a lesson, Zeeguu asks who you speak as, if you have not said yet.
+- Reader: tapping a word no longer flashes, so a multi-word expression no longer looks like a single word.
+- Fixes: a Pace or word-count change that could not be saved is put back instead of looking saved, and the first start after signing up is more reliable.

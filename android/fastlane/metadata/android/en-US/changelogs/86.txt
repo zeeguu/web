@@ -1,0 +1,5 @@
+- Translate: a new camera button reads the text off a photo, so you can translate a sign, a menu or a page from a book.
+- Listen page: one Lesson settings card with Type, Pace and Schedule.
+- Situations above A0 are now a list, with Edit to remove them.
+- Reader: tapping a word no longer flashes.
+- Fixes: unsaved Pace changes are put back; a more reliable first start.

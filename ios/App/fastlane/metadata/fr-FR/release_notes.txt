@@ -1,7 +1,8 @@
-Des leçons audio plus faciles à régler, et des leçons de vocabulaire que tu peux lire en écoutant.
+Lis le texte d'une photo, et des réglages de leçon plus rapides à modifier.
 
-- Leçons de vocabulaire : le dialogue de chaque mot s'affiche sous le lecteur, pour que tu puisses lire en écoutant.
-- Leçons quotidiennes, plus simples : une seule fenêtre avec un interrupteur pour chaque type de leçon, le nombre de mots par leçon de vocabulaire, et les mots qui passent en premier (programmés ou les plus fréquents).
-- La page Écouter n'a plus qu'une carte de réglages, avec le rythme affiché comme un lien discret sous tes leçons quotidiennes.
-- Plus de questions après une leçon : choisis ta prochaine situation dans la fenêtre, à tous les niveaux.
-- Corrections : les leçons quotidiennes désactivées le restent, et les débutants retrouvent leurs suggestions de situations.
+- Traduire : un nouveau bouton appareil photo lit le texte d'une photo, pour que tu puisses traduire un panneau, un menu ou une page de livre.
+- Page Écouter : une seule carte de réglages de leçon : Type, Rythme et Planning. Chacun ouvre sa propre petite question.
+- Au-dessus de A0, les situations sont maintenant une liste, avec Modifier pour retirer celles que tu ne veux plus.
+- Débutants : avant de générer une leçon, Zeeguu te demande qui tu incarnes, si tu ne l'as pas encore dit.
+- Lecteur : toucher un mot ne le fait plus clignoter, donc une expression de plusieurs mots ne ressemble plus à un seul mot.
+- Corrections : un changement de rythme ou de nombre de mots qui n'a pas pu être enregistré est annulé au lieu de sembler enregistré, et le premier démarrage après l'inscription est plus fiable.

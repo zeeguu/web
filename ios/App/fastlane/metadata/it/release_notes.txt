@@ -1,7 +1,8 @@
-Lezioni audio più facili da impostare, e lezioni di vocabolario da leggere mentre ascolti.
+Leggi il testo da una foto, e impostazioni delle lezioni più rapide da cambiare.
 
-- Lezioni di vocabolario: il dialogo di ogni parola appare sotto il lettore, così puoi leggere mentre ascolti.
-- Lezioni quotidiane, più semplici: una sola finestra con un interruttore per ogni tipo di lezione, quante parole per lezione di vocabolario e quali parole vengono prima (programmate o le più frequenti).
-- La pagina Ascolta ha un'unica scheda delle impostazioni, con il ritmo mostrato come un link discreto sotto le tue lezioni quotidiane.
-- Niente più domande dopo una lezione: scegli la tua prossima situazione nella finestra, a ogni livello.
-- Correzioni: le lezioni quotidiane disattivate restano disattivate, e i principianti ritrovano i loro suggerimenti di situazioni.
+- Traduci: un nuovo pulsante fotocamera legge il testo da una foto, così puoi tradurre un cartello, un menu o la pagina di un libro.
+- Pagina Ascolta: una sola scheda di impostazioni della lezione: Tipo, Ritmo e Programma. Ognuna apre la sua breve domanda.
+- Sopra A0 le situazioni ora sono un elenco, con Modifica per togliere quelle che non vuoi più.
+- Principianti: prima di generare una lezione, Zeeguu ti chiede chi interpreti, se non l'hai ancora detto.
+- Lettore: toccare una parola non la fa più lampeggiare, quindi un'espressione di più parole non sembra più una parola sola.
+- Correzioni: una modifica del ritmo o del numero di parole che non è stato possibile salvare viene annullata invece di sembrare salvata, e il primo avvio dopo l'iscrizione è più affidabile.
