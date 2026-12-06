@@ -61,9 +61,9 @@ export const ValueText = styled.span`
   overflow: hidden;
 `;
 
-// "Next lesson · tomorrow": what the rows under it are about. h3: under the
-// lesson's title (h2).
-export const NextLessonHeading = styled.h3`
+// "Next lesson" or "Lesson settings": what the rows under it are about. h3:
+// under the lesson's title (h2).
+export const CardHeading = styled.h3`
   margin: 0;
   padding: 0.75rem 1rem 0.25rem;
   font-size: 0.85rem;

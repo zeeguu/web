@@ -96,7 +96,7 @@ describe("The Listen page", () => {
     error.mockRestore();
   });
 
-  it("under a lesson, shows the Next lesson card also with daily lessons off: Generate now makes it", async () => {
+  it("under a lesson with daily lessons off, the card is headed Lesson settings: no lesson comes next", async () => {
     // The lesson's player keeps its place in localStorage
     const store = {};
     vi.stubGlobal("localStorage", {
@@ -117,7 +117,8 @@ describe("The Listen page", () => {
       },
     });
     await screen.findByText("Why we sleep");
-    expect(screen.getByRole("heading", { name: "Next lesson" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Lesson settings" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Next lesson" })).toBeNull();
   });
 
   it("at A0, asks who the learner speaks as before Generate now makes a lesson, if they never said", async () => {

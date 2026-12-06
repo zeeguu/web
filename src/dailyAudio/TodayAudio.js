@@ -675,6 +675,7 @@ export default function TodayAudio() {
             a0={a0}
             onChangeType={() => setSettingsOpen(true)}
             api={api}
+            dailyOn={subStatus === "active"}
             style={{ width: "100%", maxWidth: "400px", marginTop: "28px" }}
           />
         )}

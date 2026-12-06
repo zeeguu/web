@@ -112,7 +112,7 @@ export const VocabularyFinished = {
 // No next lesson given: no card
 export const WithoutNextLesson = { args: { nextLesson: null } };
 
-// Daily lessons off: the card says what Generate now will make
+// Daily lessons off: "Lesson settings", what Generate now will make
 export const VocabularyOff = {
   decorators: [withVocabularySettings],
   args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, subscription_status: "off" } },

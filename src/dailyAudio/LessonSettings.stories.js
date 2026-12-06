@@ -46,6 +46,9 @@ export const Vocabulary = {
   args: { type: "three_words_lesson", subject: "" },
 };
 
+// Daily lessons off: no lesson comes next
+export const DailyOff = { args: { dailyOn: false } };
+
 export const LongTopic = {
   args: { type: "topic", subject: "asking a colleague whether I can borrow the lab equipment over the weekend" },
 };

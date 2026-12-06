@@ -10,7 +10,7 @@ import {
   SettingName,
   SettingValue,
   ValueText,
-  NextLessonHeading,
+  CardHeading,
   Chevron,
 } from "./LessonSettings.sc";
 
@@ -18,7 +18,9 @@ import {
 // said (Pace), one row each, each opening its own dialog, under the heading
 // "Next lesson". The heading says the rows are about the next lesson, not the
 // one above, whose title they need not match. No day ("· tomorrow"): it said
-// little and asked for a schedule to back it. The first row's name stays
+// little and asked for a schedule to back it. With daily lessons off (or
+// never set up) no lesson comes next, so then the heading is "Lesson
+// settings": what Generate now makes, when the learner asks for one. The first row's name stays
 // "Type" whatever the type, its value saying which and what about ("Topic ·
 // Importance of sleep"), so a new type (news) fits too.
 // Whether daily lessons come is not here: a standing setting, it is in
@@ -29,7 +31,8 @@ import {
 // ("3 words, priority to struggling ones"). onChangeType opens the Lesson
 // type dialog.
 // api: for the pace, which this card loads and saves itself (PaceDialog).
-export default function LessonSettings({ type, subject, a0, onChangeType, api, style }) {
+// dailyOn: whether daily lessons are on, for the heading.
+export default function LessonSettings({ type, subject, a0, onChangeType, api, dailyOn = true, style }) {
   const { userPreferences } = useContext(UserContext);
   const [pace, setPace] = useState(null);
   const [paceFailed, setPaceFailed] = useState(false);
@@ -42,8 +45,8 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, s
   const about = aboutLabel(type, subject, a0, vocabularyDetail(type, userPreferences));
 
   return (
-    <SettingsCard style={style} aria-labelledby="next-lesson-heading">
-      <NextLessonHeading id="next-lesson-heading">Next lesson</NextLessonHeading>
+    <SettingsCard style={style} aria-labelledby="lesson-settings-heading">
+      <CardHeading id="lesson-settings-heading">{dailyOn ? "Next lesson" : "Lesson settings"}</CardHeading>
       <Row name="Type" onClick={onChangeType}>
         <ValueText>{about === typeName ? typeName : `${typeName} · ${about}`}</ValueText>
       </Row>

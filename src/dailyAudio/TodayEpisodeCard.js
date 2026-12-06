@@ -94,8 +94,9 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
 
   // Under the player: the next lesson (LessonSettings), its type and subject
   // as saved (nextLesson), not this lesson's topic. Also with daily lessons
-  // off: then the next lesson is the one "Generate now" makes, and this is
-  // where the learner says what it should be.
+  // off, then headed "Lesson settings": what "Generate now" makes. Not set up
+  // (a lesson made with "Generate now") counts as off.
+  const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
   const footer = (
     <FooterWrapper>
       {nextLesson && (
@@ -105,6 +106,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
           a0={nextLesson.a0}
           onChangeType={onChangeTopic}
           api={playbackProps.api}
+          dailyOn={dailyOn}
         />
       )}
     </FooterWrapper>
