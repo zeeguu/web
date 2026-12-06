@@ -51,6 +51,7 @@ export default {
     currentPlaybackTime: 0,
     setCurrentPlaybackTime: fn(),
     onChangeTopic: fn(),
+    onTurnOnDaily: fn(),
     nextLesson: { type: "situation", subject: "Talking with elderly neighbour lady" },
   },
 };

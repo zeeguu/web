@@ -1,6 +1,6 @@
 import React from "react";
 import LessonPlaybackView from "./LessonPlaybackView";
-import { LessonTitle, CompletionCheck } from "./LessonView.sc";
+import { LessonTitle, CompletionCheck, SubtleTextButton } from "./LessonView.sc";
 import { completionChecks } from "./audioUtils";
 import {
   NewPill,
@@ -89,7 +89,7 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
@@ -97,6 +97,14 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   // off, then headed "Lesson settings": what "Generate now" makes. Not set up
   // (a lesson made with "Generate now") counts as off.
   const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
+  // Turned off: the way back, as on the screen without a lesson
+  // (onTurnOnDaily). Not set up has none here: saving the Lesson type sets
+  // them up.
+  const turnOn = lessonData.subscription_status === "off" && onTurnOnDaily && (
+    <SubtleTextButton onClick={onTurnOnDaily} style={{ marginTop: "16px" }}>
+      Turn daily lessons back on
+    </SubtleTextButton>
+  );
   const footer = (
     <FooterWrapper>
       {nextLesson && (
@@ -109,6 +117,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
           dailyOn={dailyOn}
         />
       )}
+      {turnOn}
     </FooterWrapper>
   );
 

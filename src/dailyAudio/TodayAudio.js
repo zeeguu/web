@@ -578,6 +578,7 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
+          onTurnOnDaily={turnOnDailyLessons}
           bottom={pastLessonsLink}
         />
         {settingsDialog}
