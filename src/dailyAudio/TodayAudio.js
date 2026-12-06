@@ -657,17 +657,10 @@ export default function TodayAudio() {
         ) : (
           <div style={{ height: "12px" }} />
         )}
-        <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
-          {primaryLabel}
-        </BannerButton>
-        {secondaryLabel && (
-          <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
-            {secondaryLabel}
-          </SubtleTextButton>
-        )}
         {/* As under a lesson (TodayEpisodeCard): the settings are still
-            there with no lesson, e.g. after deleting one. Its first row says
-            what "Generate now" will make. */}
+            there with no lesson, e.g. after deleting one. Above the button
+            they belong to: first what the lesson will be, then "Generate
+            now", as a form puts its fields before its button. */}
         {hasLessonSettings && (
           <LessonSettings
             type={dailyType}
@@ -676,8 +669,16 @@ export default function TodayAudio() {
             onChangeType={() => setSettingsOpen(true)}
             api={api}
             dailyOn={subStatus === "active"}
-            style={{ width: "100%", maxWidth: "400px", marginTop: "28px" }}
+            style={{ width: "100%", maxWidth: "400px", marginBottom: "24px" }}
           />
+        )}
+        <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
+          {primaryLabel}
+        </BannerButton>
+        {secondaryLabel && (
+          <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
+            {secondaryLabel}
+          </SubtleTextButton>
         )}
         {pastLessonsLink && <div style={{ marginTop: "32px" }}>{pastLessonsLink}</div>}
       </div>
