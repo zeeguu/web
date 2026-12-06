@@ -1,6 +1,6 @@
 import React from "react";
 import LessonPlaybackView from "./LessonPlaybackView";
-import { LessonTitle, CompletionCheck } from "./LessonView.sc";
+import { LessonTitle, CompletionCheck, SubtleTextButton } from "./LessonView.sc";
 import { completionChecks } from "./audioUtils";
 import {
   NewPill,
@@ -89,19 +89,25 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onScheduleChange, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
-  // Under the player: the lesson settings (LessonSettings). The first row is
-  // the saved lesson type and subject (nextLesson), not this lesson's topic.
-  // Once this lesson is finished, the next one is what matters: the card gets
-  // its orange border and says when it comes (the API's next_lesson_date).
-  // With daily lessons off nothing comes by itself, so then it stays quiet.
-  // Not set up (a lesson made with "Generate now") counts as off: nothing
-  // comes by itself. The Schedule row says "Off" then, and "Every day" sets them
-  // up (onScheduleChange, TodayAudio's changeSchedule).
+  // Under the player: the next lesson (LessonSettings), its type and subject
+  // as saved (nextLesson), not this lesson's topic. Also with daily lessons
+  // off, then headed "Lesson settings": what "Generate now" makes. Not set up
+  // (a lesson made with "Generate now") counts as off.
   const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
-  const done = dailyOn && !!lessonData.is_completed;
+  // Off: the way to daily lessons (onTurnOnDaily). Turned off, back on, as on
+  // the screen without a lesson; never set up, set up with this lesson's type
+  // (Settings > Daily lessons sends those learners here).
+  const turnOnLabel = { off: "Turn daily lessons back on", not_subscribed: "Get a new lesson every day" }[
+    lessonData.subscription_status
+  ];
+  const turnOn = turnOnLabel && onTurnOnDaily && (
+    <SubtleTextButton onClick={onTurnOnDaily} style={{ marginTop: "16px" }}>
+      {turnOnLabel}
+    </SubtleTextButton>
+  );
   const footer = (
     <FooterWrapper>
       {nextLesson && (
@@ -111,11 +117,10 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onSchedule
           a0={nextLesson.a0}
           onChangeType={onChangeTopic}
           api={playbackProps.api}
-          schedule={onScheduleChange ? { on: dailyOn, onChange: onScheduleChange } : null}
-          done={done}
-          nextDate={lessonData.next_lesson_date}
+          dailyOn={dailyOn}
         />
       )}
+      {turnOn}
     </FooterWrapper>
   );
 

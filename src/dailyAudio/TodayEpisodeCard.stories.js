@@ -51,7 +51,7 @@ export default {
     currentPlaybackTime: 0,
     setCurrentPlaybackTime: fn(),
     onChangeTopic: fn(),
-    onScheduleChange: fn((enabled, done) => done()),
+    onTurnOnDaily: fn(),
     nextLesson: { type: "situation", subject: "Talking with elderly neighbour lady" },
   },
 };
@@ -59,7 +59,7 @@ export default {
 // A new lesson, not started
 export const New = {};
 
-// Finished: the Next lesson row says when the next one comes
+// Finished: the bar shows the end
 export const Finished = {
   args: {
     lessonData: { ...lesson, is_completed: true, listened_count: 1, next_lesson_date: null },
@@ -104,16 +104,16 @@ export const Vocabulary = {
   },
 };
 
-// Finished, with the settings card's orange border
+// Finished
 export const VocabularyFinished = {
   decorators: [withVocabularySettings],
   args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, is_completed: true, listened_count: 1 } },
 };
 
-// No daily lessons row: the card holds only the settings link
+// No next lesson given: no card
 export const WithoutNextLesson = { args: { nextLesson: null } };
 
-// Daily lessons off: the row says so
+// Daily lessons off: "Lesson settings", what Generate now will make
 export const VocabularyOff = {
   decorators: [withVocabularySettings],
   args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, subscription_status: "off" } },

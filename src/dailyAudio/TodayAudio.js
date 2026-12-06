@@ -232,39 +232,14 @@ export default function TodayAudio() {
     );
   }
 
-  // From the Schedule, or after the Lesson type dialog's configuration: on
-  // or off, then the screen as it now is. done(saved): once the API answered.
-  function setDailyEnabled(enabled, done) {
+  // After the Lesson type dialog's configuration: on or off, then the screen
+  // as it now is.
+  function setDailyEnabled(enabled) {
     api.setDailySubscriptionEnabled(
       lang,
       enabled,
-      () => {
-        refreshToday();
-        done?.(true);
-      },
-      () => {
-        toast.error("Couldn't save whether daily lessons come. Please try again.");
-        done?.(false);
-      },
-    );
-  }
-
-  // From the Schedule row under a lesson. Daily lessons not set up yet (the
-  // lesson was made with "Generate now"): "Every day" sets them up with this
-  // lesson type and subject, which turns them on; "Off" is what they already
-  // are. Set up, or not known (a lesson without the status): on or off, so
-  // what the dialog shows is what the API saved.
-  function changeSchedule(enabled, done) {
-    if (lessonData?.subscription_status !== "not_subscribed") return setDailyEnabled(enabled, done);
-    if (!enabled) return done?.();
-    saveDailyLesson(
-      dailyType || lessonData.lesson_type,
-      currentSubject,
-      () => setDailyEnabled(true, done),
-      () => {
-        toast.error("Couldn't save your daily lessons. Please try again.");
-        done?.(false);
-      },
+      refreshToday,
+      () => toast.error("Couldn't save whether daily lessons come. Please try again."),
     );
   }
 
@@ -277,6 +252,21 @@ export default function TodayAudio() {
         refreshToday();
       },
       () => toast.error("Couldn't turn daily lessons back on. Please try again."),
+    );
+  }
+
+  // Daily lessons for a learner who has a lesson but never set them up (made
+  // with "Generate now"): set up with this lesson's type and subject, which
+  // turns them on.
+  function setUpDailyLessons() {
+    saveDailyLesson(
+      dailyType || lessonData.lesson_type,
+      currentSubject,
+      () => {
+        toast.success("Daily lessons turned on");
+        refreshToday();
+      },
+      () => toast.error("Couldn't set up your daily lessons. Please try again."),
     );
   }
 
@@ -597,7 +587,7 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
-          onScheduleChange={changeSchedule}
+          onTurnOnDaily={lessonData.subscription_status === "not_subscribed" ? setUpDailyLessons : turnOnDailyLessons}
           bottom={pastLessonsLink}
         />
         {settingsDialog}
@@ -677,17 +667,10 @@ export default function TodayAudio() {
         ) : (
           <div style={{ height: "12px" }} />
         )}
-        <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
-          {primaryLabel}
-        </BannerButton>
-        {secondaryLabel && (
-          <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
-            {secondaryLabel}
-          </SubtleTextButton>
-        )}
         {/* As under a lesson (TodayEpisodeCard): the settings are still
-            there with no lesson, e.g. after deleting one. Its first row says
-            what "Generate now" will make. */}
+            there with no lesson, e.g. after deleting one. Above the button
+            they belong to: first what the lesson will be, then "Generate
+            now", as a form puts its fields before its button. */}
         {hasLessonSettings && (
           <LessonSettings
             type={dailyType}
@@ -695,9 +678,17 @@ export default function TodayAudio() {
             a0={a0}
             onChangeType={() => setSettingsOpen(true)}
             api={api}
-            schedule={{ on: subStatus === "active", onChange: setDailyEnabled }}
-            style={{ width: "100%", maxWidth: "400px", marginTop: "28px" }}
+            dailyOn={subStatus === "active"}
+            style={{ width: "100%", maxWidth: "400px", marginBottom: "24px" }}
           />
+        )}
+        <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
+          {primaryLabel}
+        </BannerButton>
+        {secondaryLabel && (
+          <SubtleTextButton onClick={secondaryAction} style={{ marginTop: "16px" }}>
+            {secondaryLabel}
+          </SubtleTextButton>
         )}
         {pastLessonsLink && <div style={{ marginTop: "32px" }}>{pastLessonsLink}</div>}
       </div>

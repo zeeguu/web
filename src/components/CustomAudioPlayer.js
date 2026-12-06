@@ -701,7 +701,9 @@ export default function CustomAudioPlayer({
             color: "var(--text-muted)",
           }}
         >
-          {(() => {
+          {/* A finished lesson shown at its end: the total below says it, the
+              same number above it would only repeat it */}
+          {!(showFinished && duration > 0) && (() => {
             // Snap to flush-right once we're within a fraction of the end so
             // the elapsed label aligns exactly with the total below.
             const labelPct = progressPercentage > 98 ? 100 : progressPercentage;

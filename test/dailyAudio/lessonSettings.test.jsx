@@ -7,18 +7,19 @@ const row = (name) => screen.getByText(name).closest("button");
 
 describe("LessonSettings", () => {
   it("names the type and what it is about in one row", () => {
-    render(<LessonSettings type="topic" subject="importance of sleep" api={api} onChangeType={vi.fn()} schedule={null} />);
+    render(<LessonSettings type="topic" subject="importance of sleep" api={api} onChangeType={vi.fn()} />);
     expect(row("Type").textContent).toContain("Topic · importance of sleep");
   });
 
-  it("with daily lessons set up, says how often they come", () => {
-    render(<LessonSettings type="topic" subject="sleep" api={api} onChangeType={vi.fn()} schedule={{ on: false, onChange: vi.fn() }} />);
-    expect(row("Schedule").textContent).toContain("Off");
+  it("is about the next lesson, and has no Schedule row: that is in Settings", () => {
+    render(<LessonSettings type="topic" subject="sleep" api={api} onChangeType={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Next lesson" })).toBeTruthy();
+    expect(screen.queryByText("Schedule")).toBeNull();
   });
 
   it("leaves the Pace row out when the pace could not be loaded", () => {
     const failing = { getAudioLessonSettings: (ok, fail) => fail() };
-    render(<LessonSettings type="topic" subject="sleep" api={failing} onChangeType={vi.fn()} schedule={null} />);
+    render(<LessonSettings type="topic" subject="sleep" api={failing} onChangeType={vi.fn()} />);
     expect(screen.queryByText("Pace")).toBeNull();
   });
 

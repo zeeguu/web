@@ -1,16 +1,14 @@
 import styled from "styled-components";
-import { zeeguuOrange } from "../components/colors";
 
-// Under the player: the lesson settings in a card filled like the player.
-// $done: today's lesson is finished, so the card gets an orange border, the
-// next lesson being now the thing to think about.
+// Under the player: the next lesson in a card filled like the player. No
+// border, not even once today's lesson is finished: an orange one drew the
+// eye away from the lesson itself.
 export const SettingsCard = styled.section`
   max-width: 600px;
   margin: 0 auto;
   border-radius: 12px;
   overflow: hidden;
   background: var(--card-bg);
-  border: 2px solid ${({ $done }) => ($done ? zeeguuOrange : "transparent")};
   text-align: left;
 `;
 
@@ -63,9 +61,12 @@ export const ValueText = styled.span`
   overflow: hidden;
 `;
 
-// Under the schedule once today's lesson is finished: when the next one comes
-export const ComingUp = styled.span`
-  font-size: 0.8rem;
+// "Next lesson" or "Lesson settings": what the rows under it are about. h3:
+// under the lesson's title (h2).
+export const CardHeading = styled.h3`
+  margin: 0;
+  padding: 0.75rem 1rem 0.25rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--orange-text);
 `;

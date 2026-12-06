@@ -28,6 +28,7 @@ import ShieldIcon from "@mui/icons-material/ShieldOutlined";
 import GoalIcon from "@mui/icons-material/FlagOutlined";
 import TimerIcon from "@mui/icons-material/TimerOutlined";
 import VoicesIcon from "@mui/icons-material/RecordVoiceOverOutlined";
+import DailyLessonsIcon from "@mui/icons-material/EventRepeatOutlined";
 import ScienceIcon from "@mui/icons-material/ScienceOutlined";
 import CodeIcon from "@mui/icons-material/CodeOutlined";
 import InfoIcon from "@mui/icons-material/InfoOutlined";
@@ -122,10 +123,13 @@ export default function Settings() {
           </SettingsItem>
         </ListOfSettingsItems>
 
-        {/* What the audio lessons are about, their pace, and when they come
-            are set on the Listen page, where the lessons are. Here only the
-            voices. */}
+        {/* What the audio lessons are about and their pace are set on the
+            Listen page, where the lessons are. Here what stands: whether a
+            new one comes every day, and the voices. */}
         <ListOfSettingsItems header={"Listening"}>
+          <SettingsItem path={"/account_settings/daily_lessons"} icon={<DailyLessonsIcon />}>
+            Daily lessons
+          </SettingsItem>
           <SettingsItem path={"/account_settings/voices"} icon={<VoicesIcon />}>
             Voices
           </SettingsItem>

@@ -69,7 +69,7 @@ describe("The Listen page", () => {
   it("shows the lesson settings under the screen without a lesson", async () => {
     renderListenPage();
     expect((await screen.findByText("Type")).closest("button").textContent).toContain("Topic · football");
-    expect(screen.getByText("Schedule").closest("button").textContent).toContain("Off");
+    expect(screen.queryByText("Schedule")).toBeNull();
   });
 
   it("keeps daily lessons off after a new topic is saved: off is sent once the topic is", async () => {
@@ -96,18 +96,55 @@ describe("The Listen page", () => {
     error.mockRestore();
   });
 
-  it("turns daily lessons on from the Schedule row", async () => {
-    const api = renderListenPage();
-    await openRow("Schedule");
-    await screen.findByRole("dialog", { name: "Schedule" });
-    fireEvent.click(screen.getByRole("radio", { name: "Every day" }));
-    await waitFor(() =>
-      expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", true, expect.any(Function), expect.any(Function)),
-    );
+  it("under a lesson with daily lessons off, the card is headed Lesson settings: no lesson comes next", async () => {
+    // The lesson's player keeps its place in localStorage
+    const store = {};
+    vi.stubGlobal("localStorage", {
+      getItem: (k) => store[k] ?? null,
+      setItem: (k, v) => (store[k] = String(v)),
+      removeItem: (k) => delete store[k],
+    });
+    renderListenPage({
+      subscription: { lesson_type: "topic", raw_suggestion: "sleep", enabled: false },
+      lesson: {
+        lesson_id: 7,
+        title: "Why we sleep",
+        lesson_type: "topic",
+        canonical_suggestion: "sleep",
+        audio_url: "",
+        words: [],
+        subscription_status: "off",
+      },
+    });
+    await screen.findByText("Why we sleep");
+    expect(screen.getByRole("heading", { name: "Lesson settings" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Next lesson" })).toBeNull();
   });
 
-  it("under a lesson made without daily lessons, Every day sets them up with its type and subject", async () => {
-    // The lesson's player keeps its place in localStorage
+  it("under a lesson with daily lessons off, offers to turn them back on", async () => {
+    const store = {};
+    vi.stubGlobal("localStorage", {
+      getItem: (k) => store[k] ?? null,
+      setItem: (k, v) => (store[k] = String(v)),
+      removeItem: (k) => delete store[k],
+    });
+    const api = renderListenPage({
+      subscription: { lesson_type: "topic", raw_suggestion: "sleep", enabled: false },
+      lesson: {
+        lesson_id: 7,
+        title: "Why we sleep",
+        lesson_type: "topic",
+        canonical_suggestion: "sleep",
+        audio_url: "",
+        words: [],
+        subscription_status: "off",
+      },
+    });
+    fireEvent.click(await screen.findByText("Turn daily lessons back on"));
+    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", true, expect.any(Function), expect.any(Function));
+  });
+
+  it("under a lesson made without daily lessons, sets them up with its type and subject", async () => {
     const store = {};
     vi.stubGlobal("localStorage", {
       getItem: (k) => store[k] ?? null,
@@ -126,10 +163,7 @@ describe("The Listen page", () => {
         subscription_status: "not_subscribed",
       },
     });
-    expect((await screen.findByText("Schedule")).closest("button").textContent).toContain("Off");
-    await openRow("Schedule");
-    await screen.findByRole("dialog", { name: "Schedule" });
-    fireEvent.click(screen.getByRole("radio", { name: "Every day" }));
+    fireEvent.click(await screen.findByText("Get a new lesson every day"));
     await waitFor(() =>
       expect(api.configureDailySubscription).toHaveBeenCalledWith(
         "da",
@@ -138,29 +172,6 @@ describe("The Listen page", () => {
         expect.any(Function),
         expect.any(Function),
       ),
-    );
-    await waitFor(() =>
-      expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", true, expect.any(Function), expect.any(Function)),
-    );
-  });
-
-  it("under a lesson without its subscription status, Off turns daily lessons off for real", async () => {
-    const store = {};
-    vi.stubGlobal("localStorage", {
-      getItem: (k) => store[k] ?? null,
-      setItem: (k, v) => (store[k] = String(v)),
-      removeItem: (k) => delete store[k],
-    });
-    const api = renderListenPage({
-      subscription: { lesson_type: "topic", enabled: true },
-      lesson: { lesson_id: 7, title: "Why we sleep", lesson_type: "topic", canonical_suggestion: "sleep", audio_url: "", words: [] },
-    });
-    expect((await screen.findByText("Schedule")).closest("button").textContent).toContain("Every day");
-    await openRow("Schedule");
-    await screen.findByRole("dialog", { name: "Schedule" });
-    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
-    await waitFor(() =>
-      expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function)),
     );
   });
 
