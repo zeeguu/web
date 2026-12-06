@@ -93,23 +93,21 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, ...playbac
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
-  // as saved (nextLesson), not this lesson's topic. Once this lesson is
-  // finished, the next one is what matters: the card gets its orange border.
-  // With daily lessons off nothing comes by itself, so then it stays quiet.
-  // Not set up (a lesson made with "Generate now") counts as off: nothing
-  // comes by itself.
+  // as saved (nextLesson), not this lesson's topic. Only with daily lessons
+  // on: off, no next lesson comes, and a card saying "Next lesson" would
+  // promise one. Not set up (a lesson made with "Generate now") counts as off.
+  // Off, its settings are on the screen without a lesson, over what
+  // "Generate now" makes.
   const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
-  const done = dailyOn && !!lessonData.is_completed;
   const footer = (
     <FooterWrapper>
-      {nextLesson && (
+      {nextLesson && dailyOn && (
         <LessonSettings
           type={nextLesson.type}
           subject={nextLesson.subject}
           a0={nextLesson.a0}
           onChangeType={onChangeTopic}
           api={playbackProps.api}
-          done={done}
         />
       )}
     </FooterWrapper>

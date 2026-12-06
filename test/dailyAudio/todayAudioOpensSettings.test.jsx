@@ -96,6 +96,30 @@ describe("The Listen page", () => {
     error.mockRestore();
   });
 
+  it("under a lesson, shows the Next lesson card only while daily lessons are on", async () => {
+    // The lesson's player keeps its place in localStorage
+    const store = {};
+    vi.stubGlobal("localStorage", {
+      getItem: (k) => store[k] ?? null,
+      setItem: (k, v) => (store[k] = String(v)),
+      removeItem: (k) => delete store[k],
+    });
+    renderListenPage({
+      subscription: { lesson_type: "topic", raw_suggestion: "sleep", enabled: false },
+      lesson: {
+        lesson_id: 7,
+        title: "Why we sleep",
+        lesson_type: "topic",
+        canonical_suggestion: "sleep",
+        audio_url: "",
+        words: [],
+        subscription_status: "off",
+      },
+    });
+    await screen.findByText("Why we sleep");
+    expect(screen.queryByRole("heading", { name: "Next lesson" })).toBeNull();
+  });
+
   it("at A0, asks who the learner speaks as before Generate now makes a lesson, if they never said", async () => {
     const api = renderListenPage({ level: 0 });
     fireEvent.click(await screen.findByText("Generate now"));

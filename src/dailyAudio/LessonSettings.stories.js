@@ -49,6 +49,3 @@ export const Vocabulary = {
 export const LongTopic = {
   args: { type: "topic", subject: "asking a colleague whether I can borrow the lab equipment over the weekend" },
 };
-
-// Today's lesson is finished: the card stands out
-export const Finished = { args: { done: true } };

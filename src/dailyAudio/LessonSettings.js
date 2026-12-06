@@ -29,9 +29,7 @@ import {
 // ("3 words, priority to struggling ones"). onChangeType opens the Lesson
 // type dialog.
 // api: for the pace, which this card loads and saves itself (PaceDialog).
-// done: today's lesson is finished; then the card stands out, the next lesson
-// being now the thing to think about.
-export default function LessonSettings({ type, subject, a0, onChangeType, api, done = false, style }) {
+export default function LessonSettings({ type, subject, a0, onChangeType, api, style }) {
   const { userPreferences } = useContext(UserContext);
   const [pace, setPace] = useState(null);
   const [paceFailed, setPaceFailed] = useState(false);
@@ -44,7 +42,7 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
   const about = aboutLabel(type, subject, a0, vocabularyDetail(type, userPreferences));
 
   return (
-    <SettingsCard $done={done} style={style} aria-labelledby="next-lesson-heading">
+    <SettingsCard style={style} aria-labelledby="next-lesson-heading">
       <NextLessonHeading id="next-lesson-heading">Next lesson</NextLessonHeading>
       <Row name="Type" onClick={onChangeType}>
         <ValueText>{about === typeName ? typeName : `${typeName} · ${about}`}</ValueText>

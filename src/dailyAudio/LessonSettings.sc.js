@@ -1,16 +1,14 @@
 import styled from "styled-components";
-import { zeeguuOrange } from "../components/colors";
 
-// Under the player: the lesson settings in a card filled like the player.
-// $done: today's lesson is finished, so the card gets an orange border, the
-// next lesson being now the thing to think about.
+// Under the player: the next lesson in a card filled like the player. No
+// border, not even once today's lesson is finished: an orange one drew the
+// eye away from the lesson itself.
 export const SettingsCard = styled.section`
   max-width: 600px;
   margin: 0 auto;
   border-radius: 12px;
   overflow: hidden;
   background: var(--card-bg);
-  border: 2px solid ${({ $done }) => ($done ? zeeguuOrange : "transparent")};
   text-align: left;
 `;
 
