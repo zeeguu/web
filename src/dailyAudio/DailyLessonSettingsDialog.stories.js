@@ -60,12 +60,12 @@ export default {
 // Nothing changed yet: the button just closes
 export const Unchanged = {};
 
-// A change to save: the button becomes the orange "Save settings"
+// The situation edited: the button becomes the orange "Save settings". A
+// suggestion tapped would instead be saved at once, closing the dialog.
 export const Changed = {
   play: async ({ canvasElement }) => {
     const screen = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await screen.findByText(/Choose another situation/));
-    await userEvent.click(await screen.findByRole("radio", { name: /at the pharmacy/i }));
+    await userEvent.type(await screen.findByDisplayValue(/elderly neighbour lady/), " about her garden");
   },
 };
 
@@ -95,10 +95,10 @@ export const A0 = {
   ],
 };
 
-// Above A0, "Choose another situation": the learner's situations, whole
-export const ChooseAnotherSituation = {
+// Above A0, "Past situations": the learner's situations, whole
+export const YourSituations = {
   play: async ({ canvasElement }) => {
     const screen = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await screen.findByText(/Choose another situation/));
+    await userEvent.click(await screen.findByText(/^Past situations/));
   },
 };

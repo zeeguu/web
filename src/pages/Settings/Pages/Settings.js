@@ -27,9 +27,7 @@ import SchedulingIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ShieldIcon from "@mui/icons-material/ShieldOutlined";
 import GoalIcon from "@mui/icons-material/FlagOutlined";
 import TimerIcon from "@mui/icons-material/TimerOutlined";
-import HeadphonesIcon from "@mui/icons-material/HeadphonesOutlined";
-import SpeedIcon from "@mui/icons-material/SpeedOutlined";
-import ScheduleIcon from "@mui/icons-material/AccessTime";
+import VoicesIcon from "@mui/icons-material/RecordVoiceOverOutlined";
 import ScienceIcon from "@mui/icons-material/ScienceOutlined";
 import CodeIcon from "@mui/icons-material/CodeOutlined";
 import InfoIcon from "@mui/icons-material/InfoOutlined";
@@ -124,17 +122,12 @@ export default function Settings() {
           </SettingsItem>
         </ListOfSettingsItems>
 
+        {/* What the audio lessons are about, their pace, and when they come
+            are set on the Listen page, where the lessons are. Here only the
+            voices. */}
         <ListOfSettingsItems header={"Listening"}>
-          {/* What the lessons are about and when they come are set in their
-              dialogs on the Listen page, which these open */}
-          <SettingsItem path={"/daily-audio"} state={{ openDailySettings: true }} icon={<HeadphonesIcon />}>
-            Lesson type
-          </SettingsItem>
-          <SettingsItem path={"/daily-audio"} state={{ openSchedule: true }} icon={<ScheduleIcon />}>
-            Schedule
-          </SettingsItem>
-          <SettingsItem path={"/account_settings/audio_lessons"} icon={<SpeedIcon />}>
-            Pace
+          <SettingsItem path={"/account_settings/voices"} icon={<VoicesIcon />}>
+            Voices
           </SettingsItem>
         </ListOfSettingsItems>
 

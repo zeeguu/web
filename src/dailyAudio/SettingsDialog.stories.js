@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 import { UserContext } from "../contexts/UserContext";
 import PaceDialog from "./PaceDialog";
-import { ScheduleDialog } from "./ScheduleLink";
+import { ScheduleDialog } from "./ScheduleDialog";
 
 // The Listen page's small settings dialogs on SettingsDialog (the Lesson type
 // one has stories of its own: DailyLessonSettingsDialog)

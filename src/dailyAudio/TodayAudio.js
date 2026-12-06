@@ -1,5 +1,4 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { useHistory, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { orange500, zeeguuOrange } from "../components/colors";
 import { APIContext } from "../contexts/APIContext";
@@ -11,14 +10,11 @@ import { useIsOffline } from "../contexts/ConnectivityContext";
 import { AUDIO_STATUS, GENERATION_PROGRESS } from "./AudioLessonConstants";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
-import NextLessonRow from "./NextLessonRow";
 import useLessonGenerationPolling from "./useLessonGenerationPolling";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
-import PaceLink from "./PaceLink";
-import ScheduleLink, { ScheduleDialog } from "./ScheduleLink";
-import { QuietLinks } from "./QuietLink.sc";
+import LessonSettings from "./LessonSettings";
 import { wordsAsTile, shortDate } from "./audioUtils";
 
 // Shown rotating during the backend phases that don't emit sub-step
@@ -59,8 +55,6 @@ export default function TodayAudio() {
   const [connectionError, setConnectionError] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
-  const history = useHistory();
-  const location = useLocation();
 
   // Daily-subscription state for this language (status / awaiting-engagement /
   // next-lesson date), carried on the today's-lesson response. Drives the status
@@ -206,18 +200,36 @@ export default function TodayAudio() {
   }
 
   // From the Schedule, or after the Lesson type dialog's configuration: on
-  // or off, then the screen as it now is. done(): once the API answered.
+  // or off, then the screen as it now is. done(saved): once the API answered.
   function setDailyEnabled(enabled, done) {
     api.setDailySubscriptionEnabled(
       lang,
       enabled,
       () => {
         refreshToday();
-        done?.();
+        done?.(true);
       },
       () => {
         toast.error("Couldn't save whether daily lessons come. Please try again.");
-        done?.();
+        done?.(false);
+      },
+    );
+  }
+
+  // From the Schedule row under a lesson. Daily lessons not set up yet (the
+  // lesson was made with "Generate now"): "Every day" sets them up with this
+  // lesson type and subject, which turns them on; "Off" is what they already
+  // are. Set up: on or off.
+  function changeSchedule(enabled, done) {
+    if (["active", "off"].includes(lessonData?.subscription_status)) return setDailyEnabled(enabled, done);
+    if (!enabled) return done?.();
+    saveDailyLesson(
+      dailyType || lessonData.lesson_type,
+      currentSubject,
+      () => setDailyEnabled(true, done),
+      () => {
+        toast.error("Couldn't save your daily lessons. Please try again.");
+        done?.(false);
       },
     );
   }
@@ -361,32 +373,6 @@ export default function TodayAudio() {
   const currentSubject = (dailyType ? dailySuggestion : lessonData?.canonical_suggestion) || "";
   const pillSubject = dailyType === "three_words_lesson" ? null : currentSubject;
   const a0 = isA0Learner(userDetails);
-
-  // Settings > Listening > Lesson type or Schedule comes here with a dialog to
-  // open (openDailySettings / openSchedule in the route state), once the page
-  // knows the learner's daily lessons. The state is cleared, so going back
-  // does not reopen it.
-  const openRequested = !!location.state?.openDailySettings;
-  const scheduleRequested = !!location.state?.openSchedule;
-  const pageReady = !isLoading && prefLoaded && !connectionError;
-  const [scheduleOpen, setScheduleOpen] = useState(false);
-  // Before daily lessons are set up there is no schedule: the Lesson type
-  // dialog sets them up, so Schedule opens that
-  const subscribedStatus = subscription?.subscription_status;
-  const hasSchedule = subscribedStatus === "active" || subscribedStatus === "off";
-  useEffect(() => {
-    if ((!openRequested && !scheduleRequested) || !pageReady) return;
-    if (scheduleRequested && hasSchedule) setScheduleOpen(true);
-    else setSettingsOpen(true);
-    history.replace({ pathname: location.pathname, state: {} });
-  }, [openRequested, scheduleRequested, pageReady, hasSchedule, history, location.pathname]);
-  const scheduleDialog = scheduleOpen && hasSchedule && (
-    <ScheduleDialog
-      on={subscribedStatus === "active"}
-      onChange={setDailyEnabled}
-      onDismiss={() => setScheduleOpen(false)}
-    />
-  );
 
   const settingsDialog = settingsOpen && (
     <DailyLessonSettingsDialog
@@ -550,10 +536,9 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
-          onScheduleChange={setDailyEnabled}
+          onScheduleChange={changeSchedule}
         />
         {settingsDialog}
-        {scheduleDialog}
       </>
     );
   }
@@ -567,10 +552,9 @@ export default function TodayAudio() {
   let body;
   let primaryLabel;
   let primaryAction;
-  // Only the states whose button generates directly ("active", "off") show the
-  // next lesson, as the one line between heading and button: what the button
-  // will make, and a way to change it. The others' button opens the dialog.
-  let showSettingsPill = false;
+  // Once daily lessons are set up, on or off, the lesson settings show under
+  // the buttons, as under a lesson. Before that the button opens the dialog.
+  const hasLessonSettings = (subStatus === "active" || subStatus === "off") && !!dailyType;
   let secondaryLabel = null;
   let secondaryAction = null;
 
@@ -587,7 +571,6 @@ export default function TodayAudio() {
     primaryAction = () => startGeneration(dailyType, dailySuggestion);
     secondaryLabel = "Turn daily lessons back on";
     secondaryAction = turnOnDailyLessons;
-    showSettingsPill = true;
   } else if (subStatus === "active") {
     // A waiting (engagement-paused) lesson arrives as lessonData with paused=true
     // and is handled by the episode card, so this no-lesson path means "subscribed
@@ -597,7 +580,6 @@ export default function TodayAudio() {
     heading = "No lesson yet today";
     primaryLabel = "Generate now";
     primaryAction = () => startGeneration(dailyType, dailySuggestion);
-    showSettingsPill = true;
   } else {
     // not subscribed — first-run setup
     heading = "A new lesson, daily";
@@ -630,10 +612,10 @@ export default function TodayAudio() {
       >
         <img src="/static/images/elephants/headphones.png" alt="" style={{ height: "120px" }} />
         <h2 style={{ color: zeeguuOrange, margin: "16px 0 12px" }}>{heading}</h2>
-        {showSettingsPill ? (
-          <NextLessonRow type={dailyType} subject={pillSubject} a0={a0} onClick={() => setSettingsOpen(true)} inline />
-        ) : (
+        {body ? (
           <p style={{ color: "var(--text-secondary)", maxWidth: "300px", marginBottom: "24px" }}>{body}</p>
+        ) : (
+          <div style={{ height: "12px" }} />
         )}
         <BannerButton onClick={primaryAction} style={{ padding: "12px 24px", fontSize: "1rem" }}>
           {primaryLabel}
@@ -644,16 +626,21 @@ export default function TodayAudio() {
           </SubtleTextButton>
         )}
         {/* As under a lesson (TodayEpisodeCard): the settings are still
-            there with no lesson, e.g. after deleting one */}
-        <QuietLinks style={{ marginTop: "24px" }}>
-          {(subStatus === "active" || subStatus === "off") && (
-            <ScheduleLink on={subStatus === "active"} onChange={setDailyEnabled} />
-          )}
-          <PaceLink api={api} />
-        </QuietLinks>
+            there with no lesson, e.g. after deleting one. Its first row says
+            what "Generate now" will make. */}
+        {hasLessonSettings && (
+          <LessonSettings
+            type={dailyType}
+            subject={pillSubject}
+            a0={a0}
+            onChangeType={() => setSettingsOpen(true)}
+            api={api}
+            schedule={{ on: subStatus === "active", onChange: setDailyEnabled }}
+            style={{ width: "100%", maxWidth: "400px", marginTop: "28px" }}
+          />
+        )}
       </div>
       {settingsDialog}
-      {scheduleDialog}
     </>
   );
 }

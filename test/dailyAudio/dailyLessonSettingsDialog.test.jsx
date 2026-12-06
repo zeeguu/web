@@ -60,7 +60,8 @@ function setup(
 describe("DailyLessonSettingsDialog", () => {
   it("offers all three types above A0, and no role", () => {
     const { api } = setup(1);
-    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Vocabulary", "Topic", "Situation"]);
+    const types = screen.getByRole("radiogroup", { name: "Daily lesson type" });
+    expect([...types.querySelectorAll("[role=radio]")].map((r) => r.textContent)).toEqual(["Vocabulary", "Topic", "Situation"]);
     expect(screen.getByRole("heading", { name: "Lesson type" })).toBeTruthy();
     expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
   });
@@ -164,7 +165,7 @@ describe("DailyLessonSettingsDialog", () => {
   it("at A0 recommends the current situation and the next three not had yet", () => {
     setup(0, { initialType: "situation", initialSuggestion: "ordering at a café" });
     expect(screen.getAllByRole("radio", { name: /^(?!A man|A woman)/ }).map((r) => r.textContent)).toEqual([
-      "☕ At the café · 3",
+      "☕ At the café3 lessons",
       "👋 Hello and introductions",
       "🤷 I don't understand",
       "🛒 At the supermarket",
@@ -209,10 +210,10 @@ describe("DailyLessonSettingsDialog", () => {
     expect(screen.getByPlaceholderText(/post office/).value).toBe("Gaming");
   });
 
-  it("at A0 shows the learner's own situation as a selected pill, without a text field", () => {
+  it("at A0 shows the learner's own situation as a selected row, without a text field", () => {
     const { onSubmit } = setup(0, { initialType: "situation", initialSuggestion: "Gaming" });
     const pill = screen.getByRole("radio", { name: /Gaming/ });
-    expect(pill.textContent).toBe("✏️ Gaming · 1");
+    expect(pill.textContent).toBe("✏️ Gaming");
     expect(pill.getAttribute("aria-checked")).toBe("true");
     expect(screen.queryByPlaceholderText(/post office/)).toBeNull();
 
@@ -222,15 +223,30 @@ describe("DailyLessonSettingsDialog", () => {
     expect(onSubmit).toHaveBeenCalledWith("situation", "at the post office", true);
   });
 
-  it("at A0 keeps the role here once it is chosen, to change it", async () => {
+  it("at A0 does not ask for the role once it is chosen (it is changed in Settings > Voices)", async () => {
     const { api } = setup(0, {
       initialType: "situation",
       initialSuggestion: "at a café",
       preferences: { audio_lesson_character: "woman" },
     });
     await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
-    expect((await screen.findByRole("radio", { name: "A woman" })).getAttribute("aria-checked")).toBe("true");
-    expect(screen.queryByText(/Choose one/)).toBeNull();
+    expect(screen.queryByText("In the dialogues you speak as")).toBeNull();
+  });
+
+  it("at A0 with the role chosen, a situation tapped is saved at once", async () => {
+    const { api, onSubmit } = setup(0, {
+      initialType: "situation",
+      initialSuggestion: "at a café",
+      preferences: { audio_lesson_character: "woman" },
+      subscription: { lesson_type: "situation", enabled: true },
+    });
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    // the saved role loads before a tap can save
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.click(await screen.findByRole("radio", { name: /Hello/ }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toBe("situation");
+    expect(onSubmit.mock.calls[0][2]).toBe(false);
   });
 
   it("offers only A man and A woman", async () => {

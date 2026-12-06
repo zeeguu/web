@@ -49,8 +49,8 @@ export default {
   ],
 };
 
-// Above A0: the current one, what the API suggested, then the ones had, one
-// line each
+// Above A0: the current one in a field, what the API suggested, and a link
+// to the learner's own
 export const AboveA0 = {
   args: {
     api: api(had),
@@ -60,11 +60,11 @@ export const AboveA0 = {
   },
 };
 
-// Above A0, with the whole list
-export const AboveA0AllSituations = {
+// Above A0, "Past situations": all of them, each with a ✕ to remove it
+export const AboveA0YourSituations = {
   args: AboveA0.args,
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByText("More situations"));
+    await userEvent.click(within(canvasElement).getByText(/^Past situations/));
   },
 };
 
@@ -73,20 +73,12 @@ export const AboveA0TypedTheirOwn = {
   args: { ...AboveA0.args, subject: "returning a parcel at the post office because it came broken" },
 };
 
-// Edit: a ✕ on each row
-export const AboveA0Editing = {
-  args: AboveA0.args,
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByText("Edit"));
-  },
-};
-
 // A row removed: gone at once, with an Undo
 export const AboveA0Removed = {
   args: AboveA0.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Edit"));
+    await userEvent.click(canvas.getByText(/^Past situations/));
     await userEvent.click(canvas.getAllByRole("button", { name: /^Remove/ })[1]);
   },
 };

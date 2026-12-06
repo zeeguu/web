@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { zeeguuOrange, zeeguuRed } from "../components/colors";
+import { zeeguuRed } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
 // theme tokens (not hardcoded white) so it renders as a pill in light AND dark.
@@ -59,19 +59,6 @@ export const LessonTitleWrapper = styled.div`
   margin-top: 8px;
   /* Room before the player, now that no topic chip sits between them */
   margin-bottom: 20px;
-`;
-
-// Under the player: the daily lessons row in a card filled like the player;
-// once the lesson is finished it gets the orange border, so what comes next
-// stands out. The pace is a link under it (PaceLink).
-export const LessonSettingsCard = styled.div`
-  max-width: 600px;
-  margin: 0 auto;
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--card-bg);
-  border: 2px solid ${({ $done }) => ($done ? zeeguuOrange : "transparent")};
-  text-align: left;
 `;
 
 // A Vocabulary lesson's title: each word on its own line, its translation

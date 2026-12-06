@@ -1,21 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
-import NextLessonRow, { comingUpLabel } from "../../src/dailyAudio/NextLessonRow";
+import { aboutLabel, comingUpLabel, vocabularyDetail } from "../../src/dailyAudio/nextLessonLabels";
 
-describe("NextLessonRow", () => {
+describe("aboutLabel", () => {
   it("names a situation from the A0 list with its emoji for an A0 learner", () => {
-    render(<NextLessonRow type="situation" subject="ordering at a café" a0 />);
-    expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Next lesson: ☕ At the café. Change");
+    expect(aboutLabel("situation", "ordering at a café", true)).toBe("☕ At the café");
   });
 
   it("names a topic above A0 as typed, even when it matches an A0 situation", () => {
-    render(<NextLessonRow type="topic" subject="asking the time" />);
-    expect(screen.getByRole("button").textContent).toContain("asking the time");
+    expect(aboutLabel("topic", "asking the time")).toBe("asking the time");
   });
 
-  it("says Vocabulary for a three-words lesson", () => {
-    render(<NextLessonRow type="three_words_lesson" subject="" />);
-    expect(screen.getByRole("button").textContent).toContain("Vocabulary");
+  it("says how a Vocabulary lesson is made", () => {
+    const detail = vocabularyDetail("three_words_lesson", { audio_lesson_words: "3", audio_lesson_word_priority: "due" });
+    expect(aboutLabel("three_words_lesson", "", false, detail)).toBe("3 words, priority to scheduled ones");
+  });
+
+  it("falls back on the type's name with no subject", () => {
+    expect(aboutLabel("topic", "")).toBe("Topic");
   });
 });
 

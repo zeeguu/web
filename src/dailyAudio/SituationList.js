@@ -12,7 +12,7 @@ import {
 } from "./SituationList.sc";
 
 // The learner's situations above A0 (rows: situationRows.js), on the screen
-// that lists them ("Choose another situation"). Their own wording is often a
+// that lists them ("Past situations"). Their own wording is often a
 // sentence: each row shows it whole, wrapping, left-aligned. Cut to a line it
 // could not be told apart; as pills it was a wall of buttons. A row the
 // learner had lessons in has a ✕ to remove it (onRemove); a suggestion has
