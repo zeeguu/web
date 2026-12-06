@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useId, useState } from "react";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { UserContext } from "../contexts/UserContext";
 import { chipLabel } from "./lessonTypeChip";
@@ -37,6 +37,7 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
   const [pace, setPace] = useState(null);
   const [paceFailed, setPaceFailed] = useState(false);
   const [paceOpen, setPaceOpen] = useState(false);
+  const headingId = useId();
   useEffect(() => {
     api?.getAudioLessonSettings?.(setPace, () => setPaceFailed(true));
   }, [api]);
@@ -45,8 +46,8 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
   const about = aboutLabel(type, subject, a0, vocabularyDetail(type, userPreferences));
 
   return (
-    <SettingsCard style={style} aria-labelledby="lesson-settings-heading">
-      <CardHeading id="lesson-settings-heading">{dailyOn ? "Next lesson" : "Lesson settings"}</CardHeading>
+    <SettingsCard style={style} aria-labelledby={headingId}>
+      <CardHeading id={headingId}>{dailyOn ? "Next lesson" : "Lesson settings"}</CardHeading>
       <Row name="Type" onClick={onChangeType}>
         <ValueText>{about === typeName ? typeName : `${typeName} · ${about}`}</ValueText>
       </Row>

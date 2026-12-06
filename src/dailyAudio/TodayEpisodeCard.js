@@ -97,12 +97,15 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDa
   // off, then headed "Lesson settings": what "Generate now" makes. Not set up
   // (a lesson made with "Generate now") counts as off.
   const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
-  // Turned off: the way back, as on the screen without a lesson
-  // (onTurnOnDaily). Not set up has none here: saving the Lesson type sets
-  // them up.
-  const turnOn = lessonData.subscription_status === "off" && onTurnOnDaily && (
+  // Off: the way to daily lessons (onTurnOnDaily). Turned off, back on, as on
+  // the screen without a lesson; never set up, set up with this lesson's type
+  // (Settings > Daily lessons sends those learners here).
+  const turnOnLabel = { off: "Turn daily lessons back on", not_subscribed: "Get a new lesson every day" }[
+    lessonData.subscription_status
+  ];
+  const turnOn = turnOnLabel && onTurnOnDaily && (
     <SubtleTextButton onClick={onTurnOnDaily} style={{ marginTop: "16px" }}>
-      Turn daily lessons back on
+      {turnOnLabel}
     </SubtleTextButton>
   );
   const footer = (

@@ -28,7 +28,9 @@ export default function DailyLessons() {
   const { userDetails } = useContext(UserContext);
   const lang = userDetails?.learned_language;
   const [subscription, setSubscription] = useState(null);
-  const [error, setError] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setTitle("Daily lessons");
@@ -36,20 +38,28 @@ export default function DailyLessons() {
 
   useEffect(() => {
     if (!lang) return;
-    api.getDailySubscription(lang, setSubscription, () => setError(true));
+    api.getDailySubscription(lang, setSubscription, () => setLoadFailed(true));
   }, [api, lang]);
 
-  // A tap saves at once and shows at once; put back when it could not be saved
+  // A tap saves at once and shows at once; put back when it could not be
+  // saved. One save at a time: a late failure must not undo a later choice.
   function choose(value) {
     const enabled = value === "daily";
-    if (enabled === subscription.enabled) return;
+    if (saving || enabled === subscription.enabled) return;
     const before = subscription;
-    setError(false);
+    setSaveFailed(false);
+    setSaving(true);
     setSubscription({ ...subscription, enabled });
-    api.setDailySubscriptionEnabled(lang, enabled, undefined, () => {
-      setSubscription(before);
-      setError(true);
-    });
+    api.setDailySubscriptionEnabled(
+      lang,
+      enabled,
+      () => setSaving(false),
+      () => {
+        setSaving(false);
+        setSubscription(before);
+        setSaveFailed(true);
+      },
+    );
   }
 
   const setUp = !!subscription?.lesson_type;
@@ -80,7 +90,8 @@ export default function DailyLessons() {
       <Main>
         <SectionHeading>A new audio lesson</SectionHeading>
         {subscription && (setUp ? schedule : notSetUp)}
-        {error && <FullWidthErrorMsg>Couldn't save this. Please try again.</FullWidthErrorMsg>}
+        {loadFailed && <FullWidthErrorMsg>Couldn't load your daily lessons. Please try again later.</FullWidthErrorMsg>}
+        {saveFailed && <FullWidthErrorMsg>Couldn't save this. Please try again.</FullWidthErrorMsg>}
       </Main>
     </CardPage>
   );

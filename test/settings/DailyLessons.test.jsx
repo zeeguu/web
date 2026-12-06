@@ -24,9 +24,9 @@ vi.mock("../../src/components/RadioGroup/RadioGroup", () => ({
   ),
 }));
 
-function renderPage({ subscription, saveFails = false }) {
+function renderPage({ subscription, saveFails = false, loadFails = false }) {
   const api = {
-    getDailySubscription: vi.fn((lang, ok) => ok(subscription)),
+    getDailySubscription: vi.fn((lang, ok, fail) => (loadFails ? fail() : ok(subscription))),
     setDailySubscriptionEnabled: vi.fn((lang, enabled, ok, fail) => (saveFails ? fail() : ok?.())),
   };
   render(
@@ -50,7 +50,7 @@ describe("Settings > Daily lessons", () => {
   it("turns them off with a tap", async () => {
     const api = renderPage({ subscription: { lesson_type: "topic", enabled: true } });
     fireEvent.click(await screen.findByRole("radio", { name: "Off" }));
-    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, undefined, expect.any(Function));
+    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledWith("da", false, expect.any(Function), expect.any(Function));
     expect(screen.getByRole("radio", { name: "Off" }).checked).toBe(true);
   });
 
@@ -59,6 +59,20 @@ describe("Settings > Daily lessons", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Every day" }));
     await waitFor(() => expect(screen.getByRole("radio", { name: "Off" }).checked).toBe(true));
     expect(screen.getByText("Couldn't save this. Please try again.")).toBeTruthy();
+  });
+
+  it("says it could not load, not that it could not save, when the subscription does not load", async () => {
+    renderPage({ loadFails: true });
+    expect(await screen.findByText(/Couldn't load your daily lessons/)).toBeTruthy();
+    expect(screen.queryByText(/Couldn't save/)).toBeNull();
+  });
+
+  it("takes no second choice while the first is being saved", async () => {
+    const api = renderPage({ subscription: { lesson_type: "topic", enabled: true } });
+    api.setDailySubscriptionEnabled.mockImplementation(() => {}); // never answers
+    fireEvent.click(await screen.findByRole("radio", { name: "Off" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Every day" }));
+    expect(api.setDailySubscriptionEnabled).toHaveBeenCalledTimes(1);
   });
 
   it("sends a learner without daily lessons to the Listen page to set them up", async () => {

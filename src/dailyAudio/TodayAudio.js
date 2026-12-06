@@ -232,20 +232,14 @@ export default function TodayAudio() {
     );
   }
 
-  // After the Lesson type dialog's configuration: on
-  // or off, then the screen as it now is. done(saved): once the API answered.
-  function setDailyEnabled(enabled, done) {
+  // After the Lesson type dialog's configuration: on or off, then the screen
+  // as it now is.
+  function setDailyEnabled(enabled) {
     api.setDailySubscriptionEnabled(
       lang,
       enabled,
-      () => {
-        refreshToday();
-        done?.(true);
-      },
-      () => {
-        toast.error("Couldn't save whether daily lessons come. Please try again.");
-        done?.(false);
-      },
+      refreshToday,
+      () => toast.error("Couldn't save whether daily lessons come. Please try again."),
     );
   }
 
@@ -258,6 +252,21 @@ export default function TodayAudio() {
         refreshToday();
       },
       () => toast.error("Couldn't turn daily lessons back on. Please try again."),
+    );
+  }
+
+  // Daily lessons for a learner who has a lesson but never set them up (made
+  // with "Generate now"): set up with this lesson's type and subject, which
+  // turns them on.
+  function setUpDailyLessons() {
+    saveDailyLesson(
+      dailyType || lessonData.lesson_type,
+      currentSubject,
+      () => {
+        toast.success("Daily lessons turned on");
+        refreshToday();
+      },
+      () => toast.error("Couldn't set up your daily lessons. Please try again."),
     );
   }
 
@@ -578,7 +587,7 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
-          onTurnOnDaily={turnOnDailyLessons}
+          onTurnOnDaily={lessonData.subscription_status === "not_subscribed" ? setUpDailyLessons : turnOnDailyLessons}
           bottom={pastLessonsLink}
         />
         {settingsDialog}
