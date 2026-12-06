@@ -87,20 +87,26 @@ export default function TodayAudio() {
   // Is there anything to show behind the "Past Lessons" link? Asks for one
   // lesson and reads the total. Reset first, so the link doesn't stay up from
   // the previous language while the new request is in flight.
+  // A late answer for the previous language is ignored.
   useEffect(() => {
+    let current = true;
     setHasPastLessons(false);
     api.getPastDailyLessons(
       1, // limit
       0, // offset
-      (data) => setHasPastLessons((data.pagination?.total || 0) > 0),
+      (data) => current && setHasPastLessons((data.pagination?.total || 0) > 0),
       (err) => console.error("Error getting past lessons count:", err),
     );
+    return () => {
+      current = false;
+    };
   }, [api, lang]);
 
   // A quiet link at the bottom of the page, under the lesson settings: the
-  // way into past lessons, now that there is no tab bar.
+  // way into past lessons, now that there is no tab bar. fromListen tells
+  // the Past Lessons back arrow it can simply go back in history.
   const pastLessonsLink = hasPastLessons && (
-    <SubtleTextButton as={Link} to="/daily-audio/past-lessons">
+    <SubtleTextButton as={Link} to={{ pathname: "/daily-audio/past-lessons", state: { fromListen: true } }}>
       {strings.pastLessons}
     </SubtleTextButton>
   );
