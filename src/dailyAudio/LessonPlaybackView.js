@@ -45,6 +45,8 @@ export default function LessonPlaybackView({
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
   // page above the feedback questions.
   const [celebrating, setCelebrating] = useState(false);
+  const resumeAt =
+    lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
 
   // Callers (e.g. the daily episode card) can replace the default title block
   // with their own header; otherwise we show the plain title + topic line.
@@ -76,9 +78,8 @@ export default function LessonPlaybackView({
       <div>
         <CustomAudioPlayer
           src={lessonData.audio_url}
-          initialProgress={
-            lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0
-          }
+          initialProgress={resumeAt}
+          finished={!!lessonData.is_completed && !resumeAt}
           language={userDetails?.learned_language}
           title={lessonData.title || "Daily Audio Lesson"}
           artist={`${knownLanguageName(userDetails?.learned_language) || "Zeeguu"} Audio Lesson`}
