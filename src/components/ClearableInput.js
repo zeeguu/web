@@ -21,6 +21,8 @@ const StyledInput = styled.textarea`
   text-align: left;
   resize: none;
   field-sizing: content;
+  /* The height set below includes padding and border */
+  box-sizing: border-box;
 `;
 
 const ClearBtn = styled.span`
@@ -53,7 +55,8 @@ export default function ClearableInput({
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    // scrollHeight has the padding but not the border
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [value]);
 
   return (

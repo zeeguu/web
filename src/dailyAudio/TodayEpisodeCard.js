@@ -1,21 +1,16 @@
-import React, { useContext } from "react";
-import { UserContext } from "../contexts/UserContext";
+import React from "react";
 import LessonPlaybackView from "./LessonPlaybackView";
 import { LessonTitle, CompletionCheck } from "./LessonView.sc";
-import NextLessonRow from "./NextLessonRow";
 import { completionChecks } from "./audioUtils";
 import {
   NewPill,
   DateLineWrapper,
   FooterWrapper,
   LessonTitleWrapper,
-  LessonSettingsCard,
   TitleWord,
   TitleTranslation,
 } from "./TodayEpisodeCard.sc";
-import PaceLink from "./PaceLink";
-import ScheduleLink from "./ScheduleLink";
-import { QuietLinks } from "./QuietLink.sc";
+import LessonSettings from "./LessonSettings";
 
 // A Vocabulary lesson's title, from its words: each on its own line with its
 // translation in parentheses. The API's title says the same on one line
@@ -47,12 +42,6 @@ function TitleText({ lessonData, checks }) {
 }
 
 // How Vocabulary lessons are made, as the learner set it in the Daily lessons dialog
-function vocabularyDetail(type, preferences) {
-  if (type !== "three_words_lesson" || !preferences?.audio_lesson_words) return null;
-  const priority = preferences.audio_lesson_word_priority === "due" ? "scheduled" : "struggling";
-  return `${preferences.audio_lesson_words} words, priority to ${priority} ones`;
-}
-
 // Design-B "episode card" header: the title (with one ✓ per listen), and no
 // topic chip: the title already says what the lesson is about, and a chip made
 // two subjects on one screen (this lesson's and the Next lesson row's), which
@@ -103,41 +92,30 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
 export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onScheduleChange, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
-  const { userPreferences } = useContext(UserContext);
-
-  // Under the player: the saved lesson type and subject (nextLesson), not this
-  // lesson's topic, with a way to change them (the Lesson type dialog), and
-  // under it two quiet links: when lessons come (ScheduleLink) and how they
-  // are said (PaceLink). Before this lesson is finished the row is the
-  // setting, "Lesson type" over the subject. Once it is finished, the next
-  // lesson is what matters: the card gets its orange border and the row says
-  // when it comes (the API's next_lesson_date). With daily lessons off nothing
-  // comes by itself, so then it stays quiet.
-  const dailyOn = lessonData.subscription_status !== "off";
+  // Under the player: the lesson settings (LessonSettings). The first row is
+  // the saved lesson type and subject (nextLesson), not this lesson's topic.
+  // Once this lesson is finished, the next one is what matters: the card gets
+  // its orange border and says when it comes (the API's next_lesson_date).
+  // With daily lessons off nothing comes by itself, so then it stays quiet.
+  // Not set up (a lesson made with "Generate now") counts as off: nothing
+  // comes by itself. The Schedule row says "Off" then, and "Every day" sets them
+  // up (onScheduleChange, TodayAudio's changeSchedule).
+  const dailyOn = !["off", "not_subscribed"].includes(lessonData.subscription_status);
   const done = dailyOn && !!lessonData.is_completed;
-  // Set up, on or off: then there is a schedule to show
-  const subscribed = ["active", "off"].includes(lessonData.subscription_status) && !!onScheduleChange;
   const footer = (
     <FooterWrapper>
       {nextLesson && (
-        <LessonSettingsCard $done={done}>
-          <NextLessonRow
-            type={nextLesson.type}
-            subject={nextLesson.subject}
-            a0={nextLesson.a0}
-            done={done}
-            quiet={!done}
-            inCard
-            nextDate={lessonData.next_lesson_date}
-            detail={vocabularyDetail(nextLesson.type, userPreferences)}
-            onClick={onChangeTopic}
-          />
-        </LessonSettingsCard>
+        <LessonSettings
+          type={nextLesson.type}
+          subject={nextLesson.subject}
+          a0={nextLesson.a0}
+          onChangeType={onChangeTopic}
+          api={playbackProps.api}
+          schedule={onScheduleChange ? { on: dailyOn, onChange: onScheduleChange } : null}
+          done={done}
+          nextDate={lessonData.next_lesson_date}
+        />
       )}
-      <QuietLinks style={{ marginTop: "18px" }}>
-        {subscribed && <ScheduleLink on={dailyOn} onChange={onScheduleChange} />}
-        <PaceLink api={playbackProps.api} />
-      </QuietLinks>
     </FooterWrapper>
   );
 

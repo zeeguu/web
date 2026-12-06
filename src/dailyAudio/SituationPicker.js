@@ -1,40 +1,38 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import ClearableInput from "../components/ClearableInput";
-import { SelectablePill } from "./SuggestionSelector.sc";
 import { zeeguuOrange } from "../components/colors";
 import { A0_SITUATIONS, lessonsIn, sameSituation } from "./a0Situations";
 import { MAX_SUGGESTION_LENGTH } from "./suggestionTypes";
 import SituationList from "./SituationList";
 import { RemovedLine } from "./SituationList.sc";
-import { findRow, situationLabel, situationRows } from "./situationRows";
+import { findRow, rowHas, situationLabel, situationRows } from "./situationRows";
 
 // The learner picks the situation their lessons are about. Only where the
 // situations come from, and how they are shown, differs:
-//   - At A0, pills from the curated list (a0Situations.js, ordered the way a
-//     newcomer needs them): their current situation, what the API suggested
-//     after their latest lesson, then the next ones they have not had yet, a
-//     recommendation, not a sample. Each pill says how many lessons they have
-//     had in it. "More situations" shows them all, "Type your own" a field.
-//   - Above A0, their own, which are sentences. The dialog shows the current
-//     one whole and "Choose another situation ›", which opens a screen
-//     listing them (SituationList, rows from situationRows.js): "+ New
-//     situation", then "Suggested for you" (what the API suggested after the
-//     latest situation lesson, DailyAudioLesson.next_situations), then
-//     "Yours" (the situations they had lessons in, most recent first), each
-//     whole. Picking one goes back to the dialog with it. A row of theirs has
-//     a ✕ to remove it (hide_audio_lesson_situation), with an Undo.
+//   - At A0, rows from the curated list (a0Situations.js, ordered the way a
+//     newcomer needs them), in the same list as above A0 (SituationList):
+//     their current situation, what the API suggested after their latest
+//     lesson, then the next ones they have not had yet, a recommendation, not
+//     a sample. Each row says how many lessons they have had in it. "More
+//     situations" shows them all, "New situation" a field.
+//   - Above A0, their own, which are sentences. The dialog opens on the
+//     current one in a field, to change a word of it or clear it and write
+//     another; under it "Suggested for you" (what the API suggested after the
+//     latest situation lesson, DailyAudioLesson.next_situations), and "Your
+//     situations (N) ›", a screen listing theirs (SituationList, rows from
+//     situationRows.js), most recent first, each whole. Picking one there
+//     goes back with it. A row of theirs has a ✕ to remove it
+//     (hide_audio_lesson_situation), with an Undo. With onChoose, picking a
+//     row saves it at once (see DailyLessonSettingsDialog).
+// Topics above A0 the same way (kind "topic"): the current one in the field,
+// suggestions, and "Past topics (N) ›". What is suggested is the caller's
+// (SuggestionSelector: the API's, else starterSubjects.js).
 // A saved situation that is none of the others (typed by the learner) is
 // shown too. With nothing to pick from (above A0, before any situation
 // lesson) the text field is all there is.
 
 const RECOMMENDED = 3;
-
-const Pills = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-`;
 
 const Links = styled.div`
   display: flex;
@@ -53,44 +51,14 @@ const LinkButton = styled.button`
   cursor: pointer;
 `;
 
-// Above A0, in the dialog: the situation the lessons are about, whole
-const CurrentSituation = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-`;
-
-const CurrentName = styled.p`
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.35;
-  color: var(--text-primary);
-`;
-
-const NoneChosen = styled.p`
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+// The field under the suggestions, when nothing is saved yet
+const FieldBelow = styled.div`
+  margin-top: 0.8rem;
 `;
 
 // The screen listing them
 const ListHeader = styled.div`
   margin-bottom: 0.6rem;
-`;
-
-const NewSituation = styled.button`
-  width: 100%;
-  padding: 0.65rem 0.8rem;
-  border: 1.5px dashed var(--border-color);
-  border-radius: 10px;
-  background: none;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
-  color: var(--orange-text);
-  cursor: pointer;
 `;
 
 const GroupLabel = styled.div`
@@ -100,11 +68,6 @@ const GroupLabel = styled.div`
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-`;
-
-const Count = styled.span`
-  font-weight: 400;
-  opacity: 0.7;
 `;
 
 const unique = (choices) =>
@@ -130,26 +93,28 @@ export function suggestedA0Situations(suggested) {
   return (suggested || []).filter(Boolean).map((s) => find(A0_SITUATIONS, s) || { label: s, value: s });
 }
 
-function SituationPill({ emoji, label, lessons, selected, onClick }) {
-  return (
-    <SelectablePill
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      $selected={selected}
-      title={lessons ? `${lessons} ${lessons === 1 ? "lesson" : "lessons"} so far` : "New"}
-      onClick={onClick}
-    >
-      {emoji && <span aria-hidden="true">{emoji} </span>}
-      {label}
-      {lessons > 0 && <Count> · {lessons}</Count>}
-    </SelectablePill>
-  );
-}
+// A0: a situation from the beginner list (or the learner's own, ✏️) as a row
+// of the same list as above A0, its emoji before its name
+const a0Row = ({ emoji, label, value }, situations) => ({
+  label: emoji ? `${emoji} ${label}` : situationLabel(label),
+  value,
+  values: [value],
+  lessons: lessonsIn(value, situations),
+});
 
 const key = (text) => (text || "").trim().toLowerCase();
 
-export default function SituationPicker({ api, language, a0, suggested, subject, setSubject, placeholder }) {
+export default function SituationPicker({
+  api,
+  language,
+  a0,
+  suggested,
+  subject,
+  setSubject,
+  placeholder,
+  onChoose,
+  kind = "situation",
+}) {
   // null until loaded: the list depends on it, and rows that move under the
   // learner's finger once it arrives would be worse than a moment's wait.
   const [situations, setSituations] = useState(null);
@@ -163,7 +128,7 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
   // The saved situation, fixed for the life of the dialog: tapping another one
   // must not reshuffle the list.
   const [saved] = useState(() => (subject || "").trim() || null);
-  // Above A0: on the screen that lists the situations ("Choose another")
+  // Above A0: on the screen that lists the learner's own ("Past situations")
   const [choosing, setChoosing] = useState(false);
   // Above A0: removing situations (✕ on the list). removed: the wordings
   // removed in this dialog (key()), lastRemoved: the row "Undo" brings back.
@@ -224,7 +189,8 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
   );
 
   if (!a0) {
-    const allRows = situationRows(suggested, situations);
+    const allRows = situationRows(suggested, situations, kind);
+    const pastLabel = kind === "topic" ? "Past topics" : "Past situations";
     const isRemoved = (value) => removed.has(key(value));
     const rows = allRows.filter((row) => !row.values.some(isRemoved));
     // The saved situation when it is none of the rows (typed by the learner)
@@ -236,21 +202,59 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
     // From what was there when the dialog opened: removing the last one
     // leaves an empty list, not a text field that takes over.
     if (allRows.length === 0 && !customRow && removed.size === 0) return input;
-    if (typing) return typingView;
+    // Picking a row is the choice. With onChoose (changing daily lessons
+    // already set up) it is saved at once and the dialog closes, as the Pace
+    // and the Schedule do; else it is selected, for the dialog's button.
+    const pick = (row) => {
+      setLastRemoved(null);
+      setChoosing(false);
+      if (onChoose) return onChoose(row.value);
+      if (!row.values.some((v) => sameSituation(v, subject))) setSubject(row.value);
+    };
 
-    // The dialog shows the situation the lessons are about, whole, and a way
-    // to another: the learner's situations are sentences, and a list of them
-    // made the dialog a wall. The list is a screen of its own (choosing).
+    const suggestedRows = list.filter((row) => row.suggested && !rowHas(row, saved));
+    // A typed one without lessons yet is in the field, not in the past ones
+    const ownRows = list.filter((row) => !row.suggested && (row !== customRow || row.lessons > 0));
+
+    // The dialog opens on the situation the lessons are about, in a field:
+    // changing a word of it is the most common change, and clearing it is how
+    // to write a new one. Under it what the API suggests, then a link to the
+    // learner's own: going back to an old one is rarer, and listed here they
+    // made the dialog a wall that grew with every situation.
     if (!choosing) {
-      const chosen = findRow(list, subject);
-      const name = chosen ? chosen.label : (subject || "").trim() ? situationLabel(subject) : null;
+      // With a saved one, the field is on top, to change a word of it. With
+      // none (a first time, or coming from another type), picking is the easy
+      // way and comes first; the field is the fallback at the bottom, one
+      // line. Decided from what was saved when the dialog opened, so it does
+      // not jump while the learner types or clears it.
+      const fieldFirst = !!saved;
+      const field = (
+        <ClearableInput
+          placeholder={fieldFirst ? placeholder : "Or write your own…"}
+          maxLength={MAX_SUGGESTION_LENGTH}
+          value={subject}
+          onChange={(e) => setSubject(e.target.value.replace(/\n/g, " "))}
+          onClear={() => setSubject("")}
+        />
+      );
       return (
-        <CurrentSituation>
-          {name ? <CurrentName>{name}</CurrentName> : <NoneChosen>No situation chosen yet</NoneChosen>}
-          <LinkButton type="button" onClick={() => setChoosing(true)}>
-            {name ? "Choose another situation ›" : "Choose a situation ›"}
-          </LinkButton>
-        </CurrentSituation>
+        <div>
+          {fieldFirst && field}
+          {suggestedRows.length > 0 && (
+            <>
+              <GroupLabel>Suggested for you</GroupLabel>
+              <SituationList rows={suggestedRows} subject={subject} onPick={pick} label="Suggested for you" />
+            </>
+          )}
+          {!fieldFirst && <FieldBelow>{field}</FieldBelow>}
+          {ownRows.length > 0 && (
+            <Links>
+              <LinkButton type="button" onClick={() => setChoosing(true)}>
+                {pastLabel} ({ownRows.length}) ›
+              </LinkButton>
+            </Links>
+          )}
+        </div>
       );
     }
 
@@ -274,7 +278,7 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
       if (removal.wasSelected) setSubject("");
       setLastRemoved(removal);
       row.values.forEach((v) =>
-        api.hideAudioLessonSituation(language, v, null, () => {
+        api.hideAudioLessonSubject(language, kind, v, null, () => {
           putBack(removal);
           setLastRemoved(null);
         }),
@@ -283,20 +287,11 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
 
     const undo = () => {
       putBack(lastRemoved);
-      lastRemoved.row.values.forEach((v) => api.unhideAudioLessonSituation(language, v));
+      lastRemoved.row.values.forEach((v) => api.unhideAudioLessonSubject(language, kind, v));
       setLastRemoved(null);
     };
 
-    // Picking one is the choice: back to the dialog with it
-    const pick = (row) => {
-      if (!row.values.some((v) => sameSituation(v, subject))) setSubject(row.value);
-      setLastRemoved(null);
-      setChoosing(false);
-    };
-
-    const suggestedRows = list.filter((row) => row.suggested);
-    const ownRows = list.filter((row) => !row.suggested);
-
+    // The learner's own, all of them, where they can also remove one
     return (
       <div>
         <ListHeader>
@@ -304,26 +299,10 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
             ‹ Back
           </LinkButton>
         </ListHeader>
-        <NewSituation
-          type="button"
-          onClick={() => {
-            setPrevious(subject);
-            setSubject(draft);
-            setTyping(true);
-          }}
-        >
-          + New situation
-        </NewSituation>
-        {suggestedRows.length > 0 && (
-          <>
-            <GroupLabel>Suggested for you</GroupLabel>
-            <SituationList rows={suggestedRows} subject={subject} onPick={pick} label="Suggested for you" />
-          </>
-        )}
         {ownRows.length > 0 && (
           <>
-            <GroupLabel>Yours</GroupLabel>
-            <SituationList rows={ownRows} subject={subject} onPick={pick} onRemove={remove} label="Yours" />
+            <GroupLabel>{pastLabel}</GroupLabel>
+            <SituationList rows={ownRows} subject={subject} onPick={pick} onRemove={remove} label={pastLabel} />
           </>
         )}
         {lastRemoved && (
@@ -355,27 +334,14 @@ export default function SituationPicker({ api, language, a0, suggested, subject,
 
   return (
     <div>
-      <Pills role="radiogroup" aria-label="Situation">
-        {custom && (
-          <SituationPill
-            emoji="✏️"
-            label={custom}
-            lessons={lessonsIn(custom, situations)}
-            selected={isCustom}
-            onClick={() => setSubject(custom)}
-          />
-        )}
-        {shown.map(({ emoji, label, value }) => (
-          <SituationPill
-            key={value}
-            emoji={emoji}
-            label={label}
-            lessons={lessonsIn(value, situations)}
-            selected={sameSituation(subject, value)}
-            onClick={() => setSubject(value)}
-          />
-        ))}
-      </Pills>
+      <SituationList
+        rows={[
+          ...(custom ? [a0Row({ emoji: "✏️", label: custom, value: custom }, situations)] : []),
+          ...shown.map((choice) => a0Row(choice, situations)),
+        ]}
+        subject={subject}
+        onPick={(row) => (onChoose ? onChoose(row.value) : setSubject(row.value))}
+      />
       <Links>
         {!expanded && all.length > shown.length && (
           <LinkButton type="button" onClick={() => setExpanded(true)}>

@@ -7,7 +7,6 @@
   "src/components/Banners.sc.js",
   "src/components/CefrLevelSelector.js",
   "src/components/ChoiceButton.sc.js",
-  "src/components/ClearableInput.js",
   "src/components/CloseIconButton.js",
   "src/components/CollapsablePanel.js",
   "src/components/ColumnWidth.sc.js",

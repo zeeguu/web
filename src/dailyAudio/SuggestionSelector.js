@@ -1,6 +1,7 @@
 import React from "react";
 import ClearableInput from "../components/ClearableInput";
 import SituationPicker from "./SituationPicker";
+import { suggestionsFor } from "./starterSubjects";
 import { MAX_SUGGESTION_LENGTH, SUGGESTION_TYPES } from "./suggestionTypes";
 import { zeeguuOrange } from "../components/colors";
 import { SuggestionWrapper, PillRow, SelectablePill, DescriptionText, InputArea } from "./SuggestionSelector.sc";
@@ -23,7 +24,7 @@ export const backendToPill = (lessonType) =>
  * state and is responsible for persistence — this component just renders the
  * pills + description + input and reports changes upward. A situation is
  * picked with SituationPicker, at every level (situationPicker: its api,
- * language, a0 and suggested).
+ * language, a0 and suggested), and so is a topic (its past ones).
  */
 export default function SuggestionSelector({
   suggestionType,
@@ -84,12 +85,22 @@ export default function SuggestionSelector({
             </small>
           )}
         </>
-      ) : suggestionType === "situation" && situationPicker ? (
+      ) : (suggestionType === "situation" || suggestionType === "topic") && situationPicker ? (
+        // Topics in the same picker. Above A0 the suggestions are the API's,
+        // else fixed starters (starterSubjects.js); A0 has its own list.
         <SituationPicker
+          key={suggestionType}
           {...situationPicker}
+          kind={suggestionType}
+          a0={suggestionType === "situation" && situationPicker.a0}
+          suggested={
+            suggestionType === "situation" && situationPicker.a0
+              ? situationPicker.suggested
+              : suggestionsFor(suggestionType, situationPicker.suggested)
+          }
           subject={suggestion}
           setSubject={setSuggestion}
-          placeholder={placeholder || SUGGESTION_TYPES.situation.placeholder}
+          placeholder={placeholder || SUGGESTION_TYPES[suggestionType].placeholder}
         />
       ) : (
         <InputArea>

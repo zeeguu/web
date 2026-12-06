@@ -4,15 +4,31 @@ import SettingsDialog from "./SettingsDialog";
 import { savePreferences } from "../utils/preferences/savePreferences";
 import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from "./SuggestionSelector.sc";
 
-// The pace of the audio lessons, opened from the Listen page (PaceLink) as
-// the Schedule and the Lesson type are: an overlay, not a page to go to. The
-// same settings as the Pace page (Settings > Pace), each step a pill with the
-// API's short label ("5–10", "Twice"; the unit in the heading, so the five
+// The pace of the audio lessons, opened from the Listen page (LessonSettings) as
+// the Schedule and the Lesson type are: an overlay, not a page to go to, and
+// the only place to set them. Each step a pill with the API's short label ("5–10", "Twice"; the unit in the heading, so the five
 // fit on a phone's line), and under them what the setting does. A tap saves
 // at once.
 //
 // settings: GET audio_lesson_settings; setSettings: to show a change at once
-// (the link shows it too).
+// (the Pace row shows it too).
+
+// The label of the step in effect, as GET audio_lesson_settings names it
+// ("5–10 seconds", "each answer said twice")
+const chosenLabel = (setting) => setting?.choices?.find((choice) => choice.value === setting.value)?.label;
+
+// The pace in a few words, for the Pace row: "5–10 s to answer, said twice".
+// Short enough for a phone: seconds as "s", and above A0 only how often the
+// answer is said. At A0 the repetition is how often new words come back, too
+// long to fit, so only the time to answer. null before the settings load.
+export function paceValue(settings) {
+  const answerTime = chosenLabel(settings?.answer_time);
+  if (!answerTime) return null;
+  const parts = [`${answerTime.replace(" seconds", " s")} to answer`];
+  const said = !settings.a0 && /said .+$/.exec(chosenLabel(settings.repetition) || "");
+  if (said) parts.push(said[0]);
+  return parts.join(", ");
+}
 
 // api: lesson_tuning.LESSON_MINUTES_CHOICES; A0 only
 const LESSON_MINUTES = ["5", "10", "15", "20", "25"];

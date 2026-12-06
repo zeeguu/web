@@ -35,9 +35,18 @@ const CloseRow = styled.div`
   margin-top: 24px;
 `;
 
+// On opening, the dialog itself takes the focus, not its first control: Radix
+// focuses the first button by default, and on iOS that shows a focus ring
+// that reads as a selection (the Vocabulary pill looked chosen when Situation
+// was). Tab still goes to the controls.
+const focusDialog = (event) => {
+  event.preventDefault();
+  event.currentTarget.focus();
+};
+
 export default function SettingsDialog({ title, onDismiss, close = false, children }) {
   return (
-    <Card onDismiss={onDismiss} aria-label={title}>
+    <Card onDismiss={onDismiss} aria-label={title} onOpenAutoFocus={focusDialog}>
       <Title>{title}</Title>
       {children}
       {close && (

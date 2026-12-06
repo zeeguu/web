@@ -11,11 +11,11 @@ const HAD = [
   { raw_suggestion: "a job interview", lesson_type: "situation", lessons: 1 },
 ];
 
-function setup({ a0 = false, situations = HAD, suggested = [], subject = "" } = {}) {
+function setup({ a0 = false, situations = HAD, suggested = [], subject = "", onChoose, kind } = {}) {
   const api = {
     getAudioLessonSituations: vi.fn((language, ok) => ok(situations)),
-    hideAudioLessonSituation: vi.fn(),
-    unhideAudioLessonSituation: vi.fn(),
+    hideAudioLessonSubject: vi.fn(),
+    unhideAudioLessonSubject: vi.fn(),
   };
   let latest = subject;
   function Harness() {
@@ -30,6 +30,8 @@ function setup({ a0 = false, situations = HAD, suggested = [], subject = "" } = 
         subject={value}
         setSubject={setValue}
         placeholder="A situation"
+        onChoose={onChoose}
+        kind={kind}
       />
     );
   }
@@ -39,42 +41,84 @@ function setup({ a0 = false, situations = HAD, suggested = [], subject = "" } = 
 
 const pills = () => screen.queryAllByRole("radio").map((r) => r.textContent);
 
-const openList = () => fireEvent.click(screen.getByText(/^Choose (another|a) situation/));
+const openList = () => fireEvent.click(screen.getByText(/^Past situations/));
+
+function setupChoosing(options) {
+  const onChoose = vi.fn();
+  const result = setup({ ...options, onChoose });
+  return { ...result, onChoose };
+}
 
 describe("SituationPicker above A0, in the dialog", () => {
-  it("shows the current situation whole, and no list", () => {
-    setup({ subject: "at the doctor's" });
-    expect(screen.getByText("At the doctor's")).toBeTruthy();
-    expect(screen.getByText("Choose another situation ›")).toBeTruthy();
-    expect(screen.queryAllByRole("radio")).toEqual([]);
+  const group = (name) => [...screen.getByRole("radiogroup", { name }).querySelectorAll("[role=radio]")].map((r) => r.textContent);
+
+  it("opens on the current situation, in a field to edit", () => {
+    const { subject } = setup({ subject: "at the doctor's" });
+    const field = screen.getByPlaceholderText("A situation");
+    expect(field.value).toBe("at the doctor's");
+    fireEvent.change(field, { target: { value: "at the dentist's" } });
+    expect(subject()).toBe("at the dentist's");
   });
 
-  it("says when none is chosen yet", () => {
-    setup();
-    expect(screen.getByText("No situation chosen yet")).toBeTruthy();
-    expect(screen.getByText("Choose a situation ›")).toBeTruthy();
+  it("shows the suggested ones, and a link to the learner's own with their number, not the list", () => {
+    setup({ suggested: ["at the pharmacy"] });
+    expect(group("Suggested for you")).toEqual(["At the pharmacy"]);
+    expect(screen.getByText("Past situations (2) ›")).toBeTruthy();
+    expect(screen.queryByRole("radiogroup", { name: "Past situations" })).toBeNull();
   });
 
-  it("shows a situation the learner typed and never had", () => {
-    setup({ subject: "returning a parcel" });
-    expect(screen.getByText("Returning a parcel")).toBeTruthy();
+  it("with none saved, puts the suggestions first and the field under them", () => {
+    setup({ suggested: ["at the pharmacy"] });
+    const field = screen.getByPlaceholderText("Or write your own…");
+    const suggestion = screen.getByRole("radio", { name: /At the pharmacy/ });
+    expect(suggestion.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("with one saved, puts the field first, and keeps it there when cleared", () => {
+    setup({ suggested: ["at the pharmacy"], subject: "at the doctor's" });
+    const field = screen.getByPlaceholderText("A situation");
+    fireEvent.change(field, { target: { value: "" } });
+    const suggestion = screen.getByRole("radio", { name: /At the pharmacy/ });
+    expect(screen.getByPlaceholderText("A situation").compareDocumentPosition(suggestion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("does not suggest the situation already chosen", () => {
+    setup({ suggested: ["at the pharmacy", "at the doctor's"], subject: "at the doctor's" });
+    expect(group("Suggested for you")).toEqual(["At the pharmacy"]);
+  });
+
+  it("picks a suggestion with a tap", () => {
+    const { subject } = setup({ suggested: ["at the pharmacy"] });
+    fireEvent.click(screen.getByRole("radio", { name: /At the pharmacy/ }));
+    expect(subject()).toBe("at the pharmacy");
+  });
+
+  it("with onChoose, a tap hands the suggestion over to be saved", () => {
+    const { onChoose } = setupChoosing({ suggested: ["at the pharmacy"] });
+    fireEvent.click(screen.getByRole("radio", { name: /At the pharmacy/ }));
+    expect(onChoose).toHaveBeenCalledWith("at the pharmacy");
+  });
+
+  it("does not count a typed situation without lessons among the past ones", () => {
+    setup({ subject: "talking to a nine year old" });
+    expect(screen.getByText("Past situations (2) ›")).toBeTruthy();
   });
 
   it("with nothing to pick from, is the text field", () => {
     setup({ situations: [] });
     expect(screen.getByPlaceholderText("A situation")).toBeTruthy();
-    expect(screen.queryByText(/Choose/)).toBeNull();
+    expect(screen.queryByText(/Past situations/)).toBeNull();
   });
 });
 
-describe("SituationPicker above A0, choosing another", () => {
+describe("SituationPicker above A0, the learner's situations", () => {
   const group = (name) => [...screen.getByRole("radiogroup", { name }).querySelectorAll("[role=radio]")].map((r) => r.textContent);
 
-  it("lists the suggested ones, then the learner's, most recent first, and no topics", () => {
+  it("lists the learner's, most recent first, and no topics", () => {
     setup({ suggested: ["at the pharmacy"] });
     openList();
-    expect(group("Suggested for you")).toEqual(["At the pharmacy"]);
-    expect(group("Yours")).toEqual(["At the doctor's3 lessons", "A job interview"]);
+    expect(group("Past situations")).toEqual(["At the doctor's3 lessons", "A job interview"]);
+    expect(screen.queryByRole("radiogroup", { name: "Suggested for you" })).toBeNull();
   });
 
   it("checks the current one, also when saved in another wording merged into its row", () => {
@@ -86,7 +130,7 @@ describe("SituationPicker above A0, choosing another", () => {
       subject: "ordering coffee",
     });
     openList();
-    expect(group("Yours")).toEqual(["Ordering a coffee13 lessons"]);
+    expect(group("Past situations")).toEqual(["Ordering a coffee13 lessons"]);
     expect(screen.getByRole("radio").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -95,7 +139,14 @@ describe("SituationPicker above A0, choosing another", () => {
     openList();
     fireEvent.click(screen.getByRole("radio", { name: /At the doctor's/ }));
     expect(subject()).toBe("at the doctor's");
-    expect(screen.getByText("Choose another situation ›")).toBeTruthy();
+    expect(screen.getByRole("textbox").value).toBe("at the doctor's");
+  });
+
+  it("with onChoose, a tap hands it over to be saved", () => {
+    const { onChoose } = setupChoosing();
+    openList();
+    fireEvent.click(screen.getByRole("radio", { name: /A job interview/ }));
+    expect(onChoose).toHaveBeenCalledWith("a job interview");
   });
 
   it("goes back without changing anything", () => {
@@ -103,16 +154,7 @@ describe("SituationPicker above A0, choosing another", () => {
     openList();
     fireEvent.click(screen.getByText("‹ Back"));
     expect(subject()).toBe("a job interview");
-    expect(screen.getByText("A job interview")).toBeTruthy();
-  });
-
-  it("types a new one, and goes back to the list", () => {
-    setup({ subject: "at the doctor's" });
-    openList();
-    fireEvent.click(screen.getByText("+ New situation"));
-    expect(screen.getByPlaceholderText("A situation")).toBeTruthy();
-    fireEvent.click(screen.getByText("← Back to the list"));
-    expect(screen.getByRole("radio", { name: /At the doctor's/ }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByPlaceholderText("A situation").value).toBe("a job interview");
   });
 });
 
@@ -134,7 +176,7 @@ describe("SituationPicker above A0, removing situations", () => {
     openList();
     remove("A job interview");
     expect(rows()).toEqual(["At the doctor's3 lessons"]);
-    expect(api.hideAudioLessonSituation).toHaveBeenCalledWith("da", "a job interview", null, expect.any(Function));
+    expect(api.hideAudioLessonSubject).toHaveBeenCalledWith("da", "situation", "a job interview", null, expect.any(Function));
     expect(screen.getByRole("status").textContent).toContain("Removed");
   });
 
@@ -147,7 +189,7 @@ describe("SituationPicker above A0, removing situations", () => {
     });
     openList();
     remove("Ordering a coffee");
-    expect(api.hideAudioLessonSituation.mock.calls.map((c) => c[1])).toEqual(["Ordering a coffee", "ordering coffee"]);
+    expect(api.hideAudioLessonSubject.mock.calls.map((c) => c[2])).toEqual(["Ordering a coffee", "ordering coffee"]);
   });
 
   it("brings it back with Undo", () => {
@@ -156,7 +198,7 @@ describe("SituationPicker above A0, removing situations", () => {
     remove("A job interview");
     fireEvent.click(screen.getByText("Undo"));
     expect(rows()).toEqual(["At the doctor's3 lessons", "A job interview"]);
-    expect(api.unhideAudioLessonSituation).toHaveBeenCalledWith("da", "a job interview");
+    expect(api.unhideAudioLessonSubject).toHaveBeenCalledWith("da", "situation", "a job interview");
     expect(screen.queryByRole("status")).toBeNull();
   });
 
@@ -171,7 +213,7 @@ describe("SituationPicker above A0, removing situations", () => {
 
   it("puts a row back when the API could not hide it", () => {
     const { api } = setup();
-    api.hideAudioLessonSituation.mockImplementation((language, raw, ok, onError) => onError());
+    api.hideAudioLessonSubject.mockImplementation((language, type, raw, ok, onError) => onError());
     openList();
     remove("A job interview");
     expect(rows()).toContain("A job interview");
@@ -187,15 +229,33 @@ describe("SituationPicker above A0, removing situations", () => {
   });
 });
 
+describe("SituationPicker for topics", () => {
+  it("opens on the current topic, and lists only past topics", () => {
+    setup({ kind: "topic", subject: "football", suggested: ["Cooking"] });
+    expect(screen.getByPlaceholderText("A situation").value).toBe("football");
+    expect(screen.getByRole("radio", { name: /Cooking/ })).toBeTruthy();
+    fireEvent.click(screen.getByText("Past topics (1) ›"));
+    const rows = [...screen.getByRole("radiogroup", { name: "Past topics" }).querySelectorAll("[role=radio]")];
+    expect(rows.map((r) => r.textContent)).toEqual(["Football2 lessons"]);
+  });
+
+  it("removes a past topic as a topic: a situation with the same wording stays", () => {
+    const { api } = setup({ kind: "topic" });
+    fireEvent.click(screen.getByText("Past topics (1) ›"));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Football" }));
+    expect(api.hideAudioLessonSubject).toHaveBeenCalledWith("da", "topic", "football", null, expect.any(Function));
+  });
+});
+
 describe("SituationPicker at A0", () => {
   it("offers what the API suggested first, then the beginner list, not the learner's own", () => {
     setup({ a0: true, suggested: ["paying at the café"] });
-    expect(pills()[0]).toBe("paying at the café");
+    expect(pills()[0]).toBe("Paying at the café");
     expect(pills().some((p) => p.includes("Hello and introductions"))).toBe(true);
     expect(pills().some((p) => p.includes("doctor"))).toBe(false);
   });
 
-  it("shows a suggestion from the beginner list as its pill, with its emoji", () => {
+  it("shows a suggestion from the beginner list as its row, with its emoji", () => {
     setup({ a0: true, suggested: ["asking the time"] });
     expect(pills()[0]).toBe("🕐 Asking the time");
   });

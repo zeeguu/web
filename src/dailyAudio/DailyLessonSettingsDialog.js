@@ -5,19 +5,8 @@ import { PillRow, SelectablePill, SettingLabel, SettingHint, SettingGroup } from
 import Button from "../pages/_pages_shared/Button.sc";
 import { UserContext } from "../contexts/UserContext";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
+import { CHARACTERS, isCharacter } from "./characters";
 
-// At A0 the learner drills their own role in the dialogue. Who they speak as is
-// theirs to say, never guessed from their name. There is no "either": in
-// languages where the words depend on the speaker's gender (French, Bulgarian…)
-// it made the learner's gender change from one lesson to the next. Stored as the
-// audio_lesson_character user preference; old app versions may still have
-// stored "either", which counts as not chosen. Set here: it is about what the
-// lessons say, not how fast (the Pace page has the length).
-const CHARACTERS = [
-  { value: "man", label: "A man" },
-  { value: "woman", label: "A woman" },
-];
-const isCharacter = (value) => CHARACTERS.some((c) => c.value === value);
 
 // How a Vocabulary lesson is made, as the audio_lesson_words and
 // audio_lesson_word_priority user preferences (api: UserPreference). The API
@@ -202,6 +191,18 @@ export default function DailyLessonSettingsDialog({
   const characterMissing = a0 && savedCharacter !== null && !character;
   const canSave = hasChanges && !characterMissing;
 
+  // Changing daily lessons already set up: a situation or topic picked from a list is
+  // saved at once and the dialog closes, as the Pace and the Schedule do. A
+  // typed one waits for "Save settings". At first setup the button also makes
+  // today's lesson, so there it stays the one way to save; at A0 also while
+  // the learner has not said who they speak as, which is asked here then.
+  // Also until it is known whether daily lessons are on: saving configures
+  // them, which would turn them on if sent without it.
+  const chooseSubject =
+    alreadySubscribed && dailyOn !== null && (!a0 || !!savedCharacter)
+      ? (value) => onSubmit(pillToBackend(pillType), value, false, dailyOn)
+      : undefined;
+
   // First-ever setup generates today's lesson now; reconfiguring an existing
   // subscription only saves — the change applies from the next scheduled lesson
   // (we never regenerate the same day).
@@ -267,7 +268,7 @@ export default function DailyLessonSettingsDialog({
         autoDisabled={autoDisabled}
         types={types}
         placeholder={a0 ? "A situation to get through, e.g. at the post office" : undefined}
-        situationPicker={{ api, language, a0, suggested: suggestedSituations }}
+        situationPicker={{ api, language, a0, suggested: suggestedSituations, onChoose: chooseSubject }}
       />
 
       {pillType === "auto" && vocabulary && (
@@ -291,7 +292,9 @@ export default function DailyLessonSettingsDialog({
         </div>
       )}
 
-      {a0 && savedCharacter !== null && (
+      {/* At A0, only until it is chosen: then it is set once and for all, and
+          changed in Settings > Voices, not offered with every situation */}
+      {a0 && savedCharacter === "" && (
         <SettingGroup style={{ marginTop: "20px" }}>
           <SettingLabel id="character-label">In the dialogues you speak as</SettingLabel>
           {!character && <SettingHint>Choose one: in many languages the words you say depend on it.</SettingHint>}

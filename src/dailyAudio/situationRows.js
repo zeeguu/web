@@ -29,14 +29,15 @@ export function lessonCountText(lessons) {
 }
 
 // suggested: the API's names (next_situations); situations: GET
-// audio_lesson_situations, most recent first. Topics are left out, and so is
-// everything from an API without lesson_type, whose list mixes them in. A
+// audio_lesson_situations, most recent first. Only those of lessonType
+// ("situation", or "topic" for the topic picker) are kept, so nothing from an
+// API without lesson_type, whose list mixes them. A
 // lesson stored without the learner's wording goes by the canonical one.
-export function situationRows(suggested, situations) {
+export function situationRows(suggested, situations, lessonType = "situation") {
   const entries = [
     ...(suggested || []).filter(Boolean).map((s) => ({ value: s, canonical: null, lessons: 0, suggested: true })),
     ...(situations || [])
-      .filter((s) => s.lesson_type === "situation")
+      .filter((s) => s.lesson_type === lessonType)
       .map((s) => ({
         value: s.raw_suggestion || s.canonical_suggestion,
         canonical: s.canonical_suggestion,

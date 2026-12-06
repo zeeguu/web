@@ -308,14 +308,18 @@ Zeeguu_API.prototype.getAudioLessonSituations = function (language, callback, on
   this._getJSON(`audio_lesson_situations${params}`, callback, { onError });
 };
 
-// Removes a situation from the learner's situation picker (and Undo puts it
-// back). Their lessons in it stay in Past Lessons.
-Zeeguu_API.prototype.hideAudioLessonSituation = function (language, rawSuggestion, callback, onError) {
-  return this._postJSON("hide_audio_lesson_situation", { language, raw_suggestion: rawSuggestion }, callback, onError);
+// Removes a situation or topic from the learner's past ones (and Undo puts it
+// back), from its own list only: removing the topic "Travel" leaves the
+// situation "Travel". Their lessons in it stay in Past Lessons.
+// lessonType: "situation" | "topic"
+Zeeguu_API.prototype.hideAudioLessonSubject = function (language, lessonType, rawSuggestion, callback, onError) {
+  const body = { language, lesson_type: lessonType, raw_suggestion: rawSuggestion };
+  return this._postJSON("hide_audio_lesson_subject", body, callback, onError);
 };
 
-Zeeguu_API.prototype.unhideAudioLessonSituation = function (language, rawSuggestion, callback, onError) {
-  return this._postJSON("unhide_audio_lesson_situation", { language, raw_suggestion: rawSuggestion }, callback, onError);
+Zeeguu_API.prototype.unhideAudioLessonSubject = function (language, lessonType, rawSuggestion, callback, onError) {
+  const body = { language, lesson_type: lessonType, raw_suggestion: rawSuggestion };
+  return this._postJSON("unhide_audio_lesson_subject", body, callback, onError);
 };
 
 Zeeguu_API.prototype.checkDailyLessonFeasibility = function (callback, onError) {
@@ -326,7 +330,7 @@ Zeeguu_API.prototype.getAudioLessonGenerationProgress = function (callback, onEr
   this._getJSON("audio_lesson_generation_progress", (data) => callback(data.progress), { onError });
 };
 
-// How the learner's audio lessons are said, for the Pace page and its link:
+// How the learner's audio lessons are said, for the Pace row and its dialog:
 // {a0, answer_time: {value, choices: [{value, label}]}, repetition: {...}},
 // labeled at the learner's level ("5–10 seconds", "each answer said twice").
 // Saved with saveUserPreferences under the same keys.
