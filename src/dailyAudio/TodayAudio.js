@@ -15,6 +15,8 @@ import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
 import LessonSettings from "./LessonSettings";
+import RoleDialog from "./RoleDialog";
+import { isCharacter } from "./characters";
 import { wordsAsTile, shortDate } from "./audioUtils";
 
 // Shown rotating during the backend phases that don't emit sub-step
@@ -34,7 +36,7 @@ const PLACEHOLDER_ROTATION_MS = 2500;
 
 export default function TodayAudio() {
   const api = useContext(APIContext);
-  const { userDetails, setUserDetails } = useContext(UserContext);
+  const { userDetails, setUserDetails, userPreferences, setUserPreferences } = useContext(UserContext);
   const lang = userDetails?.learned_language || "";
 
   const { dailyType, dailySuggestion, prefLoaded, isConfigured, saveDailyLesson } = useDailyLessonPreference(api, lang);
@@ -54,6 +56,7 @@ export default function TodayAudio() {
   // failure for "you haven't set up daily lessons yet" and show the setup screen.
   const [connectionError, setConnectionError] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [askingRole, setAskingRole] = useState(false);
   const [currentPlaybackTime, setCurrentPlaybackTime] = useState(0);
 
   // Daily-subscription state for this language (status / awaiting-engagement /
@@ -375,6 +378,33 @@ export default function TodayAudio() {
   const pillSubject = dailyType === "three_words_lesson" ? null : currentSubject;
   const a0 = isA0Learner(userDetails);
 
+  // "Generate now". At A0 the learner has a part in the dialogue, so who they
+  // speak as is asked first if they never said it: the Lesson type dialog asks
+  // it, but they may have set up daily lessons before it did. The preferences
+  // in the context may not be loaded yet, so then the API is asked; if it
+  // cannot answer, the lesson is made anyway (the API keeps the role of their
+  // latest lesson).
+  function generateNow() {
+    const generate = () => startGeneration(dailyType, dailySuggestion);
+    if (!a0 || isCharacter(userPreferences?.audio_lesson_character)) return generate();
+    api.getUserPreferences().then(
+      (preferences) => (isCharacter(preferences?.audio_lesson_character) ? generate() : setAskingRole(true)),
+      generate,
+    );
+  }
+
+  const roleDialog = askingRole && (
+    <RoleDialog
+      api={api}
+      onChosen={(character) => {
+        setUserPreferences?.((current) => (current ? { ...current, audio_lesson_character: character } : current));
+        setAskingRole(false);
+        startGeneration(dailyType, dailySuggestion);
+      }}
+      onDismiss={() => setAskingRole(false)}
+    />
+  );
+
   const settingsDialog = settingsOpen && (
     <DailyLessonSettingsDialog
       api={api}
@@ -569,7 +599,7 @@ export default function TodayAudio() {
     // make one whenever they want, so that is the main button here.
     heading = "Daily lessons are off";
     primaryLabel = "Generate now";
-    primaryAction = () => startGeneration(dailyType, dailySuggestion);
+    primaryAction = generateNow;
     secondaryLabel = "Turn daily lessons back on";
     secondaryAction = turnOnDailyLessons;
   } else if (subStatus === "active") {
@@ -580,7 +610,7 @@ export default function TodayAudio() {
     // promise a date.
     heading = "No lesson yet today";
     primaryLabel = "Generate now";
-    primaryAction = () => startGeneration(dailyType, dailySuggestion);
+    primaryAction = generateNow;
   } else {
     // not subscribed — first-run setup
     heading = "A new lesson, daily";
@@ -642,6 +672,7 @@ export default function TodayAudio() {
         )}
       </div>
       {settingsDialog}
+      {roleDialog}
     </>
   );
 }
