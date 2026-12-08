@@ -12,6 +12,11 @@ import Button from "../../_pages_shared/Button.sc";
 import InputField from "../../../components/InputField";
 import FullWidthErrorMsg from "../../../components/FullWidthErrorMsg.sc";
 import SettingsPageHeader from "../SharedComponents/SettingsPageHeader";
+import strings from "../../../i18n/definitions";
+import useFormField from "../../../hooks/useFormField";
+import validateRules from "../../../assorted/validateRules";
+import { MinimumLengthValidator, NonEmptyValidator } from "../../../utils/ValidatorRule/Validator";
+import { MIN_PASSWORD_LENGTH } from "../../../appConstants";
 
 // The current password proves it's you, so no code by email is needed: some
 // school mail servers never deliver our codes. Someone who has forgotten the
@@ -23,7 +28,10 @@ export default function ChangePassword() {
   const from = useLocation().state?.from;
 
   const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const [newPassword, setNewPassword, validateNewPassword, isNewPasswordValid, newPasswordMsg] = useFormField("", [
+    NonEmptyValidator("You must provide a new password."),
+    MinimumLengthValidator(MIN_PASSWORD_LENGTH, strings.formatString(strings.passwordMustBeMsg, MIN_PASSWORD_LENGTH)),
+  ]);
   const [errorMessage, setErrorMessage] = useState("");
   const [isBusy, setIsBusy] = useState(false);
 
@@ -34,10 +42,11 @@ export default function ChangePassword() {
   function change(e) {
     e.preventDefault();
     setErrorMessage("");
-    if (!currentPassword || !newPassword) {
-      setErrorMessage("Please enter your current and your new password.");
+    if (!currentPassword) {
+      setErrorMessage("Please enter your current password.");
       return;
     }
+    if (!validateRules([validateNewPassword])) return;
     setIsBusy(true);
     api.changePassword(
       currentPassword,
@@ -45,7 +54,8 @@ export default function ChangePassword() {
       () => history.push("/account_settings/profile_details", { passwordChanged: true, from }),
       (error) => {
         setIsBusy(false);
-        setErrorMessage(error || "Something went wrong. Please try again.");
+        // A network failure arrives as an Error object, not a message.
+        setErrorMessage(typeof error === "string" && error ? error : "Something went wrong. Please try again.");
       },
     );
   }
@@ -76,12 +86,15 @@ export default function ChangePassword() {
             />
             <InputField
               type={"password"}
-              label={"New password"}
+              label={strings.newPassword}
               id={"new-password"}
               name={"new-password"}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               autoComplete={"new-password"}
+              helperText={strings.passwordHelperText}
+              isError={!isNewPasswordValid}
+              errorMessage={newPasswordMsg}
             />
           </FormSection>
           <ButtonContainer className={"adaptive-alignment-horizontal"}>
