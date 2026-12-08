@@ -59,12 +59,6 @@ export default {
 // A new lesson, not started
 export const New = {};
 
-// The "New" pill, quieter: a red tint with red text, in sentence case
-export const NewQuietPill = { args: { newPill: "quiet" } };
-
-// No "New" pill at all: the dot on the Listen tab says a lesson is waiting
-export const NewWithoutPill = { args: { newPill: "none" } };
-
 // Finished: the bar shows the end
 export const Finished = {
   args: {

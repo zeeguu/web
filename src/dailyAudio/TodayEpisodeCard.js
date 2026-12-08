@@ -4,7 +4,7 @@ import { LessonTitle, CompletionCheck, SubtleTextButton } from "./LessonView.sc"
 import { completionChecks } from "./audioUtils";
 import {
   NewPill,
-  DateLineWrapper,
+  NewPillRow,
   FooterWrapper,
   LessonTitleWrapper,
   TitleWord,
@@ -47,10 +47,8 @@ function TitleText({ lessonData, checks }) {
 // two subjects on one screen (this lesson's and the Next lesson row's), which
 // was confusing. No date: the current lesson is the one to finish, whether it
 // came today or yesterday.
-// newPill: "strong" (solid red), "quiet" (tinted) or "none". Being compared
-// in Storybook; the one chosen becomes the only one.
-function EpisodeHeader({ lessonData, currentPlaybackTime, newPill = "strong" }) {
-  // "NEW" only while today's lesson is untouched — it answers "have I started
+function EpisodeHeader({ lessonData, currentPlaybackTime }) {
+  // "New" only while today's lesson is untouched — it answers "have I started
   // this?" and disappears the moment they begin playing. Two signals: the live
   // playback time hides it instantly on first play this session; the stored
   // position (same field the player resumes from) makes it stay gone after a
@@ -58,14 +56,12 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, newPill = "strong" }) 
   const storedSeconds =
     lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
   const playedSeconds = Math.max(storedSeconds, currentPlaybackTime || 0);
-  const showNew = newPill !== "none" && !lessonData.paused && !lessonData.is_completed && playedSeconds === 0;
+  const showNew = !lessonData.paused && !lessonData.is_completed && playedSeconds === 0;
   return (
     <>
-      {showNew && (
-        <DateLineWrapper>
-          <NewPill $quiet={newPill === "quiet"}>New</NewPill>
-        </DateLineWrapper>
-      )}
+      <NewPillRow $hidden={!showNew} aria-hidden={!showNew}>
+        <NewPill>New</NewPill>
+      </NewPillRow>
 
       <LessonTitleWrapper>
         <LessonTitle>
@@ -92,8 +88,7 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, newPill = "strong" }) 
  * injects the Design-B header + footer.
  */
 // onSettingsChanged: after the pace was changed in the settings card
-// newPill: how the "New" pill looks (EpisodeHeader)
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, newPill, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
@@ -136,7 +131,6 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDa
         <EpisodeHeader
           lessonData={lessonData}
           currentPlaybackTime={playbackProps.currentPlaybackTime}
-          newPill={newPill}
         />
       }
       footer={footer}
