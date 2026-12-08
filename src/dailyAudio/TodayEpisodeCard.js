@@ -89,7 +89,8 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, ...playbackProps }) {
+// onSettingsChanged: after the pace was changed in the settings card
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
@@ -118,6 +119,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDa
           onChangeType={onChangeTopic}
           api={playbackProps.api}
           dailyOn={dailyOn}
+          onSettingsChanged={onSettingsChanged}
         />
       )}
       {turnOn}

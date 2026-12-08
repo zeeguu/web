@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
 import { UserContext } from "../contexts/UserContext";
 import SettingsDialog from "./SettingsDialog";
 import { savePreferences } from "../utils/preferences/savePreferences";
@@ -56,9 +56,16 @@ function PaceChoice({ id, label, hint, options, value, onChange }) {
   );
 }
 
-export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
+// onChanged: when the dialog closes after a step was saved, once (the
+// Listen page then says when the change applies)
+export default function PaceDialog({ api, settings, setSettings, onDismiss, onChanged }) {
   const { userPreferences, setUserPreferences } = useContext(UserContext);
   const [error, setError] = useState(false);
+  const saved = useRef(false);
+  const close = () => {
+    onDismiss();
+    if (saved.current) onChanged?.();
+  };
 
   // false when nothing was sent (the preferences are not loaded yet): then
   // the learner is told, rather than shown a step that was not saved
@@ -69,6 +76,7 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
       preferences: userPreferences,
       setUserPreferences,
       changes: { [key]: value },
+      onSaved: () => (saved.current = true),
       onFailed: () => {
         onFailed?.();
         setError(true);
@@ -94,7 +102,7 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss }) {
   const minutes = settings?.a0 && userPreferences?.audio_lesson_minutes;
 
   return (
-    <SettingsDialog title="Pace" onDismiss={onDismiss} close>
+    <SettingsDialog title="Pace" onDismiss={close} close>
       <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
         {answerTimes && (
           <PaceChoice

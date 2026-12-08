@@ -34,7 +34,8 @@ import {
 // type dialog.
 // api: for the pace, which this card loads and saves itself (PaceDialog).
 // dailyOn: whether daily lessons are on, for the heading.
-export default function LessonSettings({ type, subject, a0, onChangeType, api, dailyOn = true, style }) {
+// onSettingsChanged: after the pace was changed and saved (PaceDialog)
+export default function LessonSettings({ type, subject, a0, onChangeType, api, dailyOn = true, onSettingsChanged, style }) {
   const { userPreferences } = useContext(UserContext);
   const [pace, setPace] = useState(null);
   const [paceFailed, setPaceFailed] = useState(false);
@@ -58,7 +59,15 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
           <ValueText>{paceValue(pace) || "…"}</ValueText>
         </Row>
       )}
-      {paceOpen && <PaceDialog api={api} settings={pace} setSettings={setPace} onDismiss={() => setPaceOpen(false)} />}
+      {paceOpen && (
+        <PaceDialog
+          api={api}
+          settings={pace}
+          setSettings={setPace}
+          onDismiss={() => setPaceOpen(false)}
+          onChanged={onSettingsChanged}
+        />
+      )}
     </SettingsCard>
   );
 }
