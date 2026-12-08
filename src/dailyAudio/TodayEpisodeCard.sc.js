@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { zeeguuRed } from "../components/colors";
+import { zeeguuRed, zeeguuRedTransparent } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
 // theme tokens (not hardcoded white) so it renders as a pill in light AND dark.
@@ -38,6 +38,19 @@ export const NewPill = styled.span`
   color: #fff;
   background: ${zeeguuRed};
   line-height: 1.4;
+
+  /* $quiet: a tint with red text, in sentence case, so it does not outshout
+     the Play button. Being compared with the solid one (stories). */
+  ${({ $quiet }) =>
+    $quiet &&
+    `
+    color: var(--tinted-red-text);
+    background: ${zeeguuRedTransparent};
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  `}
 `;
 
 // Date and metadata container
