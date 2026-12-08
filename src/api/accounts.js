@@ -227,3 +227,12 @@ Zeeguu_API.prototype.requestEmailVerification = function (email, onSuccess, onEr
 Zeeguu_API.prototype.completeAccountUpgrade = function (email, code, password, onSuccess, onError) {
   this._post("complete_account_upgrade", qs.stringify({ email, code, password }), onSuccess, onError);
 };
+
+Zeeguu_API.prototype.changePassword = function (currentPassword, newPassword, onSuccess, onError) {
+  this._post(
+    "change_password",
+    qs.stringify({ current_password: currentPassword, new_password: newPassword }),
+    onSuccess,
+    onError,
+  );
+};

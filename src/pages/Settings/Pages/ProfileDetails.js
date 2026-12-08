@@ -150,12 +150,7 @@ export default function ProfileDetails() {
               }
             />
 
-            <Link
-              to={{
-                pathname: "/reset_pass",
-                state: { profileEmail: userDetails.email },
-              }}
-            >
+            <Link to={{ pathname: "/account_settings/change_password", state: { from: redirectPath } }}>
               Change password
             </Link>
           </FormSection>

@@ -10,6 +10,7 @@ import PracticeStyle from "./Pages/PracticeStyle";
 import MyClassrooms from "./Pages/MyClassrooms/MyClassrooms";
 import DeleteAccount from "./Pages/DeleteAccount";
 import ChangeEmail from "./Pages/ChangeEmail";
+import ChangePassword from "./Pages/ChangePassword";
 import ExerciseSchedulingPreferences from "./Pages/ExerciseSchedulingPreferences";
 import ActivityTimer from "./Pages/ActivityTimer";
 import NotificationSettings from "./Pages/NotificationSettings";
@@ -28,6 +29,8 @@ export default function SettingsRouter({ setUser }) {
       <PrivateRoute path="/account_settings/profile_details" setUser={setUser} component={ProfileDetails} />
 
       <PrivateRoute path="/account_settings/change_email" component={ChangeEmail} />
+
+      <PrivateRoute path="/account_settings/change_password" component={ChangePassword} />
 
       <PrivateRoute path="/account_settings/language_settings" setUser={setUser} component={LanguageSettings} />
 
