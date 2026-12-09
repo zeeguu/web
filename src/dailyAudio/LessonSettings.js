@@ -16,15 +16,17 @@ import {
 
 // Under today's lesson, the next lesson: what it is about (Type) and how it is
 // said (Pace), one row each, each opening its own dialog, under the heading
-// "Next lesson". The heading says the rows are about the next lesson, not the
-// one above, whose title they need not match. No day ("· tomorrow"): it said
+// "Daily lesson settings". The heading says the rows are the settings the
+// daily lessons are made with, not a description of the one above, whose
+// title they need not match. No day ("· tomorrow"): it said
 // little and asked for a schedule to back it. With daily lessons off (or
 // never set up) no lesson comes next, so then the heading is "Lesson
 // settings": what Generate now makes, when the learner asks for one. The first row's name stays
 // "Type" whatever the type, its value saying which and what about ("Topic ·
 // Importance of sleep"), so a new type (news) fits too.
 // Whether daily lessons come is not here: a standing setting, it is in
-// Settings > Listening > Daily lessons. A Schedule row ("Every day") over
+// Settings > Listening > Daily lessons (also a quiet link at the bottom of
+// the Listen page, beside Previous days). A Schedule row ("Every day") over
 // "Coming up tomorrow" read as two answers to one question.
 //
 // type, subject, a0: the saved lesson type and what it is about; for Vocabulary, how the lessons are made, from the user preferences
@@ -32,7 +34,8 @@ import {
 // type dialog.
 // api: for the pace, which this card loads and saves itself (PaceDialog).
 // dailyOn: whether daily lessons are on, for the heading.
-export default function LessonSettings({ type, subject, a0, onChangeType, api, dailyOn = true, style }) {
+// onSettingsChanged: after the pace was changed and saved (PaceDialog)
+export default function LessonSettings({ type, subject, a0, onChangeType, api, dailyOn = true, onSettingsChanged, style }) {
   const { userPreferences } = useContext(UserContext);
   const [pace, setPace] = useState(null);
   const [paceFailed, setPaceFailed] = useState(false);
@@ -47,7 +50,7 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
 
   return (
     <SettingsCard style={style} aria-labelledby={headingId}>
-      <CardHeading id={headingId}>{dailyOn ? "Next lesson" : "Lesson settings"}</CardHeading>
+      <CardHeading id={headingId}>{dailyOn ? "Daily lesson settings" : "Lesson settings"}</CardHeading>
       <Row name="Type" onClick={onChangeType}>
         <ValueText>{about === typeName ? typeName : `${typeName} · ${about}`}</ValueText>
       </Row>
@@ -56,7 +59,15 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
           <ValueText>{paceValue(pace) || "…"}</ValueText>
         </Row>
       )}
-      {paceOpen && <PaceDialog api={api} settings={pace} setSettings={setPace} onDismiss={() => setPaceOpen(false)} />}
+      {paceOpen && (
+        <PaceDialog
+          api={api}
+          settings={pace}
+          setSettings={setPace}
+          onDismiss={() => setPaceOpen(false)}
+          onChanged={onSettingsChanged}
+        />
+      )}
     </SettingsCard>
   );
 }

@@ -10,10 +10,11 @@ import useDailyLessonPreference from "../hooks/useDailyLessonPreference";
 import { useIsOffline } from "../contexts/ConnectivityContext";
 import { AUDIO_STATUS, GENERATION_PROGRESS } from "./AudioLessonConstants";
 import TodayEpisodeCard from "./TodayEpisodeCard";
+import SettingsChangedToast from "./SettingsChangedToast";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
 import useLessonGenerationPolling from "./useLessonGenerationPolling";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
-import { SubtleTextButton } from "./LessonView.sc";
+import { SubtleTextButton, BottomLinks } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
 import LessonSettings from "./LessonSettings";
 import RoleDialog from "./RoleDialog";
@@ -84,7 +85,7 @@ export default function TodayAudio() {
   const listeningSession = useListeningSession(lessonData?.lesson_id);
   const words = lessonData?.words || [];
 
-  // Is there anything to show behind the "Past Lessons" link? Asks for one
+  // Is there anything to show behind the "Previous days" link? Asks for one
   // lesson and reads the total. Reset first, so the link doesn't stay up from
   // the previous language while the new request is in flight.
   // A late answer for the previous language is ignored.
@@ -102,14 +103,30 @@ export default function TodayAudio() {
     };
   }, [api, lang]);
 
-  // A quiet link at the bottom of the page, under the lesson settings: the
-  // way into past lessons, now that there is no tab bar. fromListen tells
-  // the Past Lessons back arrow it can simply go back in history.
-  const pastLessonsLink = hasPastLessons && (
-    <SubtleTextButton as={Link} to={{ pathname: "/daily-audio/past-lessons", state: { fromListen: true } }}>
-      {strings.pastLessons}
-    </SubtleTextButton>
-  );
+  // Quiet links at the bottom of the page, under the lesson settings.
+  // Previous days: the way into past lessons, now that there is no tab bar.
+  // fromListen tells its back arrow it can simply go back in history.
+  // Daily lessons: whether they come (on/off), a standing setting kept in
+  // Settings. Only once they are set up: before that, that page sends the
+  // learner back here to set them up.
+  const bottomLinks = (subscriptionStatus) => {
+    const dailySetUp = subscriptionStatus === "active" || subscriptionStatus === "off";
+    if (!hasPastLessons && !dailySetUp) return null;
+    return (
+      <BottomLinks>
+        {hasPastLessons && (
+          <SubtleTextButton as={Link} to={{ pathname: "/daily-audio/past-lessons", state: { fromListen: true } }}>
+            {strings.pastLessons}
+          </SubtleTextButton>
+        )}
+        {dailySetUp && (
+          <SubtleTextButton as={Link} to="/account_settings/daily_lessons">
+            Daily lessons
+          </SubtleTextButton>
+        )}
+      </BottomLinks>
+    );
+  };
 
   // Re-initialize when the learned language changes
   useEffect(() => {
@@ -178,17 +195,22 @@ export default function TodayAudio() {
     );
   }
 
-  // Saving from the settings dialog. regenerate=true applies the change to
-  // today's lesson now (delete + regenerate); regenerate=false only stores the
-  // preference for tomorrow's lesson.
+  // Saving from the settings dialog. regenerate=true (first setup) makes
+  // today's lesson now; regenerate=false stores the settings, then says when
+  // they apply (announceSettingsChange).
   // enabled: daily lessons on or off as the dialog set them, undefined when
   // unchanged. Configuring turns them on, so "off" is sent once it is saved.
   function handleConfigured(backendType, suggestion, regenerate, enabled) {
+    // Once saved: whether daily lessons are on, which also refreshes the
+    // screen (setDailyEnabled), then, when only reconfiguring, the toast
+    // saying when the change applies.
+    const announce = regenerate ? undefined : announceSettingsChange;
     saveDailyLesson(
       backendType,
       suggestion,
-      // Also refreshes the screen, which shows whether they are on (setDailyEnabled)
-      enabled === undefined ? undefined : () => setDailyEnabled(enabled),
+      enabled === undefined
+        ? announce && (() => refreshToday(announce))
+        : () => setDailyEnabled(enabled, announce),
       () => toast.error("Couldn't save your daily lessons. Please try again."),
     );
     setSettingsOpen(false);
@@ -215,7 +237,8 @@ export default function TodayAudio() {
   }
 
   // Refresh today's lesson + subscription state from the backend.
-  function refreshToday() {
+  // then: called with what came back, once the screen shows it.
+  function refreshToday(then) {
     api.getTodaysLesson(
       lang,
       (data) => {
@@ -227,18 +250,50 @@ export default function TodayAudio() {
           setLessonData(null);
           setNoLesson(true);
         }
+        then?.(data);
       },
       () => {},
     );
   }
 
+  // After the learner changed a setting of their daily lesson (Type, Pace,
+  // vocabulary choices), with today's state as it now is (today): say when
+  // the change applies. No lesson made today: to the one made next, so now.
+  // Today's lesson made: from tomorrow's, and while the day's one
+  // regeneration is left (the API's can_regenerate), today's can be made
+  // again with the new settings.
+  function announceSettingsChange(today) {
+    if (!today?.lesson_id || today.paused) {
+      toast.success("Applied to today's lesson.");
+      return;
+    }
+    toast.info(
+      <SettingsChangedToast canRegenerate={!!today.can_regenerate} onRegenerate={regenerateToday} />,
+      // Time to read it and reach the button; a tap elsewhere on it does not
+      // close it by accident
+      { autoClose: today.can_regenerate ? 10000 : 4000, closeOnClick: !today.can_regenerate },
+    );
+  }
+
+  function settingsChanged() {
+    refreshToday(announceSettingsChange);
+  }
+
+  // Today's lesson made again with the settings as they are now. The API
+  // decides: a new one while the day's regeneration is left, else today's
+  // comes back as it is. Read through refs: this runs from a toast, after
+  // the type and subject may have changed.
+  function regenerateToday() {
+    startGeneration(dailyTypeRef.current || lessonData?.lesson_type, dailySuggestionRef.current);
+  }
+
   // After the Lesson type dialog's configuration: on or off, then the screen
-  // as it now is.
-  function setDailyEnabled(enabled) {
+  // as it now is. then: as refreshToday's.
+  function setDailyEnabled(enabled, then) {
     api.setDailySubscriptionEnabled(
       lang,
       enabled,
-      refreshToday,
+      () => refreshToday(then),
       () => toast.error("Couldn't save whether daily lessons come. Please try again."),
     );
   }
@@ -434,6 +489,7 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
+      onPreferencesSaved={settingsChanged}
       suggestedSituations={lessonData?.next_situations || []}
       onDismiss={() => setSettingsOpen(false)}
     />
@@ -587,8 +643,9 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
+          onSettingsChanged={settingsChanged}
           onTurnOnDaily={lessonData.subscription_status === "not_subscribed" ? setUpDailyLessons : turnOnDailyLessons}
-          bottom={pastLessonsLink}
+          bottom={bottomLinks(lessonData.subscription_status)}
         />
         {settingsDialog}
       </>
@@ -679,6 +736,7 @@ export default function TodayAudio() {
             onChangeType={() => setSettingsOpen(true)}
             api={api}
             dailyOn={subStatus === "active"}
+            onSettingsChanged={settingsChanged}
             style={{ width: "100%", maxWidth: "400px", marginBottom: "24px" }}
           />
         )}
@@ -690,7 +748,7 @@ export default function TodayAudio() {
             {secondaryLabel}
           </SubtleTextButton>
         )}
-        {pastLessonsLink && <div style={{ marginTop: "32px" }}>{pastLessonsLink}</div>}
+        {bottomLinks(subStatus) && <div style={{ marginTop: "32px" }}>{bottomLinks(subStatus)}</div>}
       </div>
       {settingsDialog}
       {roleDialog}

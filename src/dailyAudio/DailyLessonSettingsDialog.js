@@ -62,11 +62,14 @@ function Choice({ id, label, options, value, onChange, hint }) {
  *
  * onSubmit(backendType, verbatimSuggestion, generateNow, enabled):
  *   generateNow=true  → first-ever setup: generate today's lesson now
- *   generateNow=false → reconfigure: save; the change applies from the next
- *                       scheduled lesson (we never regenerate the same day)
+ *   generateNow=false → reconfigure: save; the parent says when the change
+ *                       applies, and offers to make today's lesson again
  *   enabled           → whether daily lessons are on (true) or off (false),
  *                       undefined when not known: configuring turns them on,
  *                       so the parent sets this once the configuration is saved
+ * onPreferencesSaved: after a save of only the vocabulary choices or the
+ *   character (no change of type or subject, so onSubmit is not called), for
+ *   daily lessons already set up
  * suggestedSituations: what the API suggests after the latest situation lesson
  *   (its next_situations), offered first in the situation picker above A0
  */
@@ -77,6 +80,7 @@ export default function DailyLessonSettingsDialog({
   alreadySubscribed,
   onSubmit,
   onDismiss,
+  onPreferencesSaved,
   suggestedSituations = [],
 }) {
   // At A0 every lesson is a situation the learner learns to get through (see
@@ -204,19 +208,19 @@ export default function DailyLessonSettingsDialog({
       : undefined;
 
   // First-ever setup generates today's lesson now; reconfiguring an existing
-  // subscription only saves — the change applies from the next scheduled lesson
-  // (we never regenerate the same day).
+  // subscription only saves, and the parent says when the change applies.
   const handleSaveClick = () => {
     if (!canSave) return;
+    const preferences = {
+      ...(characterChanged ? { audio_lesson_character: character } : {}),
+      ...(vocabularyChanged ? vocabulary : {}),
+    };
     const saveSituation = () => {
       // Configuring turns daily lessons on: with them known, their state goes
       // along with every change, so a learner who has them off keeps them off.
       if (canSubmit && changed) return submit(!alreadySubscribed, dailyOn === null ? undefined : dailyOn);
       onDismiss();
-    };
-    const preferences = {
-      ...(characterChanged ? { audio_lesson_character: character } : {}),
-      ...(vocabularyChanged ? vocabulary : {}),
+      if (alreadySubscribed && Object.keys(preferences).length > 0) onPreferencesSaved?.();
     };
     setSaveError(false);
     if (Object.keys(preferences).length === 0) return saveSituation();

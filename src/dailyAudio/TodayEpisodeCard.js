@@ -4,7 +4,7 @@ import { LessonTitle, CompletionCheck, SubtleTextButton } from "./LessonView.sc"
 import { completionChecks } from "./audioUtils";
 import {
   NewPill,
-  DateLineWrapper,
+  NewPillRow,
   FooterWrapper,
   LessonTitleWrapper,
   TitleWord,
@@ -48,7 +48,7 @@ function TitleText({ lessonData, checks }) {
 // was confusing. No date: the current lesson is the one to finish, whether it
 // came today or yesterday.
 function EpisodeHeader({ lessonData, currentPlaybackTime }) {
-  // "NEW" only while today's lesson is untouched — it answers "have I started
+  // "New" only while today's lesson is untouched — it answers "have I started
   // this?" and disappears the moment they begin playing. Two signals: the live
   // playback time hides it instantly on first play this session; the stored
   // position (same field the player resumes from) makes it stay gone after a
@@ -59,11 +59,9 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
   const showNew = !lessonData.paused && !lessonData.is_completed && playedSeconds === 0;
   return (
     <>
-      {showNew && (
-        <DateLineWrapper>
-          <NewPill>New</NewPill>
-        </DateLineWrapper>
-      )}
+      <NewPillRow $hidden={!showNew} aria-hidden={!showNew}>
+        <NewPill>New</NewPill>
+      </NewPillRow>
 
       <LessonTitleWrapper>
         <LessonTitle>
@@ -89,7 +87,8 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
  * Reuses LessonPlaybackView for all the player/words/feedback plumbing and
  * injects the Design-B header + footer.
  */
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, ...playbackProps }) {
+// onSettingsChanged: after the pace was changed in the settings card
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
@@ -118,6 +117,7 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDa
           onChangeType={onChangeTopic}
           api={playbackProps.api}
           dailyOn={dailyOn}
+          onSettingsChanged={onSettingsChanged}
         />
       )}
       {turnOn}

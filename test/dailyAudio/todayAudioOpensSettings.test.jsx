@@ -56,14 +56,28 @@ describe("The Listen page", () => {
 
   it("links to past lessons, as a page of its own, once there are some", async () => {
     renderListenPage({ pastLessons: 4 });
-    const link = await screen.findByRole("link", { name: "Past Lessons" });
+    const link = await screen.findByRole("link", { name: "Previous days" });
     expect(link.getAttribute("href")).toBe("/daily-audio/past-lessons");
   });
 
   it("has no past lessons link before there are any", async () => {
     renderListenPage();
     await screen.findByText("Daily lessons are off");
-    expect(screen.queryByRole("link", { name: "Past Lessons" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Previous days" })).toBeNull();
+  });
+
+  it("links to the Daily lessons setting once daily lessons are set up", async () => {
+    renderListenPage();
+    const link = await screen.findByRole("link", { name: "Daily lessons" });
+    expect(link.getAttribute("href")).toBe("/account_settings/daily_lessons");
+  });
+
+  it("has no Daily lessons link before they are set up: that page would send the learner back", async () => {
+    renderListenPage({
+      lesson: { lesson_id: 7, title: "Why we sleep", lesson_type: "topic", audio_url: "", words: [], subscription_status: "not_subscribed" },
+    });
+    await screen.findByText("Why we sleep");
+    expect(screen.queryByRole("link", { name: "Daily lessons" })).toBeNull();
   });
 
   it("shows the lesson settings under the screen without a lesson", async () => {
@@ -118,7 +132,7 @@ describe("The Listen page", () => {
     });
     await screen.findByText("Why we sleep");
     expect(screen.getByRole("heading", { name: "Lesson settings" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Next lesson" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Daily lesson settings" })).toBeNull();
   });
 
   it("under a lesson with daily lessons off, offers to turn them back on", async () => {
