@@ -1,8 +1,9 @@
-Leggi il testo da una foto, e impostazioni delle lezioni più rapide da cambiare.
+Una pagina Ascolta più semplice, e lezioni giornaliere che puoi disattivare.
 
-- Traduci: un nuovo pulsante fotocamera legge il testo da una foto, così puoi tradurre un cartello, un menu o la pagina di un libro.
-- Pagina Ascolta: una sola scheda di impostazioni della lezione: Tipo, Ritmo e Programma. Ognuna apre la sua breve domanda.
-- Sopra A0 le situazioni ora sono un elenco, con Modifica per togliere quelle che non vuoi più.
-- Principianti: prima di generare una lezione, Zeeguu ti chiede chi interpreti, se non l'hai ancora detto.
-- Lettore: toccare una parola non la fa più lampeggiare, quindi un'espressione di più parole non sembra più una parola sola.
-- Correzioni: una modifica del ritmo o del numero di parole che non è stato possibile salvare viene annullata invece di sembrare salvata, e il primo avvio dopo l'iscrizione è più affidabile.
+- Pagina Ascolta: una scheda Prossima lezione mostra cosa viene dopo, e Giorni precedenti ti porta alle lezioni passate. Le schede Attuale e Lezioni passate non ci sono più.
+- Le lezioni giornaliere si attivano o disattivano nelle Impostazioni. Quando sono disattivate puoi comunque creare una lezione singola, e riattivarle subito sotto.
+- Quando cambi un'impostazione della lezione, Zeeguu ti dice da quando vale la modifica, e puoi rigenerare subito la lezione di oggi.
+- I messaggi ora compaiono in fondo allo schermo; scorrine uno un po' di lato per chiuderlo.
+- La barra di una lezione finita ora mostra la fine invece di 0:00.
+- L'etichetta Nuovo non fa più saltare la pagina quando sparisce.
+- Correzioni: la freccia indietro da Lezioni passate ti riporta dove eri, e la prima lezione dopo la configurazione è più affidabile.

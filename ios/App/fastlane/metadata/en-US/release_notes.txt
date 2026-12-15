@@ -1,8 +1,9 @@
-Read the text off a photo, and lesson settings that are quicker to change.
+A simpler Listen page, and daily lessons you can turn off.
 
-- Translate: a new camera button reads the text off a photo, so you can translate a sign, a menu or a page from a book.
-- Listen page: one Lesson settings card with Type, Pace and Schedule. Each opens its own short question.
-- Situations above A0 are now a list, with Edit to remove the ones you no longer want.
-- Beginners: before generating a lesson, Zeeguu asks who you speak as, if you have not said yet.
-- Reader: tapping a word no longer flashes, so a multi-word expression no longer looks like a single word.
-- Fixes: a Pace or word-count change that could not be saved is put back instead of looking saved, and the first start after signing up is more reliable.
+- Listen page: a Next lesson card shows what comes next, and Previous days takes you to your past lessons. The Current and Past Lessons tabs are gone.
+- Daily lessons can be turned on or off in Settings. With them off, you can still make a one-off lesson, and turn daily lessons back on from under it.
+- When you change a lesson setting, Zeeguu says when the change applies, and you can regenerate today's lesson right away.
+- Messages now appear at the bottom of the screen; swipe one a little to the side to dismiss it.
+- A finished lesson's bar now shows the end instead of 0:00.
+- The New label no longer makes the page jump when it disappears.
+- Fixes: the back arrow from Past Lessons returns to where you were, and the first lesson after setup is more reliable.

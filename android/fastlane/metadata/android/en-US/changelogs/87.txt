@@ -1,0 +1,7 @@
+A simpler Listen page, and daily lessons you can turn off.
+
+- Listen page: a Next lesson card, and Previous days for your past lessons. The tabs are gone.
+- Turn daily lessons on or off in Settings.
+- After changing a lesson setting, Zeeguu says when it applies, and you can regenerate today's lesson.
+- Messages appear at the bottom; swipe one aside to dismiss it.
+- A finished lesson's bar shows the end, not 0:00.

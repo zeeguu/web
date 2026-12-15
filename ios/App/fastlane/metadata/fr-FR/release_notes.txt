@@ -1,8 +1,9 @@
-Lis le texte d'une photo, et des réglages de leçon plus rapides à modifier.
+Une page Écouter plus simple, et des leçons quotidiennes que tu peux désactiver.
 
-- Traduire : un nouveau bouton appareil photo lit le texte d'une photo, pour que tu puisses traduire un panneau, un menu ou une page de livre.
-- Page Écouter : une seule carte de réglages de leçon : Type, Rythme et Planning. Chacun ouvre sa propre petite question.
-- Au-dessus de A0, les situations sont maintenant une liste, avec Modifier pour retirer celles que tu ne veux plus.
-- Débutants : avant de générer une leçon, Zeeguu te demande qui tu incarnes, si tu ne l'as pas encore dit.
-- Lecteur : toucher un mot ne le fait plus clignoter, donc une expression de plusieurs mots ne ressemble plus à un seul mot.
-- Corrections : un changement de rythme ou de nombre de mots qui n'a pas pu être enregistré est annulé au lieu de sembler enregistré, et le premier démarrage après l'inscription est plus fiable.
+- Page Écouter : une carte Prochaine leçon montre ce qui vient ensuite, et Jours précédents t'amène à tes anciennes leçons. Les onglets Actuelle et Leçons passées ont disparu.
+- Les leçons quotidiennes s'activent ou se désactivent dans les Réglages. Quand elles sont désactivées, tu peux quand même créer une leçon ponctuelle, et les réactiver juste en dessous.
+- Quand tu modifies un réglage de leçon, Zeeguu te dit quand le changement s'applique, et tu peux régénérer la leçon du jour tout de suite.
+- Les messages s'affichent maintenant en bas de l'écran ; fais-en glisser un un peu sur le côté pour le fermer.
+- La barre d'une leçon terminée montre maintenant la fin au lieu de 0:00.
+- L'étiquette Nouveau ne fait plus sauter la page quand elle disparaît.
+- Corrections : la flèche retour depuis Leçons passées te ramène là où tu étais, et la première leçon après la configuration est plus fiable.

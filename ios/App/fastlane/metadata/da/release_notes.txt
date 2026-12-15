@@ -1,8 +1,9 @@
-Læs teksten fra et foto, og lektionsindstillinger, der er hurtigere at ændre.
+En enklere Lyt-side, og daglige lektioner, du kan slå fra.
 
-- Oversæt: en ny kameraknap læser teksten fra et foto, så du kan oversætte et skilt, et menukort eller en side fra en bog.
-- Lyt-siden: ét kort med lektionsindstillinger: Type, Tempo og Plan. Hver af dem åbner sit eget korte spørgsmål.
-- Situationer over A0 vises nu som en liste, med Rediger til at fjerne dem, du ikke længere vil have.
-- Begyndere: før en lektion bliver lavet, spørger Zeeguu, hvem du taler som, hvis du ikke har sagt det endnu.
-- Læser: et tryk på et ord blinker ikke længere, så et udtryk på flere ord ikke længere ligner ét ord.
-- Rettelser: en ændring af tempo eller antal ord, der ikke kunne gemmes, bliver sat tilbage i stedet for at se gemt ud, og første opstart efter oprettelse er mere pålidelig.
+- Lyt-siden: et Næste lektion-kort viser, hvad der kommer, og Tidligere dage fører dig til dine tidligere lektioner. Fanerne Aktuel og Tidligere lektioner er væk.
+- Daglige lektioner kan slås til og fra i Indstillinger. Når de er slået fra, kan du stadig lave en enkelt lektion og slå daglige lektioner til igen nedenunder den.
+- Når du ændrer en lektionsindstilling, fortæller Zeeguu, hvornår ændringen gælder, og du kan lave dagens lektion igen med det samme.
+- Beskeder vises nu nederst på skærmen; stryg en lidt til siden for at lukke den.
+- Bjælken på en færdig lektion viser nu slutningen i stedet for 0:00.
+- Ny-mærket får ikke længere siden til at hoppe, når det forsvinder.
+- Rettelser: tilbagepilen fra Tidligere lektioner fører dig tilbage, hvor du var, og den første lektion efter opsætningen er mere pålidelig.

@@ -1,8 +1,9 @@
-Lies den Text von einem Foto, und Lektionseinstellungen, die schneller zu ändern sind.
+Eine einfachere Hören-Seite, und tägliche Lektionen, die du ausschalten kannst.
 
-- Übersetzen: Ein neuer Kamera-Button liest den Text von einem Foto, damit du ein Schild, eine Speisekarte oder eine Buchseite übersetzen kannst.
-- Hören-Seite: eine Karte mit Lektionseinstellungen: Typ, Tempo und Zeitplan. Jede öffnet ihre eigene kurze Frage.
-- Situationen über A0 sind jetzt eine Liste, mit Bearbeiten, um die zu entfernen, die du nicht mehr willst.
-- Anfänger: Bevor eine Lektion erstellt wird, fragt Zeeguu, als wer du sprichst, falls du es noch nicht gesagt hast.
-- Leser: Das Antippen eines Wortes blinkt nicht mehr, sodass ein Ausdruck aus mehreren Wörtern nicht mehr wie ein einzelnes Wort aussieht.
-- Fehlerbehebungen: Eine Änderung von Tempo oder Wortanzahl, die nicht gespeichert werden konnte, wird zurückgesetzt, statt gespeichert auszusehen, und der erste Start nach der Anmeldung ist zuverlässiger.
+- Hören-Seite: Eine Karte Nächste Lektion zeigt, was als Nächstes kommt, und Frühere Tage führt dich zu deinen früheren Lektionen. Die Tabs Aktuell und Frühere Lektionen sind weg.
+- Tägliche Lektionen lassen sich in den Einstellungen ein- und ausschalten. Sind sie aus, kannst du trotzdem eine einzelne Lektion erstellen und die täglichen Lektionen darunter wieder einschalten.
+- Wenn du eine Lektionseinstellung änderst, sagt Zeeguu, ab wann die Änderung gilt, und du kannst die heutige Lektion sofort neu erstellen.
+- Meldungen erscheinen jetzt unten auf dem Bildschirm; wische eine ein Stück zur Seite, um sie zu schließen.
+- Der Balken einer beendeten Lektion zeigt jetzt das Ende statt 0:00.
+- Das Neu-Label lässt die Seite nicht mehr springen, wenn es verschwindet.
+- Fehlerbehebungen: Der Zurück-Pfeil aus Frühere Lektionen bringt dich dorthin zurück, wo du warst, und die erste Lektion nach der Einrichtung ist zuverlässiger.
