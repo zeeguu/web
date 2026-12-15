@@ -9,6 +9,7 @@ export const SettingsCard = styled.section`
   border-radius: 12px;
   overflow: hidden;
   background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--card-outline);
   text-align: left;
 `;
 

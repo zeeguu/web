@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import { zeeguuRedTransparent } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
 // theme tokens (not hardcoded white) so it renders as a pill in light AND dark.
@@ -34,8 +33,8 @@ export const NewPill = styled.span`
   letter-spacing: 0.02em;
   padding: 2px 7px;
   border-radius: 999px;
-  color: var(--tinted-red-text);
-  background: ${zeeguuRedTransparent};
+  color: var(--new-pill-text);
+  background: var(--new-pill-bg);
   line-height: 1.4;
 `;
 
@@ -58,11 +57,14 @@ export const FooterWrapper = styled.div`
 export const LessonTitleWrapper = styled.div`
   /* Close under the New pill, which belongs to it */
   margin-top: 6px;
-  /* Room before the player, now that no topic chip sits between them */
-  margin-bottom: 20px;
+  /* Room before the player: the title heads the card, the controls are a
+     group under it */
+  margin-bottom: 28px;
 
   h2 {
     margin-top: 0;
+    /* 1.5rem: smaller, it looked slight beside the deep orange Play button */
+    font-size: 1.5rem;
   }
 `;
 

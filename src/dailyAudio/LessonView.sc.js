@@ -1,12 +1,15 @@
 import styled from "styled-components";
-import { zeeguuOrange, successGreen } from "../components/colors";
+import { successGreen } from "../components/colors";
 
 export const LessonWrapper = styled.div`
   padding: 20px;
+  /* $roomy: the Listen page's lesson, lower under the top bar, where it
+     sat cramped */
+  ${({ $roomy }) => $roomy && "padding-top: 40px;"}
 `;
 
 export const LessonTitle = styled.h2`
-  color: ${zeeguuOrange};
+  color: var(--lesson-title-color);
   margin-bottom: ${({ $compact }) => ($compact ? "4px" : "10px")};
 `;
 
@@ -23,21 +26,13 @@ export const CompletionCheck = styled.span`
 
 export const SubtleTextButton = styled.button`
   background-color: transparent;
-  color: var(--text-faint);
+  color: var(--quiet-link-color);
   border: none;
   border-radius: 0;
   padding: 4px 8px;
   font-size: 12px;
   cursor: pointer;
   text-decoration: underline;
-`;
-
-// Quiet links side by side in the page's last row (Previous days, Daily lessons)
-export const BottomLinks = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
 `;
 
 // The page's last row, centred: e.g. the audio lesson settings link

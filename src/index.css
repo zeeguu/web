@@ -98,7 +98,56 @@
 
   /* Orange text on a page or card ("Change ›"). The brand orange is too
      faint as text on a light ground, so light uses zeeguuDarkOrange. */
-  --orange-text: #9c7130;
+  --orange-text: var(--orange-800);
+
+  /* The orange scale (Refactoring UI: "you need more colors than you
+     think"): shades picked once, each job taking a step, rather than one
+     orange for everything. 400 is the brand orange (zeeguuOrange). The
+     tints lean yellow (100 is the old --card-bg, hue 46): lower, they read
+     pink. Up to 800 the hue stays amber (37-40); only 900 turns towards
+     red, where amber would go olive. Contrast on the page (#fffdf8): 700 3.9:1 (large
+     text only), 800 5.8:1, 900 9:1; on the brand orange, 800 3.5:1 (icons)
+     and 900 5.5:1. The same in both themes: what changes with the theme
+     is which step a role takes. */
+  --orange-100: #fffaea;
+  --orange-200: #ffedbf;
+  --orange-300: #ffd48f;
+  --orange-400: #ffbb54;
+  --orange-500: #ff9f1a;
+  --orange-600: #e08a00;
+  --orange-700: #b07400;
+  --orange-800: #8a5a00;
+  --orange-900: #76350a;
+  /* The brand orange see-through, for what should stay warm but quiet on
+     either ground: a progress bar's track (faint) and its fill (strong) */
+  --orange-400-faint: rgb(255 187 84 / 15%);
+  --orange-400-strong: rgb(255 187 84 / 70%);
+  /* Off the scale, for brightness where contrast allows it: the brightest
+     amber that is large text's 3:1 on the cards, and a deep, saturated
+     orange that keeps white on it at 3:1, for the Play button */
+  --orange-bright-text: #cc8400;
+  --orange-deep: #e07b00;
+  /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
+  --indigo-text: #4a3fa8;
+  --indigo-tint: hsl(248 55% 55% / 12%);
+
+  /* The Listen page's parts, by role, so their colours can be tuned
+     together: lesson title, the Play button and its ▶, the player's
+     progress bar and its track, the New pill, the quiet links under the
+     page, and an outline around its cards (none: transparent). Light:
+     the title the brightest amber at large text's 3:1 (the brand orange
+     was 1.7:1). Both: the Play button a deep orange, its white ▶ at
+     3:1 (on the brand orange, 1.7:1); the bar brand orange at 70% on a
+     faint orange track. The pill indigo, across from the amber. */
+  --lesson-title-color: var(--orange-bright-text);
+  --play-button-color: var(--orange-deep);
+  --play-icon-color: #ffffff;
+  --player-progress-color: var(--orange-400-strong);
+  --player-track-color: var(--orange-400-faint);
+  --new-pill-text: var(--indigo-text);
+  --new-pill-bg: var(--indigo-tint);
+  --quiet-link-color: var(--text-secondary);
+  --card-outline: var(--orange-200);
 
   --player-icon-color: #1a1a2e;
 
@@ -182,6 +231,16 @@
   --continue-card-bg: #222240;
   --orange-btn-text: #3d2800;
   --orange-text: #ffbb54;
+
+  --lesson-title-color: #ffbb54;
+  --play-button-color: var(--orange-deep);
+  --play-icon-color: #ffffff;
+  --player-progress-color: var(--orange-400-strong);
+  --player-track-color: var(--orange-400-faint);
+  --new-pill-text: var(--tinted-red-text);
+  --new-pill-bg: hsl(352 70% 50% / 11%);
+  --quiet-link-color: var(--text-secondary);
+  --card-outline: transparent;
 
   --player-icon-color: #ffbb54;
 

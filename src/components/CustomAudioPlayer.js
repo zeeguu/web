@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { zeeguuOrange } from "./colors";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
 import HourglassEmptyRoundedIcon from "@mui/icons-material/HourglassEmptyRounded";
@@ -62,6 +61,7 @@ export default function CustomAudioPlayer({
   title = "Audio Lesson",
   artist = "Zeeguu",
   autoPlay = false,
+  heading,
   children,
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -619,6 +619,7 @@ export default function CustomAudioPlayer({
     <div
       style={{
         backgroundColor: "var(--card-bg)",
+        boxShadow: "inset 0 0 0 1px var(--card-outline)",
         borderRadius: "12px",
         padding: "20px",
         margin: "0 auto",
@@ -627,6 +628,9 @@ export default function CustomAudioPlayer({
         ...style,
       }}
     >
+      {/* heading: what is playing, on the card above the controls */}
+      {heading}
+
       {!nativeAudio && <audio ref={audioRef} src={src} preload="auto" playsInline controlsList="nodownload" crossOrigin="anonymous" />}
 
       {/* Controls: flex space-between so the outer buttons hug the edges
@@ -658,8 +662,8 @@ export default function CustomAudioPlayer({
             height: "60px",
             borderRadius: "50%",
             border: "none",
-            backgroundColor: zeeguuOrange,
-            color: "white",
+            backgroundColor: "var(--play-button-color)",
+            color: "var(--play-icon-color)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -727,7 +731,7 @@ export default function CustomAudioPlayer({
           style={{
             width: "100%",
             height: "8px",
-            backgroundColor: "var(--border-light)",
+            backgroundColor: "var(--player-track-color)",
             borderRadius: "4px",
             cursor: "pointer",
             position: "relative",
@@ -738,7 +742,7 @@ export default function CustomAudioPlayer({
             style={{
               width: `${progressPercentage}%`,
               height: "100%",
-              backgroundColor: zeeguuOrange,
+              backgroundColor: "var(--player-progress-color)",
               borderRadius: "4px",
               transition: "width 0.1s ease",
             }}

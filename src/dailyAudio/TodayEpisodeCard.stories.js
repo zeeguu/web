@@ -1,6 +1,6 @@
 import { fn, userEvent, within } from "storybook/test";
 import { Link } from "react-router-dom";
-import { SubtleTextButton, BottomLinks } from "./LessonView.sc";
+import { SubtleTextButton } from "./LessonView.sc";
 import { UserContext } from "../contexts/UserContext";
 import TodayEpisodeCard from "./TodayEpisodeCard";
 
@@ -119,19 +119,14 @@ export const VocabularyOff = {
   args: { ...Vocabulary.args, lessonData: { ...Vocabulary.args.lessonData, subscription_status: "off" } },
 };
 
-// The quiet links at the page's bottom: Previous days, Daily lessons
+// The quiet link at the page's bottom: Previous days
 // (TodayAudio passes it as `bottom`; the Listen page has no tabs)
 export const WithPastLessonsLink = {
   args: {
     bottom: (
-      <BottomLinks>
-        <SubtleTextButton as={Link} to="/daily-audio/past-lessons">
-          Previous days
-        </SubtleTextButton>
-        <SubtleTextButton as={Link} to="/account_settings/daily_lessons">
-          Daily lessons
-        </SubtleTextButton>
-      </BottomLinks>
+      <SubtleTextButton as={Link} to="/daily-audio/past-lessons">
+        Previous days
+      </SubtleTextButton>
     ),
   },
 };

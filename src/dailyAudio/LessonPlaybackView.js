@@ -27,6 +27,7 @@ export default function LessonPlaybackView({
   currentPlaybackTime,
   setCurrentPlaybackTime,
   header,
+  cardHeader,
   footer,
   bottom,
 }) {
@@ -70,13 +71,14 @@ export default function LessonPlaybackView({
   );
 
   return (
-    <LessonWrapper>
+    <LessonWrapper $roomy>
       {header || defaultHeader}
 
       {error && <div style={{ color: "red", marginBottom: "20px" }}>{error}</div>}
 
       <div>
         <CustomAudioPlayer
+          heading={cardHeader}
           src={lessonData.audio_url}
           initialProgress={resumeAt}
           finished={!!lessonData.is_completed && !resumeAt}

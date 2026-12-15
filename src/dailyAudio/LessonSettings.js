@@ -25,8 +25,7 @@ import {
 // "Type" whatever the type, its value saying which and what about ("Topic ·
 // Importance of sleep"), so a new type (news) fits too.
 // Whether daily lessons come is not here: a standing setting, it is in
-// Settings > Listening > Daily lessons (also a quiet link at the bottom of
-// the Listen page, beside Previous days). A Schedule row ("Every day") over
+// Settings > Listening > Daily lessons. A Schedule row ("Every day") over
 // "Coming up tomorrow" read as two answers to one question.
 //
 // type, subject, a0: the saved lesson type and what it is about; for Vocabulary, how the lessons are made, from the user preferences

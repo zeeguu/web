@@ -57,11 +57,18 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
     lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
   const playedSeconds = Math.max(storedSeconds, currentPlaybackTime || 0);
   const showNew = !lessonData.paused && !lessonData.is_completed && playedSeconds === 0;
+  // The pill's room is kept only where the pill can go away under the
+  // learner's finger: on a lesson that was new when the page opened. A
+  // finished, paused or started one never shows it, and an empty line there
+  // was a gap at the top of the card.
+  const newWhenOpened = !lessonData.paused && !lessonData.is_completed && storedSeconds === 0;
   return (
     <>
-      <NewPillRow $hidden={!showNew} aria-hidden={!showNew}>
-        <NewPill>New</NewPill>
-      </NewPillRow>
+      {newWhenOpened && (
+        <NewPillRow $hidden={!showNew} aria-hidden={!showNew}>
+          <NewPill>New</NewPill>
+        </NewPillRow>
+      )}
 
       <LessonTitleWrapper>
         <LessonTitle>
@@ -124,14 +131,15 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDa
     </FooterWrapper>
   );
 
+  // The New pill and the title on the player's card, above the controls:
+  // the card is the lesson, and Dialogue / Share / More act on the title
+  // above them (Dec 2026; the title was on the page, over the card)
   return (
     <LessonPlaybackView
       {...playbackProps}
-      header={
-        <EpisodeHeader
-          lessonData={lessonData}
-          currentPlaybackTime={playbackProps.currentPlaybackTime}
-        />
+      header={<></>}
+      cardHeader={
+        <EpisodeHeader lessonData={lessonData} currentPlaybackTime={playbackProps.currentPlaybackTime} />
       }
       footer={footer}
     />
