@@ -47,7 +47,7 @@ function TitleText({ lessonData, checks }) {
 // two subjects on one screen (this lesson's and the Next lesson row's), which
 // was confusing. No date: the current lesson is the one to finish, whether it
 // came today or yesterday.
-function EpisodeHeader({ lessonData, currentPlaybackTime, inCard }) {
+function EpisodeHeader({ lessonData, currentPlaybackTime }) {
   // "New" only while today's lesson is untouched — it answers "have I started
   // this?" and disappears the moment they begin playing. Two signals: the live
   // playback time hides it instantly on first play this session; the stored
@@ -70,7 +70,7 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, inCard }) {
         </NewPillRow>
       )}
 
-      <LessonTitleWrapper $inCard={inCard}>
+      <LessonTitleWrapper>
         <LessonTitle>
           <TitleText
             lessonData={lessonData}
@@ -95,9 +95,7 @@ function EpisodeHeader({ lessonData, currentPlaybackTime, inCard }) {
  * injects the Design-B header + footer.
  */
 // onSettingsChanged: after the pace was changed in the settings card
-// titleInCard: the New pill and the title on the player's card, above the
-// controls, rather than on the page above it (being tried, Dec 2026)
-export default function TodayEpisodeCard({ titleInCard = false, onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
+export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
@@ -133,18 +131,16 @@ export default function TodayEpisodeCard({ titleInCard = false, onChangeTopic, n
     </FooterWrapper>
   );
 
-  const header = (
-    <EpisodeHeader
-      lessonData={lessonData}
-      currentPlaybackTime={playbackProps.currentPlaybackTime}
-      inCard={titleInCard}
-    />
-  );
+  // The New pill and the title on the player's card, above the controls:
+  // the card is the lesson, and Dialogue / Share / More act on the title
+  // above them (Dec 2026; the title was on the page, over the card)
   return (
     <LessonPlaybackView
       {...playbackProps}
-      header={titleInCard ? <></> : header}
-      cardHeader={titleInCard ? header : undefined}
+      header={<></>}
+      cardHeader={
+        <EpisodeHeader lessonData={lessonData} currentPlaybackTime={playbackProps.currentPlaybackTime} />
+      }
       footer={footer}
     />
   );

@@ -63,7 +63,7 @@ export const LessonTitleWrapper = styled.div`
   h2 {
     margin-top: 0;
     /* On the player's card: a step down, a card heading, not the page's */
-    ${({ $inCard }) => $inCard && "font-size: 1.3rem;"}
+    font-size: 1.3rem;
   }
 `;
 

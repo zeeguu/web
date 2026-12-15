@@ -98,7 +98,7 @@
 
   /* Orange text on a page or card ("Change ›"). The brand orange is too
      faint as text on a light ground, so light uses zeeguuDarkOrange. */
-  --orange-text: #9c7130;
+  --orange-text: var(--orange-800);
 
   /* The orange scale (Refactoring UI: "you need more colors than you
      think"): shades picked once, each job taking a step, rather than one
@@ -127,17 +127,21 @@
   --indigo-tint: hsl(248 55% 55% / 12%);
 
   /* The Listen page's parts, by role, so their colours can be tuned
-     together (TodayEpisodeCard's "Proposed colours" story):
-     lesson title, the ▶ on the Play button, the quiet links under the
-     page, and an outline around its cards (none: transparent). */
-  --lesson-title-color: #ffbb54;
-  --play-icon-color: #ffffff;
-  --player-progress-color: #ffbb54;
-  --player-track-color: var(--border-light);
-  --new-pill-text: var(--tinted-red-text);
-  --new-pill-bg: hsl(352 70% 50% / 11%);
-  --quiet-link-color: var(--text-faint);
-  --card-outline: transparent;
+     together: lesson title, the ▶ on the Play button, the player's
+     progress bar and its track, the New pill, the quiet links under the
+     page, and an outline around its cards (none: transparent). Light:
+     each on a step of the orange scale (title 3.9:1, large text; ▶ 3.5:1
+     on the brand orange), the pill indigo, across from the amber. The bar
+     is see-through brand orange: solid, full, it was the loudest thing on
+     the card. */
+  --lesson-title-color: var(--orange-700);
+  --play-icon-color: var(--orange-800);
+  --player-progress-color: var(--orange-400-soft);
+  --player-track-color: var(--orange-400-faint);
+  --new-pill-text: var(--indigo-text);
+  --new-pill-bg: var(--indigo-tint);
+  --quiet-link-color: var(--text-secondary);
+  --card-outline: var(--orange-200);
 
   --player-icon-color: #1a1a2e;
 
@@ -223,12 +227,12 @@
   --orange-text: #ffbb54;
 
   --lesson-title-color: #ffbb54;
-  --play-icon-color: #ffffff;
-  --player-progress-color: #ffbb54;
-  --player-track-color: var(--border-light);
+  --play-icon-color: var(--orange-800);
+  --player-progress-color: var(--orange-400-soft);
+  --player-track-color: var(--orange-400-faint);
   --new-pill-text: var(--tinted-red-text);
   --new-pill-bg: hsl(352 70% 50% / 11%);
-  --quiet-link-color: var(--text-faint);
+  --quiet-link-color: var(--text-secondary);
   --card-outline: transparent;
 
   --player-icon-color: #ffbb54;
