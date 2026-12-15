@@ -26,6 +26,32 @@ const lesson = (fields) => ({
   ...fields,
 });
 
+// The pace the API offers: how long the learner gets to answer, and how often
+// each answer is said
+const paceSettings = {
+  a0: false,
+  answer_time: {
+    value: "0",
+    choices: [
+      { value: "-1", label: "4–8 seconds", short: "4–8" },
+      { value: "0", label: "5–10 seconds", short: "5–10" },
+      { value: "1", label: "6–12 seconds", short: "6–12" },
+    ],
+  },
+  repetition: {
+    value: "0",
+    choices: [
+      { value: "0", label: "each answer said once", short: "once" },
+      { value: "1", label: "each answer said twice", short: "twice" },
+    ],
+  },
+};
+
+// Daily lessons about "sleep", turned on
+const subscription = { lesson_type: "topic", raw_suggestion: "sleep", enabled: true };
+
+const doNothing = () => {};
+
 function renderListenPage(today) {
   const store = {};
   vi.stubGlobal("localStorage", {
@@ -33,28 +59,26 @@ function renderListenPage(today) {
     setItem: (k, v) => (store[k] = String(v)),
     removeItem: (k) => delete store[k],
   });
+
+  // A fake of the API calls the Listen page makes. Each answers at once by
+  // calling its success callback (ok). generateDailyLesson does nothing; it
+  // records its calls (vi.fn), so a test can check what it was asked for.
   const api = {
-    getDailySubscription: vi.fn((lang, ok) => ok({ lesson_type: "topic", raw_suggestion: "sleep", enabled: true })),
-    getTodaysLesson: vi.fn((lang, ok) => ok(today)),
-    configureDailySubscription: vi.fn((lang, type, suggestion, ok) => ok?.()),
-    setDailySubscriptionEnabled: vi.fn((lang, enabled, ok) => ok?.()),
-    getAudioLessonSettings: vi.fn((ok) =>
-      ok({
-        a0: false,
-        answer_time: { value: "0", choices: ["4–8", "5–10", "6–12"].map((x, i) => ({ value: String(i - 1), label: `${x} seconds`, short: x })) },
-        repetition: { value: "0", choices: ["once", "twice"].map((t, i) => ({ value: String(i), label: `each answer said ${t}`, short: t })) },
-      }),
-    ),
-    getAudioLessonSituations: vi.fn((lang, ok) => ok([])),
-    getLessonDialogues: vi.fn(),
-    logUserActivity: vi.fn(),
-    updateLessonState: vi.fn(),
-    getAudioLessonGenerationProgress: vi.fn((ok) => ok(null)),
-    getUserPreferences: vi.fn(() => Promise.resolve({})),
-    saveUserPreferences: vi.fn((prefs, ok) => ok?.("OK")),
+    getDailySubscription: (lang, ok) => ok(subscription),
+    getTodaysLesson: (lang, ok) => ok(today),
+    configureDailySubscription: (lang, type, suggestion, ok) => ok?.(),
+    setDailySubscriptionEnabled: (lang, enabled, ok) => ok?.(),
+    getAudioLessonSettings: (ok) => ok(paceSettings),
+    getAudioLessonSituations: (lang, ok) => ok([]),
+    getAudioLessonGenerationProgress: (ok) => ok(null),
+    getUserPreferences: () => Promise.resolve({}),
+    saveUserPreferences: (prefs, ok) => ok?.("OK"),
+    checkDailyLessonFeasibility: (ok) => ok({ feasible: true }),
+    getPastDailyLessons: (limit, offset, ok) => ok({ lessons: [], pagination: { total: 0 } }),
+    getLessonDialogues: doNothing,
+    logUserActivity: doNothing,
+    updateLessonState: doNothing,
     generateDailyLesson: vi.fn(),
-    checkDailyLessonFeasibility: vi.fn((ok) => ok({ feasible: true })),
-    getPastDailyLessons: vi.fn((limit, offset, ok) => ok({ lessons: [], pagination: { total: 0 } })),
   };
   render(
     <MemoryRouter initialEntries={["/daily-audio"]}>
@@ -62,9 +86,9 @@ function renderListenPage(today) {
         <UserContext.Provider
           value={{
             userDetails: { learned_language: "da", da_cefr_level: 3 },
-            setUserDetails: vi.fn(),
+            setUserDetails: doNothing,
             userPreferences: { daily_goal_minutes: 10 },
-            setUserPreferences: vi.fn(),
+            setUserPreferences: doNothing,
           }}
         >
           <TodayAudio />
