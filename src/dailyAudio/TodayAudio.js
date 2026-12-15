@@ -216,24 +216,12 @@ export default function TodayAudio() {
     setSettingsOpen(false);
     if (!regenerate) return;
 
+    // A lesson already made today (Generate now, before daily lessons were
+    // set up) is the API's to replace: it hands it back when made with this
+    // type and subject, else makes a new one while the day's regeneration is
+    // left, deleting the old one only if it was not started.
     setError(null);
-    if (lessonData) {
-      api.deleteTodaysLesson(
-        () => {
-          setLessonData(null);
-          startGeneration(backendType, suggestion);
-        },
-        // If the delete fails the backend still has today's lesson, so
-        // regenerating would silently hand back the old one — surface an error
-        // rather than pretend the change applied.
-        (err) => setError(err.rateLimited
-          ? err.message
-          : "Couldn't refresh today's lesson. Please try again."),
-        lessonData.lesson_id,
-      );
-    } else {
-      startGeneration(backendType, suggestion);
-    }
+    startGeneration(backendType, suggestion);
   }
 
   // Refresh today's lesson + subscription state from the backend.
