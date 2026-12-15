@@ -96,6 +96,8 @@ export default defineConfig(({ mode }) => ({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./test/setup.js'],
+    // Node 25 has a localStorage of its own, which hides jsdom's
+    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
     include: [
       'test/**/*.{spec,test}.{js,jsx,ts,tsx}',
       'src/**/__tests__/**/*.{js,jsx,ts,tsx}',

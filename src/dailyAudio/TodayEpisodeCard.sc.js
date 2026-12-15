@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { zeeguuRed } from "../components/colors";
+import { zeeguuRedTransparent } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
 // theme tokens (not hardcoded white) so it renders as a pill in light AND dark.
@@ -25,26 +25,26 @@ export const ConfigPill = styled.button`
   }
 `;
 
-// Small freshness badge next to the date: shown until today's lesson is
-// completed. Red so it pops against the orange-heavy screen and reads like a
-// "new" notification badge, not just more brand color.
+// The "New" pill over the title, until the learner starts the lesson. A red
+// tint with red text, in sentence case: it livens the page without
+// outshouting the Play button, as a solid red one did (Dec 2026).
 export const NewPill = styled.span`
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   padding: 2px 7px;
   border-radius: 999px;
-  color: #fff;
-  background: ${zeeguuRed};
+  color: var(--tinted-red-text);
+  background: ${zeeguuRedTransparent};
   line-height: 1.4;
 `;
 
-// Date and metadata container
-export const DateLineWrapper = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+// The pill's line. There whether the pill shows or not ($hidden keeps its
+// room): hiding it at the first Play otherwise moved the title and the
+// player up under the learner's finger.
+export const NewPillRow = styled.div`
+  line-height: 1.4;
+  visibility: ${({ $hidden }) => ($hidden ? "hidden" : "visible")};
 `;
 
 // Date text styling
@@ -56,9 +56,14 @@ export const FooterWrapper = styled.div`
 
 // Title wrapper for lesson title
 export const LessonTitleWrapper = styled.div`
-  margin-top: 8px;
+  /* Close under the New pill, which belongs to it */
+  margin-top: 6px;
   /* Room before the player, now that no topic chip sits between them */
   margin-bottom: 20px;
+
+  h2 {
+    margin-top: 0;
+  }
 `;
 
 // A Vocabulary lesson's title: each word on its own line, its translation

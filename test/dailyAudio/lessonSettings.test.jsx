@@ -13,7 +13,7 @@ describe("LessonSettings", () => {
 
   it("is about the next lesson, and has no Schedule row: that is in Settings", () => {
     render(<LessonSettings type="topic" subject="sleep" api={api} onChangeType={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: "Next lesson" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Daily lesson settings" })).toBeTruthy();
     expect(screen.queryByText("Schedule")).toBeNull();
   });
 
