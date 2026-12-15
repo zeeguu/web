@@ -118,6 +118,10 @@
   --orange-700: #b07400;
   --orange-800: #8a5a00;
   --orange-900: #76350a;
+  /* The brand orange see-through, for what should stay warm but quiet on
+     either ground: a progress bar's track (faint) and its fill (soft) */
+  --orange-400-faint: rgb(255 187 84 / 15%);
+  --orange-400-soft: rgb(255 187 84 / 45%);
 
   /* The Listen page's parts, by role, so their colours can be tuned
      together (TodayEpisodeCard's "Proposed colours" story):
@@ -126,6 +130,7 @@
   --lesson-title-color: #ffbb54;
   --play-icon-color: #ffffff;
   --player-progress-color: #ffbb54;
+  --player-track-color: var(--border-light);
   --quiet-link-color: var(--text-faint);
   --card-outline: transparent;
 
@@ -215,6 +220,7 @@
   --lesson-title-color: #ffbb54;
   --play-icon-color: #ffffff;
   --player-progress-color: #ffbb54;
+  --player-track-color: var(--border-light);
   --quiet-link-color: var(--text-faint);
   --card-outline: transparent;
 

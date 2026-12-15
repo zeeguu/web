@@ -145,9 +145,10 @@ const proposedColours = (Story, context) => {
   const roles = {
     "--quiet-link-color": "var(--text-secondary)",
     "--play-icon-color": "var(--orange-800)",
-    // The bar a quieter step than the Play button: full, in the brand
-    // orange, it was the loudest thing on the card
-    "--player-progress-color": light ? "var(--orange-300)" : "var(--orange-700)",
+    // The bar in see-through brand orange, track and fill: full, in the
+    // solid orange, it was the loudest thing on the card
+    "--player-track-color": "var(--orange-400-faint)",
+    "--player-progress-color": "var(--orange-400-soft)",
     ...(light && {
       "--lesson-title-color": "var(--orange-700)",
       "--orange-text": "var(--orange-800)",

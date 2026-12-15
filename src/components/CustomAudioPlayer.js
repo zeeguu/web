@@ -732,7 +732,7 @@ export default function CustomAudioPlayer({
           style={{
             width: "100%",
             height: "8px",
-            backgroundColor: "var(--border-light)",
+            backgroundColor: "var(--player-track-color)",
             borderRadius: "4px",
             cursor: "pointer",
             position: "relative",
