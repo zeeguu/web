@@ -122,6 +122,9 @@
      either ground: a progress bar's track (faint) and its fill (soft) */
   --orange-400-faint: rgb(255 187 84 / 15%);
   --orange-400-soft: rgb(255 187 84 / 45%);
+  /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
+  --indigo-text: #4a3fa8;
+  --indigo-tint: hsl(248 55% 55% / 12%);
 
   /* The Listen page's parts, by role, so their colours can be tuned
      together (TodayEpisodeCard's "Proposed colours" story):
