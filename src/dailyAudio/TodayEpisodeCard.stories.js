@@ -130,16 +130,3 @@ export const WithPastLessonsLink = {
     ),
   },
 };
-
-// The Play button in the brand orange instead of the deep one, its ▶ dark
-// amber (3.5:1; white on the brand orange is 1.7:1). To compare.
-export const BrandPlayButton = {
-  args: WithPastLessonsLink.args,
-  decorators: [
-    (Story) => (
-      <div style={{ "--play-button-color": "var(--orange-400)", "--play-icon-color": "var(--orange-800)" }}>
-        <Story />
-      </div>
-    ),
-  ],
-};
