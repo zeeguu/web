@@ -56,15 +56,15 @@ function PaceChoice({ id, label, hint, options, value, onChange }) {
   );
 }
 
-// onChanged: when the dialog closes after a step was saved, once (the
+// onSettingsChanged: when the dialog closes after a step was saved, once (the
 // Listen page then says when the change applies)
-export default function PaceDialog({ api, settings, setSettings, onDismiss, onChanged }) {
+export default function PaceDialog({ api, settings, setSettings, onDismiss, onSettingsChanged }) {
   const { userPreferences, setUserPreferences } = useContext(UserContext);
   const [error, setError] = useState(false);
-  const saved = useRef(false);
+  const stepSaved = useRef(false);
   const close = () => {
     onDismiss();
-    if (saved.current) onChanged?.();
+    if (stepSaved.current) onSettingsChanged?.();
   };
 
   // false when nothing was sent (the preferences are not loaded yet): then
@@ -76,7 +76,7 @@ export default function PaceDialog({ api, settings, setSettings, onDismiss, onCh
       preferences: userPreferences,
       setUserPreferences,
       changes: { [key]: value },
-      onSaved: () => (saved.current = true),
+      onSaved: () => (stepSaved.current = true),
       onFailed: () => {
         onFailed?.();
         setError(true);

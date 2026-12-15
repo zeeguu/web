@@ -109,7 +109,7 @@ export default function TodayAudio() {
   // Daily lessons: whether they come (on/off), a standing setting kept in
   // Settings. Only once they are set up: before that, that page sends the
   // learner back here to set them up.
-  const bottomLinks = (subscriptionStatus) => {
+  const bottomLinksFor = (subscriptionStatus) => {
     const dailySetUp = subscriptionStatus === "active" || subscriptionStatus === "off";
     if (!hasPastLessons && !dailySetUp) return null;
     return (
@@ -195,26 +195,26 @@ export default function TodayAudio() {
     );
   }
 
-  // Saving from the settings dialog. regenerate=true (first setup) makes
-  // today's lesson now; regenerate=false stores the settings, then says when
-  // they apply (announceSettingsChange).
+  // Saving from the settings dialog. generateNow=true (first setup) makes
+  // today's lesson now; generateNow=false stores the settings, then says when
+  // they apply (sayWhenChangeApplies).
   // enabled: daily lessons on or off as the dialog set them, undefined when
   // unchanged. Configuring turns them on, so "off" is sent once it is saved.
-  function handleConfigured(backendType, suggestion, regenerate, enabled) {
+  function handleConfigured(backendType, suggestion, generateNow, enabled) {
     // Once saved: whether daily lessons are on, which also refreshes the
     // screen (setDailyEnabled), then, when only reconfiguring, the toast
     // saying when the change applies.
-    const announce = regenerate ? undefined : announceSettingsChange;
+    const sayWhen = generateNow ? undefined : sayWhenChangeApplies;
     saveDailyLesson(
       backendType,
       suggestion,
       enabled === undefined
-        ? announce && (() => refreshToday(announce))
-        : () => setDailyEnabled(enabled, announce),
+        ? sayWhen && (() => refreshToday(sayWhen))
+        : () => setDailyEnabled(enabled, sayWhen),
       () => toast.error("Couldn't save your daily lessons. Please try again."),
     );
     setSettingsOpen(false);
-    if (!regenerate) return;
+    if (!generateNow) return;
 
     // A lesson already made today (Generate now, before daily lessons were
     // set up) is the API's to replace: it hands it back when made with this
@@ -225,8 +225,8 @@ export default function TodayAudio() {
   }
 
   // Refresh today's lesson + subscription state from the backend.
-  // then: called with what came back, once the screen shows it.
-  function refreshToday(then) {
+  // afterRefresh: called with what came back, once the screen shows it.
+  function refreshToday(afterRefresh) {
     api.getTodaysLesson(
       lang,
       (data) => {
@@ -238,7 +238,7 @@ export default function TodayAudio() {
           setLessonData(null);
           setNoLesson(true);
         }
-        then?.(data);
+        afterRefresh?.(data);
       },
       () => {},
     );
@@ -250,7 +250,7 @@ export default function TodayAudio() {
   // Today's lesson made: from tomorrow's, and while the day's one
   // regeneration is left (the API's can_regenerate), today's can be made
   // again with the new settings.
-  function announceSettingsChange(today) {
+  function sayWhenChangeApplies(today) {
     if (!today?.lesson_id || today.paused) {
       toast.success("Applied to today's lesson.");
       return;
@@ -263,8 +263,8 @@ export default function TodayAudio() {
     );
   }
 
-  function settingsChanged() {
-    refreshToday(announceSettingsChange);
+  function handleSettingsChanged() {
+    refreshToday(sayWhenChangeApplies);
   }
 
   // Today's lesson made again with the settings as they are now. The API
@@ -276,12 +276,12 @@ export default function TodayAudio() {
   }
 
   // After the Lesson type dialog's configuration: on or off, then the screen
-  // as it now is. then: as refreshToday's.
-  function setDailyEnabled(enabled, then) {
+  // as it now is. afterRefresh: as refreshToday's.
+  function setDailyEnabled(enabled, afterRefresh) {
     api.setDailySubscriptionEnabled(
       lang,
       enabled,
-      () => refreshToday(then),
+      () => refreshToday(afterRefresh),
       () => toast.error("Couldn't save whether daily lessons come. Please try again."),
     );
   }
@@ -477,7 +477,7 @@ export default function TodayAudio() {
         isConfigured || subscription?.subscription_status === "active" || subscription?.subscription_status === "off"
       }
       onSubmit={handleConfigured}
-      onPreferencesSaved={settingsChanged}
+      onSettingsChanged={handleSettingsChanged}
       suggestedSituations={lessonData?.next_situations || []}
       onDismiss={() => setSettingsOpen(false)}
     />
@@ -631,9 +631,9 @@ export default function TodayAudio() {
           setCurrentPlaybackTime={setCurrentPlaybackTime}
           onChangeTopic={() => setSettingsOpen(true)}
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
-          onSettingsChanged={settingsChanged}
+          onSettingsChanged={handleSettingsChanged}
           onTurnOnDaily={lessonData.subscription_status === "not_subscribed" ? setUpDailyLessons : turnOnDailyLessons}
-          bottom={bottomLinks(lessonData.subscription_status)}
+          bottom={bottomLinksFor(lessonData.subscription_status)}
         />
         {settingsDialog}
       </>
@@ -724,7 +724,7 @@ export default function TodayAudio() {
             onChangeType={() => setSettingsOpen(true)}
             api={api}
             dailyOn={subStatus === "active"}
-            onSettingsChanged={settingsChanged}
+            onSettingsChanged={handleSettingsChanged}
             style={{ width: "100%", maxWidth: "400px", marginBottom: "24px" }}
           />
         )}
@@ -736,7 +736,7 @@ export default function TodayAudio() {
             {secondaryLabel}
           </SubtleTextButton>
         )}
-        {bottomLinks(subStatus) && <div style={{ marginTop: "32px" }}>{bottomLinks(subStatus)}</div>}
+        {bottomLinksFor(subStatus) && <div style={{ marginTop: "32px" }}>{bottomLinksFor(subStatus)}</div>}
       </div>
       {settingsDialog}
       {roleDialog}

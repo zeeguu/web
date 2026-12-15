@@ -65,7 +65,7 @@ export default function LessonSettings({ type, subject, a0, onChangeType, api, d
           settings={pace}
           setSettings={setPace}
           onDismiss={() => setPaceOpen(false)}
-          onChanged={onSettingsChanged}
+          onSettingsChanged={onSettingsChanged}
         />
       )}
     </SettingsCard>

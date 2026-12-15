@@ -26,7 +26,7 @@ export default {
 };
 
 // Today's regeneration is left: offered
-export const CanRegenerate = { args: { canRegenerate: true } };
+export const RegenerationLeft = { args: { canRegenerate: true } };
 
 // Used today, or nothing to regenerate: just the sentence
-export const FromTomorrow = { args: { canRegenerate: false } };
+export const NoRegenerationLeft = { args: { canRegenerate: false } };

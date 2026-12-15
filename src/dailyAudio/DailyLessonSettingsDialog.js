@@ -67,7 +67,7 @@ function Choice({ id, label, options, value, onChange, hint }) {
  *   enabled           → whether daily lessons are on (true) or off (false),
  *                       undefined when not known: configuring turns them on,
  *                       so the parent sets this once the configuration is saved
- * onPreferencesSaved: after a save of only the vocabulary choices or the
+ * onSettingsChanged: after a save of only the vocabulary choices or the
  *   character (no change of type or subject, so onSubmit is not called), for
  *   daily lessons already set up
  * suggestedSituations: what the API suggests after the latest situation lesson
@@ -80,7 +80,7 @@ export default function DailyLessonSettingsDialog({
   alreadySubscribed,
   onSubmit,
   onDismiss,
-  onPreferencesSaved,
+  onSettingsChanged,
   suggestedSituations = [],
 }) {
   // At A0 every lesson is a situation the learner learns to get through (see
@@ -171,10 +171,10 @@ export default function DailyLessonSettingsDialog({
   const setCurrentSubject = (val) => setSubjectByType((prev) => ({ ...prev, [pillType]: val }));
   const canSubmit = !needsSubject || currentSubject.trim().length > 0;
 
-  const submit = (regenerate, enabled) => {
+  const submit = (generateNow, enabled) => {
     if (!canSubmit) return;
     // Store the subject exactly as typed; Vocabulary carries no subject.
-    const args = [pillToBackend(pillType), needsSubject ? currentSubject : "", regenerate];
+    const args = [pillToBackend(pillType), needsSubject ? currentSubject : "", generateNow];
     onSubmit(...(enabled === undefined ? args : [...args, enabled]));
   };
 
@@ -220,7 +220,7 @@ export default function DailyLessonSettingsDialog({
       // along with every change, so a learner who has them off keeps them off.
       if (canSubmit && changed) return submit(!alreadySubscribed, dailyOn === null ? undefined : dailyOn);
       onDismiss();
-      if (alreadySubscribed && Object.keys(preferences).length > 0) onPreferencesSaved?.();
+      if (alreadySubscribed && Object.keys(preferences).length > 0) onSettingsChanged?.();
     };
     setSaveError(false);
     if (Object.keys(preferences).length === 0) return saveSituation();
