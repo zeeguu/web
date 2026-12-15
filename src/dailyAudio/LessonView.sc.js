@@ -1,12 +1,12 @@
 import styled from "styled-components";
-import { zeeguuOrange, successGreen } from "../components/colors";
+import { successGreen } from "../components/colors";
 
 export const LessonWrapper = styled.div`
   padding: 20px;
 `;
 
 export const LessonTitle = styled.h2`
-  color: ${zeeguuOrange};
+  color: var(--lesson-title-color);
   margin-bottom: ${({ $compact }) => ($compact ? "4px" : "10px")};
 `;
 
@@ -23,7 +23,7 @@ export const CompletionCheck = styled.span`
 
 export const SubtleTextButton = styled.button`
   background-color: transparent;
-  color: var(--text-faint);
+  color: var(--quiet-link-color);
   border: none;
   border-radius: 0;
   padding: 4px 8px;

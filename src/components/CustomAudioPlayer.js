@@ -619,6 +619,7 @@ export default function CustomAudioPlayer({
     <div
       style={{
         backgroundColor: "var(--card-bg)",
+        boxShadow: "inset 0 0 0 1px var(--card-outline)",
         borderRadius: "12px",
         padding: "20px",
         margin: "0 auto",
@@ -659,7 +660,7 @@ export default function CustomAudioPlayer({
             borderRadius: "50%",
             border: "none",
             backgroundColor: zeeguuOrange,
-            color: "white",
+            color: "var(--play-icon-color)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
