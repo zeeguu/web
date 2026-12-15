@@ -131,23 +131,24 @@ export const WithPastLessonsLink = {
   },
 };
 
-// Proposed colours, for comparing with WithPastLessonsLink (today's). The
-// Listen page's colours by role (index.css), set as a designer would: orange
-// kept for what you act on (Play, progress), the title and heading in deep
-// amber in light mode (4.6:1 and 5.7:1, where the orange was 1.7:1), the ▶
-// in dark ink on the orange (10:1, as on the other orange buttons), the
-// links in the secondary grey (6.9:1 light, 7.9:1 dark; they were 2.8 and
-// 3.8), and a hairline round the cards in light mode, where they barely
-// showed on the page. Dark mode keeps its orange title: there it is 10:1.
+// Proposed colours, for comparing with WithPastLessonsLink (today's): the
+// Listen page's roles (index.css) each on a step of the orange scale,
+// instead of one orange for everything.
+//   light: title 800 (5.7:1, the orange was 1.7:1), heading and chevrons
+//          900, cards a 100 tint with a 200 edge
+//   both:  ▶ in 900 on the 400 Play button (5.5:1, white was 1.7:1), the
+//          links in the secondary grey (6.9:1 light, 7.9:1 dark; were 2.8, 3.8)
+// Dark mode keeps the brand orange for the title: there it is 10:1.
 const proposedColours = (Story, context) => {
   const light = context.globals.theme !== "dark";
   const roles = {
     "--quiet-link-color": "var(--text-secondary)",
-    "--play-icon-color": "var(--orange-btn-text)",
+    "--play-icon-color": "var(--orange-900)",
     ...(light && {
-      "--lesson-title-color": "#a86400",
-      "--orange-text": "#8a5a1f",
-      "--card-outline": "var(--border-light)",
+      "--lesson-title-color": "var(--orange-800)",
+      "--orange-text": "var(--orange-900)",
+      "--card-bg": "var(--orange-100)",
+      "--card-outline": "var(--orange-200)",
     }),
   };
   return (
