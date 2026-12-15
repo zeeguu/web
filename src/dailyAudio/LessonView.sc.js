@@ -3,6 +3,9 @@ import { successGreen } from "../components/colors";
 
 export const LessonWrapper = styled.div`
   padding: 20px;
+  /* $roomy: the Listen page's lesson, lower under the top bar, where it
+     sat cramped */
+  ${({ $roomy }) => $roomy && "padding-top: 40px;"}
 `;
 
 export const LessonTitle = styled.h2`

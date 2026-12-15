@@ -71,7 +71,7 @@ export default function LessonPlaybackView({
   );
 
   return (
-    <LessonWrapper>
+    <LessonWrapper $roomy>
       {header || defaultHeader}
 
       {error && <div style={{ color: "red", marginBottom: "20px" }}>{error}</div>}

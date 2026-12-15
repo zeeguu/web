@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { zeeguuOrange } from "./colors";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
 import HourglassEmptyRoundedIcon from "@mui/icons-material/HourglassEmptyRounded";
@@ -663,7 +662,7 @@ export default function CustomAudioPlayer({
             height: "60px",
             borderRadius: "50%",
             border: "none",
-            backgroundColor: zeeguuOrange,
+            backgroundColor: "var(--play-button-color)",
             color: "var(--play-icon-color)",
             cursor: "pointer",
             display: "flex",
