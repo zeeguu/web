@@ -154,6 +154,10 @@ const proposedColours = (Story, context) => {
       "--orange-text": "var(--orange-800)",
       "--card-bg": "var(--orange-100)",
       "--card-outline": "var(--orange-200)",
+      // The New pill violet, amber's opposite: the red fought the amber
+      // title. In dark the red's pink already reads violet on the navy.
+      "--new-pill-text": "#6a3db8",
+      "--new-pill-bg": "hsl(265 60% 55% / 12%)",
     }),
   };
   return (

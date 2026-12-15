@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import { zeeguuRedTransparent } from "../components/colors";
 
 // Config pill, styled like the Discover screen's "Topics: … ⚙" control but with
 // theme tokens (not hardcoded white) so it renders as a pill in light AND dark.
@@ -34,8 +33,8 @@ export const NewPill = styled.span`
   letter-spacing: 0.02em;
   padding: 2px 7px;
   border-radius: 999px;
-  color: var(--tinted-red-text);
-  background: ${zeeguuRedTransparent};
+  color: var(--new-pill-text);
+  background: var(--new-pill-bg);
   line-height: 1.4;
 `;
 

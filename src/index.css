@@ -131,6 +131,8 @@
   --play-icon-color: #ffffff;
   --player-progress-color: #ffbb54;
   --player-track-color: var(--border-light);
+  --new-pill-text: var(--tinted-red-text);
+  --new-pill-bg: hsl(352 70% 50% / 11%);
   --quiet-link-color: var(--text-faint);
   --card-outline: transparent;
 
@@ -221,6 +223,8 @@
   --play-icon-color: #ffffff;
   --player-progress-color: #ffbb54;
   --player-track-color: var(--border-light);
+  --new-pill-text: var(--tinted-red-text);
+  --new-pill-bg: hsl(352 70% 50% / 11%);
   --quiet-link-color: var(--text-faint);
   --card-outline: transparent;
 
