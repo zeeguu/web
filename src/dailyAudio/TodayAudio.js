@@ -257,9 +257,14 @@ export default function TodayAudio() {
     }
     toast.info(
       <SettingsChangedToast canRegenerate={!!today.can_regenerate} onRegenerate={regenerateToday} />,
-      // Time to read it and reach the button; a tap elsewhere on it does not
-      // close it by accident
-      { autoClose: today.can_regenerate ? 10000 : 4000, closeOnClick: !today.can_regenerate },
+      // At the bottom, like Undo: its button within thumb reach. Time to read
+      // it and reach the button; a tap elsewhere on it does not close it by
+      // accident.
+      {
+        position: "bottom-center",
+        autoClose: today.can_regenerate ? 10000 : 4000,
+        closeOnClick: !today.can_regenerate,
+      },
     );
   }
 

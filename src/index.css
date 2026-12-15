@@ -357,7 +357,8 @@ code {
   top: calc(env(safe-area-inset-top) + var(--top-bar-height, 0px) + 0.5rem);
 }
 
-/* Undo toasts (UndoToast.js) stay at the bottom, within thumb reach, but
+/* Toasts with a button (UndoToast.js, the settings-changed toast on the
+   Listen page) sit at the bottom, within thumb reach, but
    above the bottom nav, which publishes its height including the home
    indicator's safe area. Without a nav they sit just above the safe area. */
 .Toastify__toast-container.Toastify__toast-container--bottom-center {

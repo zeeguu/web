@@ -499,6 +499,9 @@ function App() {
                           rtl={false}
                           pauseOnFocusLoss
                           draggable
+                          // A swipe across a third of the toast dismisses it
+                          // (the default, 80%, is nearly the whole width)
+                          draggablePercent={30}
                           pauseOnHover
                           theme={themeValue.isDark ? "dark" : "light"}
                         />
