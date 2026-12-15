@@ -62,6 +62,7 @@ export default function CustomAudioPlayer({
   title = "Audio Lesson",
   artist = "Zeeguu",
   autoPlay = false,
+  heading,
   children,
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -628,6 +629,9 @@ export default function CustomAudioPlayer({
         ...style,
       }}
     >
+      {/* heading: what is playing, on the card above the controls */}
+      {heading}
+
       {!nativeAudio && <audio ref={audioRef} src={src} preload="auto" playsInline controlsList="nodownload" crossOrigin="anonymous" />}
 
       {/* Controls: flex space-between so the outer buttons hug the edges
@@ -739,7 +743,7 @@ export default function CustomAudioPlayer({
             style={{
               width: `${progressPercentage}%`,
               height: "100%",
-              backgroundColor: zeeguuOrange,
+              backgroundColor: "var(--player-progress-color)",
               borderRadius: "4px",
               transition: "width 0.1s ease",
             }}

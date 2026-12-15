@@ -27,6 +27,7 @@ export default function LessonPlaybackView({
   currentPlaybackTime,
   setCurrentPlaybackTime,
   header,
+  cardHeader,
   footer,
   bottom,
 }) {
@@ -77,6 +78,7 @@ export default function LessonPlaybackView({
 
       <div>
         <CustomAudioPlayer
+          heading={cardHeader}
           src={lessonData.audio_url}
           initialProgress={resumeAt}
           finished={!!lessonData.is_completed && !resumeAt}

@@ -47,7 +47,7 @@ function TitleText({ lessonData, checks }) {
 // two subjects on one screen (this lesson's and the Next lesson row's), which
 // was confusing. No date: the current lesson is the one to finish, whether it
 // came today or yesterday.
-function EpisodeHeader({ lessonData, currentPlaybackTime }) {
+function EpisodeHeader({ lessonData, currentPlaybackTime, inCard }) {
   // "New" only while today's lesson is untouched — it answers "have I started
   // this?" and disappears the moment they begin playing. Two signals: the live
   // playback time hides it instantly on first play this session; the stored
@@ -57,13 +57,20 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
     lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
   const playedSeconds = Math.max(storedSeconds, currentPlaybackTime || 0);
   const showNew = !lessonData.paused && !lessonData.is_completed && playedSeconds === 0;
+  // The pill's room is kept only where the pill can go away under the
+  // learner's finger: on a lesson that was new when the page opened. A
+  // finished, paused or started one never shows it, and an empty line there
+  // was a gap at the top of the card.
+  const newWhenOpened = !lessonData.paused && !lessonData.is_completed && storedSeconds === 0;
   return (
     <>
-      <NewPillRow $hidden={!showNew} aria-hidden={!showNew}>
-        <NewPill>New</NewPill>
-      </NewPillRow>
+      {newWhenOpened && (
+        <NewPillRow $hidden={!showNew} aria-hidden={!showNew}>
+          <NewPill>New</NewPill>
+        </NewPillRow>
+      )}
 
-      <LessonTitleWrapper>
+      <LessonTitleWrapper $inCard={inCard}>
         <LessonTitle>
           <TitleText
             lessonData={lessonData}
@@ -88,7 +95,9 @@ function EpisodeHeader({ lessonData, currentPlaybackTime }) {
  * injects the Design-B header + footer.
  */
 // onSettingsChanged: after the pace was changed in the settings card
-export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
+// titleInCard: the New pill and the title on the player's card, above the
+// controls, rather than on the page above it (being tried, Dec 2026)
+export default function TodayEpisodeCard({ titleInCard = false, onChangeTopic, nextLesson, onTurnOnDaily, onSettingsChanged, ...playbackProps }) {
   const { lessonData } = playbackProps;
 
   // Under the player: the next lesson (LessonSettings), its type and subject
@@ -124,15 +133,18 @@ export default function TodayEpisodeCard({ onChangeTopic, nextLesson, onTurnOnDa
     </FooterWrapper>
   );
 
+  const header = (
+    <EpisodeHeader
+      lessonData={lessonData}
+      currentPlaybackTime={playbackProps.currentPlaybackTime}
+      inCard={titleInCard}
+    />
+  );
   return (
     <LessonPlaybackView
       {...playbackProps}
-      header={
-        <EpisodeHeader
-          lessonData={lessonData}
-          currentPlaybackTime={playbackProps.currentPlaybackTime}
-        />
-      }
+      header={titleInCard ? <></> : header}
+      cardHeader={titleInCard ? header : undefined}
       footer={footer}
     />
   );

@@ -145,6 +145,9 @@ const proposedColours = (Story, context) => {
   const roles = {
     "--quiet-link-color": "var(--text-secondary)",
     "--play-icon-color": "var(--orange-800)",
+    // The bar a quieter step than the Play button: full, in the brand
+    // orange, it was the loudest thing on the card
+    "--player-progress-color": light ? "var(--orange-300)" : "var(--orange-700)",
     ...(light && {
       "--lesson-title-color": "var(--orange-700)",
       "--orange-text": "var(--orange-800)",
@@ -168,3 +171,16 @@ export const ProposedColoursFinished = {
   args: { ...Finished.args, ...WithPastLessonsLink.args },
   decorators: [proposedColours],
 };
+
+// The New pill and the title on the player's card, a step smaller: the card
+// is the lesson, and Dialogue / Share / More plainly act on the title above.
+export const TitleInCard = {
+  args: { ...WithPastLessonsLink.args, titleInCard: true },
+  decorators: [proposedColours],
+};
+
+export const TitleInCardFinished = {
+  args: { ...Finished.args, ...WithPastLessonsLink.args, titleInCard: true },
+  decorators: [proposedColours],
+};
+
