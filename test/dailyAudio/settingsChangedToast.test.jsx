@@ -10,7 +10,10 @@ import TodayAudio from "../../src/dailyAudio/TodayAudio";
 /**
  * After the learner changes a setting of their daily lesson, the Listen page
  * says when the change applies, and offers to make today's lesson again while
- * the day's regeneration is left (the API's can_regenerate).
+ * the day's regeneration is left (the API's can_regenerate). How the toast
+ * looks, with and without the offer, is in its stories; here only what the
+ * stories cannot show: what Regenerate asks for, and silence when nothing
+ * changed.
  */
 const lesson = (fields) => ({
   lesson_id: 7,
@@ -87,7 +90,7 @@ afterEach(() => {
 });
 
 describe("After a settings change, the Listen page", () => {
-  it("offers to regenerate today's lesson while the day's regeneration is left", async () => {
+  it("regenerates today's lesson with the subject the daily lessons have now", async () => {
     const api = renderListenPage(lesson({ can_regenerate: true }));
     await changePace();
     await screen.findByText("Changes apply from tomorrow's lesson");
@@ -95,30 +98,6 @@ describe("After a settings change, the Listen page", () => {
     await waitFor(() => expect(api.generateDailyLesson).toHaveBeenCalled());
     // With the subject the daily lessons have now
     expect(api.generateDailyLesson.mock.calls[0].slice(2)).toEqual(["sleep", "topic"]);
-  });
-
-  it("only says the change applies from tomorrow once the regeneration is used", async () => {
-    renderListenPage(lesson({ can_regenerate: false }));
-    await changePace();
-    await screen.findByText("Changes apply from tomorrow's lesson");
-    expect(screen.queryByRole("button", { name: "Regenerate today's" })).toBeNull();
-  });
-
-  it("with no lesson made today, says the change applies now", async () => {
-    renderListenPage({ subscription_status: "active", lesson: null });
-    await changePace();
-    await screen.findByText("Applied to today's lesson.");
-  });
-
-  it("does the same after a new topic is saved", async () => {
-    const api = renderListenPage(lesson({ can_regenerate: true }));
-    fireEvent.click((await screen.findByText("Type")).closest("button"));
-    await screen.findByRole("dialog", { name: "Lesson type" });
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "cooking" } });
-    fireEvent.click(screen.getByText("Save settings"));
-    await screen.findByText("Changes apply from tomorrow's lesson");
-    expect(api.configureDailySubscription).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Regenerate today's" })).toBeTruthy();
   });
 
   it("says nothing before anything changed", async () => {
