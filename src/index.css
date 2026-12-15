@@ -102,14 +102,15 @@
 
   /* The orange scale (Refactoring UI: "you need more colors than you
      think"): shades picked once, each job taking a step, rather than one
-     orange for everything. 400 is the brand orange (zeeguuOrange). Up to
-     800 the hue stays amber (37-40); only 900 turns towards red, where
-     amber would go olive. Contrast on the page (#fffdf8): 700 3.9:1 (large
+     orange for everything. 400 is the brand orange (zeeguuOrange). The
+     tints lean yellow (100 is the old --card-bg, hue 46): lower, they read
+     pink. Up to 800 the hue stays amber (37-40); only 900 turns towards
+     red, where amber would go olive. Contrast on the page (#fffdf8): 700 3.9:1 (large
      text only), 800 5.8:1, 900 9:1; on the brand orange, 800 3.5:1 (icons)
      and 900 5.5:1. The same in both themes: what changes with the theme
      is which step a role takes. */
-  --orange-100: #fff8eb;
-  --orange-200: #ffe9c2;
+  --orange-100: #fffaea;
+  --orange-200: #ffedbf;
   --orange-300: #ffd48f;
   --orange-400: #ffbb54;
   --orange-500: #ff9f1a;
