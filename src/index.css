@@ -119,11 +119,12 @@
   --orange-800: #8a5a00;
   --orange-900: #76350a;
   /* The brand orange see-through, for what should stay warm but quiet on
-     either ground: a progress bar's track */
+     either ground: a progress bar's track (faint) and its fill (strong) */
   --orange-400-faint: rgb(255 187 84 / 15%);
+  --orange-400-strong: rgb(255 187 84 / 70%);
   /* Off the scale, for brightness where contrast allows it: the brightest
      amber that is large text's 3:1 on the cards, and a deep, saturated
-     orange (3:1 on white) for marks that should be warm and bold */
+     orange that keeps white on it at 3:1, for the Play button */
   --orange-bright-text: #cc8400;
   --orange-deep: #e07b00;
   /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
@@ -135,13 +136,13 @@
      progress bar and its track, the New pill, the quiet links under the
      page, and an outline around its cards (none: transparent). Light:
      the title the brightest amber at large text's 3:1 (the brand orange
-     was 1.7:1). Both: the Play button the brand orange, its ▶ dark amber
-     (3.5:1; white was 1.7:1); the bar a deep orange on a faint orange
-     track. The pill indigo, across from the amber. */
+     was 1.7:1). Both: the Play button a deep orange, its white ▶ at
+     3:1 (on the brand orange, 1.7:1); the bar brand orange at 70% on a
+     faint orange track. The pill indigo, across from the amber. */
   --lesson-title-color: var(--orange-bright-text);
-  --play-button-color: var(--orange-400);
-  --play-icon-color: var(--orange-800);
-  --player-progress-color: var(--orange-deep);
+  --play-button-color: var(--orange-deep);
+  --play-icon-color: #ffffff;
+  --player-progress-color: var(--orange-400-strong);
   --player-track-color: var(--orange-400-faint);
   --new-pill-text: var(--indigo-text);
   --new-pill-bg: var(--indigo-tint);
@@ -232,9 +233,9 @@
   --orange-text: #ffbb54;
 
   --lesson-title-color: #ffbb54;
-  --play-button-color: var(--orange-400);
-  --play-icon-color: var(--orange-800);
-  --player-progress-color: var(--orange-deep);
+  --play-button-color: var(--orange-deep);
+  --play-icon-color: #ffffff;
+  --player-progress-color: var(--orange-400-strong);
   --player-track-color: var(--orange-400-faint);
   --new-pill-text: var(--tinted-red-text);
   --new-pill-bg: hsl(352 70% 50% / 11%);

@@ -57,13 +57,14 @@ export const FooterWrapper = styled.div`
 export const LessonTitleWrapper = styled.div`
   /* Close under the New pill, which belongs to it */
   margin-top: 6px;
-  /* Room before the player, now that no topic chip sits between them */
-  margin-bottom: 20px;
+  /* Room before the player: the title heads the card, the controls are a
+     group under it */
+  margin-bottom: 28px;
 
   h2 {
     margin-top: 0;
-    /* On the player's card: a step down, a card heading, not the page's */
-    font-size: 1.3rem;
+    /* 1.5rem: smaller, it looked slight beside the deep orange Play button */
+    font-size: 1.5rem;
   }
 `;
 
