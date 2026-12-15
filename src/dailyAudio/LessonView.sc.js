@@ -32,14 +32,6 @@ export const SubtleTextButton = styled.button`
   text-decoration: underline;
 `;
 
-// Quiet links side by side in the page's last row (Previous days, Daily lessons)
-export const BottomLinks = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-`;
-
 // The page's last row, centred: e.g. the audio lesson settings link
 export const BottomRow = styled.div`
   display: flex;

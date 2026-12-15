@@ -14,7 +14,7 @@ import SettingsChangedToast from "./SettingsChangedToast";
 import DailyLessonSettingsDialog from "./DailyLessonSettingsDialog";
 import useLessonGenerationPolling from "./useLessonGenerationPolling";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
-import { SubtleTextButton, BottomLinks } from "./LessonView.sc";
+import { SubtleTextButton } from "./LessonView.sc";
 import { BannerButton } from "./SharedLessonView.sc";
 import LessonSettings from "./LessonSettings";
 import RoleDialog from "./RoleDialog";
@@ -103,30 +103,16 @@ export default function TodayAudio() {
     };
   }, [api, lang]);
 
-  // Quiet links at the bottom of the page, under the lesson settings.
-  // Previous days: the way into past lessons, now that there is no tab bar.
-  // fromListen tells its back arrow it can simply go back in history.
-  // Daily lessons: whether they come (on/off), a standing setting kept in
-  // Settings. Only once they are set up: before that, that page sends the
-  // learner back here to set them up.
-  const bottomLinksFor = (subscriptionStatus) => {
-    const dailySetUp = subscriptionStatus === "active" || subscriptionStatus === "off";
-    if (!hasPastLessons && !dailySetUp) return null;
-    return (
-      <BottomLinks>
-        {hasPastLessons && (
-          <SubtleTextButton as={Link} to={{ pathname: "/daily-audio/past-lessons", state: { fromListen: true } }}>
-            {strings.pastLessons}
-          </SubtleTextButton>
-        )}
-        {dailySetUp && (
-          <SubtleTextButton as={Link} to="/account_settings/daily_lessons">
-            Daily lessons
-          </SubtleTextButton>
-        )}
-      </BottomLinks>
-    );
-  };
+  // A quiet link at the bottom of the page, under the lesson settings: the
+  // way into past lessons, now that there is no tab bar. fromListen tells
+  // its back arrow it can simply go back in history. No shortcut to turning
+  // daily lessons on or off: a standing setting, rarely changed, it is in
+  // Settings > Daily lessons.
+  const previousDaysLink = hasPastLessons && (
+    <SubtleTextButton as={Link} to={{ pathname: "/daily-audio/past-lessons", state: { fromListen: true } }}>
+      {strings.pastLessons}
+    </SubtleTextButton>
+  );
 
   // Re-initialize when the learned language changes
   useEffect(() => {
@@ -638,7 +624,7 @@ export default function TodayAudio() {
           nextLesson={{ type: dailyType || lessonData.lesson_type, subject: pillSubject, a0 }}
           onSettingsChanged={handleSettingsChanged}
           onTurnOnDaily={lessonData.subscription_status === "not_subscribed" ? setUpDailyLessons : turnOnDailyLessons}
-          bottom={bottomLinksFor(lessonData.subscription_status)}
+          bottom={previousDaysLink}
         />
         {settingsDialog}
       </>
@@ -741,7 +727,7 @@ export default function TodayAudio() {
             {secondaryLabel}
           </SubtleTextButton>
         )}
-        {bottomLinksFor(subStatus) && <div style={{ marginTop: "32px" }}>{bottomLinksFor(subStatus)}</div>}
+        {previousDaysLink && <div style={{ marginTop: "32px" }}>{previousDaysLink}</div>}
       </div>
       {settingsDialog}
       {roleDialog}

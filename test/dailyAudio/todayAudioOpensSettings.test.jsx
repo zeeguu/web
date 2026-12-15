@@ -29,17 +29,9 @@ describe("The Listen page", () => {
     expect(screen.queryByRole("link", { name: "Previous days" })).toBeNull();
   });
 
-  it("links to the Daily lessons setting once daily lessons are set up", async () => {
-    renderListenPage();
-    const link = await screen.findByRole("link", { name: "Daily lessons" });
-    expect(link.getAttribute("href")).toBe("/account_settings/daily_lessons");
-  });
-
-  it("has no Daily lessons link before they are set up: that page would send the learner back", async () => {
-    renderListenPage({
-      lesson: todaysLesson({ subscription_status: "not_subscribed" }),
-    });
-    await screen.findByText("Why we sleep");
+  it("has no shortcut to turning daily lessons on or off: that is in Settings", async () => {
+    renderListenPage({ lesson: todaysLesson({ subscription_status: "active" }), pastLessons: 4 });
+    await screen.findByRole("link", { name: "Previous days" });
     expect(screen.queryByRole("link", { name: "Daily lessons" })).toBeNull();
   });
 
