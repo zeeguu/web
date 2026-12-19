@@ -130,13 +130,13 @@ export default function AikiMode() {
 
         {step === "authorize" && (
           <AikiCard>
-            <SectionHeading>1. Allow Screen Time access</SectionHeading>
+            <SectionHeading>1. Screen Time</SectionHeading>
             <SectionDescription>
               Zeeguu uses Screen Time to pause apps. We never see which apps you choose: your phone keeps that to
               itself.
             </SectionDescription>
             <Button className={"small"} onClick={handleAuthorize} style={{ marginTop: "1rem" }}>
-              Allow access
+              Continue
             </Button>
           </AikiCard>
         )}
