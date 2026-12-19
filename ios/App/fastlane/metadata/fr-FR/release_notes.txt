@@ -1,5 +1,8 @@
-Une page Écouter plus simple, et des leçons quotidiennes que tu peux désactiver.
+Plus de variété pour les débutants, une page Écouter plus simple, et des leçons quotidiennes que tu peux désactiver.
 
+- Les exercices pour débutants (A0) changent maintenant à mesure que tu apprends un mot : d'abord tu l'écoutes et choisis ce qu'il veut dire, puis tu le lis ou l'associes, et enfin tu tapes son sens.
+- Avec le son coupé, les débutants voient le mot écrit au lieu d'un exercice d'écoute.
+- Tu peux maintenant changer ton mot de passe dans les Réglages, avec ton mot de passe actuel.
 - Page Écouter : une carte Prochaine leçon montre ce qui vient ensuite, et Jours précédents t'amène à tes anciennes leçons. Les onglets Actuelle et Leçons passées ont disparu.
 - Les leçons quotidiennes s'activent ou se désactivent dans les Réglages. Quand elles sont désactivées, tu peux quand même créer une leçon ponctuelle, et les réactiver juste en dessous.
 - Quand tu modifies un réglage de leçon, Zeeguu te dit quand le changement s'applique, et tu peux régénérer la leçon du jour tout de suite.

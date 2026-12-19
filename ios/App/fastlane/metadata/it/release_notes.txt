@@ -1,5 +1,8 @@
-Una pagina Ascolta più semplice, e lezioni giornaliere che puoi disattivare.
+Più varietà per i principianti, una pagina Ascolta più semplice, e lezioni giornaliere che puoi disattivare.
 
+- Gli esercizi per principianti (A0) ora cambiano mentre impari una parola: prima la ascolti e scegli cosa significa, poi la leggi o la abbini, e infine scrivi il suo significato.
+- Con l'audio disattivato, i principianti vedono la parola scritta invece di un esercizio di ascolto.
+- Ora puoi cambiare la password nelle Impostazioni, con la password attuale.
 - Pagina Ascolta: una scheda Prossima lezione mostra cosa viene dopo, e Giorni precedenti ti porta alle lezioni passate. Le schede Attuale e Lezioni passate non ci sono più.
 - Le lezioni giornaliere si attivano o disattivano nelle Impostazioni. Quando sono disattivate puoi comunque creare una lezione singola, e riattivarle subito sotto.
 - Quando cambi un'impostazione della lezione, Zeeguu ti dice da quando vale la modifica, e puoi rigenerare subito la lezione di oggi.

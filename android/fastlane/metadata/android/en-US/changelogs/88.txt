@@ -1,0 +1,5 @@
+More variety for beginners.
+
+- Beginner (A0) practice now changes as you learn a word: first you listen and choose what it means, then you read it or match it, and finally you type its meaning.
+- With audio off, beginners get the word written instead of a listening exercise.
+- Change your password in Settings, with your current password.

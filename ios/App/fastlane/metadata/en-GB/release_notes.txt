@@ -1,5 +1,8 @@
-A simpler Listen page, and daily lessons you can turn off.
+More variety for beginners, a simpler Listen page, and daily lessons you can turn off.
 
+- Beginner (A0) practice now changes as you learn a word: first you listen and choose what it means, then you read it or match it, and finally you type its meaning.
+- With audio off, beginners get the word written instead of a listening exercise.
+- You can now change your password in Settings, with your current password.
 - Listen page: a Next lesson card shows what comes next, and Previous days takes you to your past lessons. The Current and Past Lessons tabs are gone.
 - Daily lessons can be turned on or off in Settings. With them off, you can still make a one-off lesson, and turn daily lessons back on from under it.
 - When you change a lesson setting, Zeeguu says when the change applies, and you can regenerate today's lesson right away.

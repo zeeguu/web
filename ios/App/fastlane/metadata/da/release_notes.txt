@@ -1,5 +1,8 @@
-En enklere Lyt-side, og daglige lektioner, du kan slå fra.
+Mere variation for begyndere, en enklere Lyt-side, og daglige lektioner, du kan slå fra.
 
+- Øvelserne for begyndere (A0) skifter nu, mens du lærer et ord: først lytter du og vælger, hvad det betyder, så læser eller matcher du det, og til sidst skriver du betydningen.
+- Med lyden slået fra får begyndere ordet på skrift i stedet for en lytteøvelse.
+- Du kan nu skifte adgangskode i Indstillinger med din nuværende adgangskode.
 - Lyt-siden: et Næste lektion-kort viser, hvad der kommer, og Tidligere dage fører dig til dine tidligere lektioner. Fanerne Aktuel og Tidligere lektioner er væk.
 - Daglige lektioner kan slås til og fra i Indstillinger. Når de er slået fra, kan du stadig lave en enkelt lektion og slå daglige lektioner til igen nedenunder den.
 - Når du ændrer en lektionsindstilling, fortæller Zeeguu, hvornår ændringen gælder, og du kan lave dagens lektion igen med det samme.
