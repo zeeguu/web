@@ -312,10 +312,11 @@ export class Word extends Item {
     let newWord = this;
 
     // A separated MWE cannot be widened from either end: "extend" is not a
-    // coherent operation on a discontinuous span, and the backend saves no
-    // bookmark for one (zeeguu/api#769), so the result would have nowhere to
-    // persist. Enforced here rather than at the call sites, because
-    // PublicInteractiveText reaches this method by its own path.
+    // coherent operation on a discontinuous span, and its bookmark stores only
+    // the head and one partner (mwe_partner_token_i), so a widened span would
+    // have no way to persist (zeeguu/api#769). Enforced here rather than at the
+    // call sites, because PublicInteractiveText reaches this method by its own
+    // path.
     if (this.token?.mwe_group_id && this.token?.mwe_is_separated) {
       return newWord;
     }
@@ -327,10 +328,10 @@ export class Word extends Item {
     //
     // A SEPARATED MWE stays closed. "Extend" is not a coherent operation on a
     // discontinuous span -- adding a token inside the gap ("rufe dich an" ->
-    // "rufe dich an" + what?) is not a unit -- and the backend refuses to save
-    // a bookmark for a separated MWE at all, because (token_i, total_tokens)
-    // cannot express a gap. Fusing onto one would produce a word with nowhere
-    // to persist. See zeeguu/api#769.
+    // "rufe dich an" + what?) is not a unit -- and the bookmark can hold only
+    // the head and one partner, because (token_i, total_tokens) cannot express
+    // a gap. Fusing onto one would produce a span with no way to persist. See
+    // zeeguu/api#769.
     const isClosedMWE = (neighbour) =>
       !!neighbour?.token?.mwe_group_id && !!neighbour?.token?.mwe_is_separated;
 

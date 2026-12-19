@@ -298,8 +298,9 @@ export default function TranslatableWord({
     const articleId = interactiveText.contextIdentifier?.article_id;
     const mweExpression = word.mweExpression;
     const sentenceText = word.getSentenceText?.() || "";
-    // A separated expression ("blev ... ydmyget") has no bookmark: the API
-    // doesn't save one for it. It must still ungroup, so the id is optional.
+    // A separated expression ("blev ... ydmyget") looked up before api#1052
+    // (Dec 2026) has no bookmark: the API did not save one then. It must still
+    // ungroup, so the id is optional.
     const bookmarkId = word.bookmark_id;
 
     if (!articleId || !mweExpression || !sentenceText) {
