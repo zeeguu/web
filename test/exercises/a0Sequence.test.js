@@ -98,3 +98,11 @@ describe("A0 sessions across levels", () => {
     expect(handed).toEqual([4, 5]);
   });
 });
+
+describe("A0 sessions without audio", () => {
+  it("give level-1 words the reading exercise: practice never needs listening", () => {
+    const session = buildA0ExerciseSession(atLevel(1, [1, 2, 3]), never, Math.random, false);
+    expect(session).toHaveLength(3);
+    for (const exercise of session) expect(exercise.type).toBe(ReadChooseMeaning);
+  });
+});

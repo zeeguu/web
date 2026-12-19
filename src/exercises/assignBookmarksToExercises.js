@@ -199,7 +199,9 @@ function assignBookmarksToExercises(bookmarks, exerciseTypesList) {
   (ADR 053), so they never reach the level-4 exercises that ask to produce one.
 
     level 1   ListenChooseMeaning: hear the word, choose its meaning out of
-              three -- after the answer, the first time they see it spelled
+              three -- after the answer, the first time they see it spelled.
+              With audio off, ReadChooseMeaning: practice never needs
+              listening.
     level 2   ReadChooseMeaning (the same, with the word written) and Match
     level 3+  the word on its own: type its meaning, or flip a card
               (buildLevel3, the practice grid at A0_GRID)
@@ -275,11 +277,15 @@ function assignLevel2A0Exercises(words, pool, random) {
 // Level 0 is a word from before the levels scheduler: it starts at level 1.
 const levelOf = (bookmark) => bookmark.level || 1;
 
-function buildA0ExerciseSession(bookmarks, buildLevel3, random = Math.random) {
+function buildA0ExerciseSession(bookmarks, buildLevel3, random = Math.random, audio = true) {
   const at = (test) => bookmarks.filter((bookmark) => test(levelOf(bookmark)));
   const level3 = at((level) => level >= 3);
   return [
-    ...assignBookmarksToA0Exercises(at((level) => level <= 1), bookmarks),
+    ...assignBookmarksToA0Exercises(
+      at((level) => level <= 1),
+      bookmarks,
+      audio ? ListenChooseMeaning : ReadChooseMeaning,
+    ),
     ...assignLevel2A0Exercises(at((level) => level === 2), bookmarks, random),
     ...(level3.length > 0 ? buildLevel3(level3) : []),
   ];

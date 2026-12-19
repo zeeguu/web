@@ -23,11 +23,9 @@ import ExerciseInstructionHeader from "../../components/ExerciseInstructionHeade
 // `written` (ReadChooseMeaning, level 2): the same, with the word written
 // instead of played; after the answer they can hear it in its line.
 //
-// It plays whatever the audio-exercises setting says, and does not offer
-// "can't use audio right now" (it is not in EXERCISE_TYPES.isAudioExercise):
-// at A0 it is the only exercise for a new word, so stepping aside would leave
-// those words unpractised. A learner who cannot listen now simply leaves the
-// session.
+// Practice never needs listening: "No audio now" (it is an audio exercise)
+// switches audio off for a while, and with audio off, level-1 words get
+// ReadChooseMeaning instead (buildA0ExerciseSession).
 
 export default function ListenChooseMeaning({
   written = false,

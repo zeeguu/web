@@ -218,19 +218,21 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     // words still to come follow the new settings. The one on screen stays
     // too, unless it is not answered yet and the new settings rule it out
     // (typing switched off under a typing exercise).
-    // A0 sessions ignore the practice style: nothing to rebuild.
-    if (isA0Ref.current || !fullExerciseProgression) return;
+    if (!fullExerciseProgression) return;
     fetchedRef.current = { ...fetched, configKey: sessionConfigKey };
     const index = currentIndexRef.current;
     const current = fullExerciseProgression[index];
     const currentAnswered =
       isExerciseOverRef.current ||
       (current?.bookmarks || []).some((bookmark) => bookmark.id in exerciseMessageForAPIRef.current);
+    // A0 sessions ignore the practice style; only audio can change for them
+    // (no listening at level 1), and "No audio now" has already moved on.
     const replaceCurrent =
+      !isA0Ref.current &&
       Boolean(current?.exerciseType) &&
       !currentAnswered &&
       !fitsGrid(current.exerciseType, gridFromPreferences(userPreferencesRef.current));
-    const rebuilt = rebuildRemainingSession(fullExerciseProgression, index, buildForCurrentPreferences, {
+    const rebuilt = rebuildRemainingSession(fullExerciseProgression, index, buildSession, {
       replaceCurrent,
     });
     setFullExerciseProgression(rebuilt);
@@ -272,7 +274,12 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   // (see buildA0ExerciseSession).
   function buildSession(bookmarks) {
     if (!isA0Ref.current) return buildForCurrentPreferences(bookmarks);
-    return buildA0ExerciseSession(bookmarks, (level3) => buildForCurrentPreferences(level3, A0_GRID));
+    return buildA0ExerciseSession(
+      bookmarks,
+      (level3) => buildForCurrentPreferences(level3, A0_GRID),
+      Math.random,
+      SessionStorage.isAudioExercisesEnabled(),
+    );
   }
 
   function buildForCurrentPreferences(bookmarks, grid = gridFromPreferences(userPreferencesRef.current)) {
