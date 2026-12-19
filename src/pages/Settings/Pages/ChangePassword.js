@@ -32,6 +32,9 @@ export default function ChangePassword() {
     NonEmptyValidator("You must provide a new password."),
     MinimumLengthValidator(MIN_PASSWORD_LENGTH, strings.formatString(strings.passwordMustBeMsg, MIN_PASSWORD_LENGTH)),
   ]);
+  // A typo here would lock out the very people this page is for: they can't
+  // get a reset code by email.
+  const [confirmedPassword, setConfirmedPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isBusy, setIsBusy] = useState(false);
 
@@ -47,6 +50,10 @@ export default function ChangePassword() {
       return;
     }
     if (!validateRules([validateNewPassword])) return;
+    if (confirmedPassword !== newPassword) {
+      setErrorMessage("The two new passwords are different.");
+      return;
+    }
     setIsBusy(true);
     api.changePassword(
       currentPassword,
@@ -95,6 +102,16 @@ export default function ChangePassword() {
               helperText={strings.passwordHelperText}
               isError={!isNewPasswordValid}
               errorMessage={newPasswordMsg}
+            />
+            <InputField
+              type={"password"}
+              label={strings.passwordConfirm}
+              id={"confirm-new-password"}
+              name={"confirm-new-password"}
+              placeholder={strings.passwordConfirmPlaceholder}
+              value={confirmedPassword}
+              onChange={(e) => setConfirmedPassword(e.target.value)}
+              autoComplete={"new-password"}
             />
           </FormSection>
           <ButtonContainer className={"adaptive-alignment-horizontal"}>
