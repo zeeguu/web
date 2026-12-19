@@ -14,20 +14,23 @@ import { APIContext } from "../../../contexts/APIContext.js";
 import ContextWithExchange from "../../components/ContextWithExchange.js";
 import ExerciseInstructionHeader from "../../components/ExerciseInstructionHeader.js";
 
-// For learners at A0, who know their words only by ear: they hear the word and
+// For learners at A0, who meet their words by ear: they hear the word and
 // pick what it means, out of three meanings in their own language. Nothing in
 // the language being learned is written until they have answered; then the
-// word is shown in the dialogue line it came from -- the first time they see
-// it spelled.
+// word is shown in the dialogue line it came from -- at level 1, the first
+// time they see it spelled.
+//
+// `written` (ReadChooseMeaning, level 2): the same, with the word written
+// instead of played; after the answer they can hear it in its line.
 //
 // It plays whatever the audio-exercises setting says, and does not offer
 // "can't use audio right now" (it is not in EXERCISE_TYPES.isAudioExercise):
-// at A0 it is the only exercise, so stepping aside would leave an empty
-// session. A learner who cannot listen now simply leaves the session.
-
-const EXERCISE_TYPE = EXERCISE_TYPES.listenChooseMeaning;
+// at A0 it is the only exercise for a new word, so stepping aside would leave
+// those words unpractised. A learner who cannot listen now simply leaves the
+// session.
 
 export default function ListenChooseMeaning({
+  written = false,
   bookmarksToStudy,
   notifyCorrectAnswer,
   notifyIncorrectAnswer,
@@ -45,6 +48,7 @@ export default function ListenChooseMeaning({
   const [incorrectAnswer, setIncorrectAnswer] = useState("");
   const [buttonOptions, setButtonOptions] = useState(null);
   const [translatedWords, setTranslatedWords] = useState([]);
+  const EXERCISE_TYPE = written ? EXERCISE_TYPES.readChooseMeaning : EXERCISE_TYPES.listenChooseMeaning;
 
   useExerciseLifecycle({ speech, resetSubSessionTimer, setExerciseType, exerciseType: EXERCISE_TYPE });
 
@@ -65,7 +69,7 @@ export default function ListenChooseMeaning({
     setButtonOptions(shuffle(bookmarksToStudy.slice(0, 3).map((b) => removePunctuation(b.to || ""))));
     // The browser may refuse to play before the user has interacted with the
     // page; the button below plays it again.
-    Promise.resolve(speech.speakOut(exerciseBookmark.from)).catch(() => {});
+    if (!written) Promise.resolve(speech.speakOut(exerciseBookmark.from)).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload, exerciseBookmark.id]);
 
@@ -85,11 +89,18 @@ export default function ListenChooseMeaning({
 
   return (
     <s.Exercise className="multipleChoice">
-      <ExerciseInstructionHeader headline={strings.listenChooseMeaningHeadline} isExerciseOver={isExerciseOver} />
+      <ExerciseInstructionHeader
+        headline={written ? strings.readChooseMeaningHeadline : strings.listenChooseMeaningHeadline}
+        isExerciseOver={isExerciseOver}
+      />
 
       {!isExerciseOver && (
         <s.CenteredWordRow style={{ margin: "1.5em 0" }}>
-          <SpeakButton bookmarkToStudy={exerciseBookmark} styling="large" />
+          {written ? (
+            <s.FlashcardWord>{exerciseBookmark.from}</s.FlashcardWord>
+          ) : (
+            <SpeakButton bookmarkToStudy={exerciseBookmark} styling="large" />
+          )}
         </s.CenteredWordRow>
       )}
 

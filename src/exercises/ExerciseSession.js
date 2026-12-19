@@ -14,7 +14,7 @@ import LocalStorage from "../assorted/LocalStorage";
 import { pushDrillVocab } from "../assorted/drillCache";
 import {
   assignBookmarksToExercises,
-  assignBookmarksToA0Exercises,
+  buildA0ExerciseSession,
   sprinkleRecallTests,
 } from "./assignBookmarksToExercises";
 import { rebuildRemainingSession } from "./rebuildRemainingSession";
@@ -23,7 +23,7 @@ import NextNavigation from "./exerciseTypes/NextNavigation";
 import { SpeechContext } from "../contexts/SpeechContext";
 import { EXTENDED_SEQUENCE, EXTENDED_SEQUENCE_NO_AUDIO } from "./exerciseSequenceTypes";
 import { fetchDisabledExerciseTypes } from "./disabledExerciseTypes";
-import { fitsGrid, gridFromPreferences, selectExerciseSequence } from "./practiceGrid";
+import { A0_GRID, fitsGrid, gridFromPreferences, selectExerciseSequence } from "./practiceGrid";
 import { isA0Learner } from "../utils/misc/userCefrLevel";
 import { ExercisesCounterContext } from "./ExercisesCounterContext";
 import useShadowRef from "../hooks/useShadowRef";
@@ -218,6 +218,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     // words still to come follow the new settings. The one on screen stays
     // too, unless it is not answered yet and the new settings rule it out
     // (typing switched off under a typing exercise).
+    // A0 sessions ignore the practice style: nothing to rebuild.
     if (isA0Ref.current || !fullExerciseProgression) return;
     fetchedRef.current = { ...fetched, configKey: sessionConfigKey };
     const index = currentIndexRef.current;
@@ -250,14 +251,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       return;
     }
 
-    // A0: they know their words only by ear, so every exercise is listening,
-    // and none asks them to type (see assignBookmarksToA0Exercises).
-    let exerciseSession;
-    if (isA0Ref.current) {
-      exerciseSession = assignBookmarksToA0Exercises(bookmarks);
-    } else {
-      exerciseSession = buildForCurrentPreferences(bookmarks);
-    }
+    const exerciseSession = buildSession(bookmarks);
     if (exerciseSession.length === 0) {
       setIsOutOfWordsToday(true);
       setIsSessionLoading(false);
@@ -274,12 +268,18 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     setIsSessionLoading(false);
   }
 
-  function buildForCurrentPreferences(bookmarks) {
-    const prefs = userPreferencesRef.current;
+  // A0: no sentence to read before answering, whatever the practice style
+  // (see buildA0ExerciseSession).
+  function buildSession(bookmarks) {
+    if (!isA0Ref.current) return buildForCurrentPreferences(bookmarks);
+    return buildA0ExerciseSession(bookmarks, (level3) => buildForCurrentPreferences(level3, A0_GRID));
+  }
+
+  function buildForCurrentPreferences(bookmarks, grid = gridFromPreferences(userPreferencesRef.current)) {
     const { sequence, sprinkleOptions } = selectExerciseSequence({
       baseSequence: getExerciseSequenceType(),
       disabledTypes: disabledTypesRef.current,
-      grid: gridFromPreferences(prefs),
+      grid,
     });
     return sprinkleRecallTests(
       assignBookmarksToExercises(bookmarks, sequence),
@@ -638,8 +638,8 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             .filter(Boolean)
             .join(" ") || undefined}
         >
-          {/* A0 sessions are all listening, whatever the practice style. The
-              gear stays while typing: it sits in the corner and takes no room. */}
+          {/* A0 sessions ignore the practice style (buildA0ExerciseSession).
+              The gear stays while typing: it sits in the corner and takes no room. */}
           {!isA0Ref.current && (
             <PracticeStyleGear
               open={isPracticeStyleOpen}

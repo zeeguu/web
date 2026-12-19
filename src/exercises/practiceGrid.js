@@ -39,9 +39,22 @@ export const GRID_PAIRS = [
 
 export const DEFAULT_GRID = Object.freeze(Object.fromEntries(GRID_CHOICES.map((c) => [c, true])));
 
+// A0 from level 3 on (see buildA0ExerciseSession): the word on its own, its
+// meaning to find, by typing it or flipping a card. No sentence to read first,
+// and nothing to produce: A0 words are learned at level 3.
+export const A0_GRID = Object.freeze({
+  [SENTENCES]: false,
+  [WORDS]: true,
+  [UNDERSTAND]: true,
+  [PRODUCE]: false,
+  [TAP]: true,
+  [TYPE]: true,
+});
+
 // Where each exercise sits in the grid. Match is the word on its own, never a
-// sentence. ListenChooseMeaning is left out: it is only for A0 learners, whose
-// sessions ignore the practice style.
+// sentence. ListenChooseMeaning and ReadChooseMeaning are left out: they are
+// only for A0 learners, whose sessions ignore the practice style (see
+// buildA0ExerciseSession).
 export const EXERCISE_GRID_PLACE = Object.freeze({
   [EXERCISE_TYPES.match]: [WORDS, UNDERSTAND, TAP],
   [EXERCISE_TYPES.flashcardMeaning]: [WORDS, UNDERSTAND, TAP],

@@ -1,7 +1,10 @@
 import ListenChooseMeaning from "./exerciseTypes/listenChooseMeaning/ListenChooseMeaning";
+import ReadChooseMeaning from "./exerciseTypes/listenChooseMeaning/ReadChooseMeaning";
+import Match from "./exerciseTypes/match/Match";
 import { removePunctuation } from "../utils/text/preprocessing";
 import { removeAllMatchingItemFromList } from "../utils/basic/arrays";
 import shuffle from "../assorted/fisherYatesShuffle";
+import { EXERCISE_TYPES } from "./ExerciseTypeConstants";
 import {
   FLASHCARD_MEANING,
   FLASHCARD_WORD,
@@ -189,39 +192,97 @@ function assignBookmarksToExercises(bookmarks, exerciseTypesList) {
 }
 
 /*
-  For learners at A0, who know their words only by ear: every word gets
-  ListenChooseMeaning (hear it, pick its meaning out of three), whatever its
-  level. The two wrong meanings are those of other words in the session, with
-  different meanings. A word that cannot get two -- a session of one or two
-  words -- waits for a session with more. Words from one lesson often share a
-  dialogue line, so contexts are not required to differ, unlike the sequences
-  above: the context is only shown after the answer.
+  Learners at A0 meet their words by ear, in the audio lessons, and can't yet
+  read a sentence in the language. So at A0 no exercise asks them to read one
+  before answering; the line the word came from is shown after the answer.
+  Words climb the levels as everyone's do, and the api learns them at level 3
+  (ADR 053), so they never reach the level-4 exercises that ask to produce one.
+
+    level 1   ListenChooseMeaning: hear the word, choose its meaning out of
+              three -- after the answer, the first time they see it spelled
+    level 2   ReadChooseMeaning (the same, with the word written) and Match
+    level 3+  the word on its own: type its meaning, or flip a card
+              (buildLevel3, the practice grid at A0_GRID)
+
+  Until Dec 2026 every A0 word got ListenChooseMeaning at every level: A0
+  learners did one kind of exercise for weeks, and two said practice felt
+  limited.
+
+  Wrong options are other words of the session (`pool`) with other meanings.
+  Words from one lesson often share a dialogue line, so contexts are not
+  required to differ, unlike the sequences above. A word that can't get two
+  wrong options -- a session of one or two words -- waits for a bigger one.
 */
 // Meanings as the learner sees them on the buttons: "coffee" and "Coffee."
 // are one answer, not two.
 const shownMeaning = (bookmark) => removePunctuation(bookmark.to || "").trim().toLowerCase();
-// The word as heard: another saved meaning of the same word ("tak" as "thanks"
+// The word itself: another saved meaning of the same word ("tak" as "thanks"
 // and as "thank you") is not a wrong answer to it.
 const heardWord = (bookmark) => removePunctuation(bookmark.from || "").trim().toLowerCase();
 
-function assignBookmarksToA0Exercises(bookmarks) {
+function assignBookmarksToA0Exercises(bookmarks, pool = bookmarks, type = ListenChooseMeaning) {
   const exercises = [];
   for (const bookmark of bookmarks) {
     const meaning = shownMeaning(bookmark);
     const word = heardWord(bookmark);
-    const distractors = shuffle(
-      bookmarks.filter((other) => shownMeaning(other) !== meaning && heardWord(other) !== word),
-    );
+    const distractors = shuffle(pool.filter((other) => shownMeaning(other) !== meaning && heardWord(other) !== word));
     const twoDifferent = [];
     for (const other of distractors) {
       if (twoDifferent.length === 2) break;
       if (!twoDifferent.some((chosen) => shownMeaning(chosen) === shownMeaning(other))) twoDifferent.push(other);
     }
     if (twoDifferent.length === 2) {
-      exercises.push({ type: ListenChooseMeaning, bookmarks: [bookmark, ...twoDifferent], testedCount: 1 });
+      exercises.push({ type, bookmarks: [bookmark, ...twoDifferent], testedCount: 1 });
     }
   }
   return exercises;
+}
+
+// Three words that can be matched: three meanings, three words, all different.
+function canMatch(three) {
+  return (
+    new Set(three.map(shownMeaning)).size === three.length && new Set(three.map(heardWord)).size === three.length
+  );
+}
+
+/*
+  Level 2: about half the words go into Matches of three, the rest get
+  ReadChooseMeaning. A Match tests all three of its words.
+*/
+const A0_MATCH_SHARE = 0.5;
+
+function assignLevel2A0Exercises(words, pool, random) {
+  const left = shuffle([...words]);
+  const exercises = [];
+  const rest = [];
+  while (left.length > 0) {
+    const word = left.shift();
+    const partners = [];
+    for (const other of left) {
+      if (partners.length === 2) break;
+      if (canMatch([word, ...partners, other])) partners.push(other);
+    }
+    if (partners.length === 2 && random() < A0_MATCH_SHARE) {
+      for (const partner of partners) left.splice(left.indexOf(partner), 1);
+      exercises.push({ type: Match, exerciseType: EXERCISE_TYPES.match, bookmarks: [word, ...partners], testedCount: 3 });
+    } else {
+      rest.push(word);
+    }
+  }
+  return [...exercises, ...assignBookmarksToA0Exercises(rest, pool, ReadChooseMeaning)];
+}
+
+// Level 0 is a word from before the levels scheduler: it starts at level 1.
+const levelOf = (bookmark) => bookmark.level || 1;
+
+function buildA0ExerciseSession(bookmarks, buildLevel3, random = Math.random) {
+  const at = (test) => bookmarks.filter((bookmark) => test(levelOf(bookmark)));
+  const level3 = at((level) => level >= 3);
+  return [
+    ...assignBookmarksToA0Exercises(at((level) => level <= 1), bookmarks),
+    ...assignLevel2A0Exercises(at((level) => level === 2), bookmarks, random),
+    ...(level3.length > 0 ? buildLevel3(level3) : []),
+  ];
 }
 
 /*
@@ -283,6 +344,7 @@ function buildExerciseSession(
 export {
   assignBookmarksToExercises,
   assignBookmarksToA0Exercises,
+  buildA0ExerciseSession,
   sprinkleRecallTests,
   buildExerciseSession,
 };

@@ -19,6 +19,7 @@ import TranslateL2toL1 from "../exercises/exerciseTypes/translateL2toL1/Translat
 import MultipleChoiceContext from "../exercises/exerciseTypes/multipleChoiceContext/MultipleChoiceContext";
 import MultipleChoiceL2toL1 from "../exercises/exerciseTypes/multipleChoiceL2toL1/MultipleChoiceL2toL1";
 import ListenChooseMeaning from "../exercises/exerciseTypes/listenChooseMeaning/ListenChooseMeaning";
+import ReadChooseMeaning from "../exercises/exerciseTypes/listenChooseMeaning/ReadChooseMeaning";
 import RecallWord from "../exercises/exerciseTypes/recallTest/RecallWord";
 import RecallMeaning from "../exercises/exerciseTypes/recallTest/RecallMeaning";
 import FlashcardWord from "../exercises/exerciseTypes/recallTest/FlashcardWord";
@@ -65,6 +66,7 @@ const EXERCISE_COMPONENTS = {
   MultipleChoiceContext: MultipleChoiceContext,
   MultipleChoiceL2toL1: MultipleChoiceL2toL1,
   ListenChooseMeaning: ListenChooseMeaning,
+  ReadChooseMeaning: ReadChooseMeaning,
   FindWordInContextCloze: FindWordInContextCloze,
   Match: Match,
   SpellWhatYouHear: SpellWhatYouHear,
@@ -221,7 +223,7 @@ export default function IndividualExercise() {
 
     // Fall back to creating multiple bookmarks with different translations
     // For MultipleChoiceL2toL1, we need bookmarks with different 'to' values
-    if ((exerciseType === "MultipleChoiceL2toL1" || exerciseType === "ListenChooseMeaning") && bookmark) {
+    if (["MultipleChoiceL2toL1", "ListenChooseMeaning", "ReadChooseMeaning"].includes(exerciseType) && bookmark) {
       return [
         bookmark,
         { ...bookmark, id: (bookmark.id || 1) + 1, to: "wrong_option_1" },
@@ -340,7 +342,9 @@ export default function IndividualExercise() {
 
   // Determine which bookmark set to use
   const bookmarksToUse =
-    ["Match", "MultipleChoiceL2toL1", "MultipleChoiceContext", "ListenChooseMeaning"].includes(exerciseType)
+    ["Match", "MultipleChoiceL2toL1", "MultipleChoiceContext", "ListenChooseMeaning", "ReadChooseMeaning"].includes(
+      exerciseType,
+    )
       ? multipleBookmarks
       : [bookmark];
 
