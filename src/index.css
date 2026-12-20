@@ -123,15 +123,14 @@
   --orange-400-faint: rgb(255 187 84 / 15%);
   --orange-400-strong: rgb(255 187 84 / 70%);
   /* Off the scale, for brightness where contrast allows it: the brightest
-     amber that is large text's 3:1 on the cards, and a deep, saturated
+     amber that is large text's 3:1 on the lesson card, and a deep, saturated
      orange that keeps white on it at 3:1, for the Play button */
-  --orange-bright-text: #cc8400;
+  --orange-bright-text: #c27c00;
   --orange-deep: #e07b00;
-  /* Being tried (DeeperLesson story): a tint between 100 and 200 for the
-     lesson card, the title's amber a shade darker for 3:1 on it, and a
-     lifted navy for the lesson card in dark */
+  /* The lesson card weighs more than the settings card under it: a tint
+     between 100 and 200 for it (a lifted navy in dark). The settings card sits on the
+     page's colour with an outline. */
   --orange-150: #fff4d6;
-  --orange-bright-text-deep: #c27c00;
   --navy-lifted: #2a2a4d;
   /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
   --indigo-text: #4a3fa8;
@@ -154,9 +153,9 @@
   --new-pill-bg: var(--indigo-tint);
   --quiet-link-color: var(--text-secondary);
   --card-outline: var(--orange-200);
-  --lesson-card-bg: var(--card-bg);
-  --settings-card-bg: var(--card-bg);
-  --settings-card-outline: var(--card-outline);
+  --lesson-card-bg: var(--orange-150);
+  --settings-card-bg: var(--bg-primary);
+  --settings-card-outline: var(--orange-200);
 
   --player-icon-color: #1a1a2e;
 
@@ -250,9 +249,9 @@
   --new-pill-bg: hsl(352 70% 50% / 11%);
   --quiet-link-color: var(--text-secondary);
   --card-outline: transparent;
-  --lesson-card-bg: var(--card-bg);
-  --settings-card-bg: var(--card-bg);
-  --settings-card-outline: var(--card-outline);
+  --lesson-card-bg: var(--navy-lifted);
+  --settings-card-bg: var(--bg-primary);
+  --settings-card-outline: var(--border-light);
 
   --player-icon-color: #ffbb54;
 
