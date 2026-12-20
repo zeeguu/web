@@ -8,8 +8,8 @@ export const SettingsCard = styled.section`
   margin: 0 auto;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--card-bg);
-  box-shadow: inset 0 0 0 1px var(--card-outline);
+  background: var(--settings-card-bg);
+  box-shadow: inset 0 0 0 1px var(--settings-card-outline);
   text-align: left;
 `;
 

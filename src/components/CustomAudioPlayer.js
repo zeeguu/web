@@ -618,7 +618,7 @@ export default function CustomAudioPlayer({
   return (
     <div
       style={{
-        backgroundColor: "var(--card-bg)",
+        backgroundColor: "var(--lesson-card-bg)",
         boxShadow: "inset 0 0 0 1px var(--card-outline)",
         borderRadius: "12px",
         padding: "20px",

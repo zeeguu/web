@@ -127,6 +127,12 @@
      orange that keeps white on it at 3:1, for the Play button */
   --orange-bright-text: #cc8400;
   --orange-deep: #e07b00;
+  /* Being tried (DeeperLesson story): a tint between 100 and 200 for the
+     lesson card, the title's amber a shade darker for 3:1 on it, and a
+     lifted navy for the lesson card in dark */
+  --orange-150: #fff4d6;
+  --orange-bright-text-deep: #c27c00;
+  --navy-lifted: #2a2a4d;
   /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
   --indigo-text: #4a3fa8;
   --indigo-tint: hsl(248 55% 55% / 12%);
@@ -148,6 +154,9 @@
   --new-pill-bg: var(--indigo-tint);
   --quiet-link-color: var(--text-secondary);
   --card-outline: var(--orange-200);
+  --lesson-card-bg: var(--card-bg);
+  --settings-card-bg: var(--card-bg);
+  --settings-card-outline: var(--card-outline);
 
   --player-icon-color: #1a1a2e;
 
@@ -241,6 +250,9 @@
   --new-pill-bg: hsl(352 70% 50% / 11%);
   --quiet-link-color: var(--text-secondary);
   --card-outline: transparent;
+  --lesson-card-bg: var(--card-bg);
+  --settings-card-bg: var(--card-bg);
+  --settings-card-outline: var(--card-outline);
 
   --player-icon-color: #ffbb54;
 
