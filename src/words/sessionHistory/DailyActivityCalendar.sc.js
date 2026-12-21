@@ -21,14 +21,15 @@ export const Weekday = styled.span`
   color: var(--text-muted);
 `;
 
-// The brand orange, more of it the longer the day: see-through steps work on
-// the light ground and the dark one alike.
+// Ink, more of it the longer the day: dark on the light ground, light on the
+// dark one. No activity colour, so on this page a colour only ever means a
+// kind of activity (the bars under it); the calendar is about when.
 const SHADE = {
   0: "var(--bg-tertiary)",
-  1: "color-mix(in srgb, var(--orange-500) 30%, transparent)",
-  2: "color-mix(in srgb, var(--orange-500) 55%, transparent)",
-  3: "color-mix(in srgb, var(--orange-500) 80%, transparent)",
-  4: "var(--orange-500)",
+  1: "color-mix(in srgb, var(--text-primary) 22%, transparent)",
+  2: "color-mix(in srgb, var(--text-primary) 42%, transparent)",
+  3: "color-mix(in srgb, var(--text-primary) 64%, transparent)",
+  4: "color-mix(in srgb, var(--text-primary) 88%, transparent)",
 };
 
 export const Day = styled.span`
