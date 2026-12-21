@@ -15,3 +15,8 @@ export const TwelveWeeks = {
 export const NewLearner = {
   args: { weeks: dailyTotals(NEW_LEARNER, STORY_NOW), today: STORY_NOW },
 };
+
+// Each square split by kind, in the colours of the bars
+export const SplitByActivity = {
+  args: { weeks: dailyTotals(REGULAR, STORY_NOW), today: STORY_NOW, split: true },
+};

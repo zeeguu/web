@@ -60,21 +60,26 @@ function startOfDay(date) {
 }
 
 // The same weeks a day at a time: [week][Monday..Sunday] of
-// { date, total (ms), future }, oldest week first, so the calendar's columns
-// line up with the weekly bars. Days after today are there, marked future.
+// { date, total, reading, exercise, browsing, audio (ms), future }, oldest
+// week first, so the calendar's columns line up with the weekly bars. Days
+// after today are there, marked future.
 export function dailyTotals(sessions, now = new Date(), count = WEEKS_SHOWN) {
   const first = firstWeekStart(now, count);
   const today = startOfDay(now);
   const days = Array.from({ length: 7 * count }, (_, i) => {
     const date = new Date(first);
     date.setDate(first.getDate() + i); // setDate, not +24 h of ms: DST
-    return { date, total: 0, future: date > today };
+    const day = { date, total: 0, future: date > today };
+    ACTIVITY_KINDS.forEach(({ key }) => (day[key] = 0));
+    return day;
   });
   const byDay = new Map(days.map((day) => [day.date.getTime(), day]));
 
-  sessions.forEach(({ start_time, duration }) => {
+  sessions.forEach(({ session_type, start_time, duration }) => {
     const day = byDay.get(startOfDay(new Date(start_time)).getTime());
-    if (day && duration) day.total += duration;
+    if (!day || !duration || !ACTIVITY_KINDS.some(({ key }) => key === session_type)) return;
+    day[session_type] += duration;
+    day.total += duration;
   });
 
   return Array.from({ length: count }, (_, week) => days.slice(7 * week, 7 * week + 7));

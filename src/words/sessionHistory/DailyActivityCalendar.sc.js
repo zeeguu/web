@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { ACTIVITY_COLOR } from "../../components/ActivityLegend.sc";
 
 // Room left of the squares for the weekday names. The weekly bars under the
 // calendar leave the same room, so a week's column of days sits on its bar.
@@ -32,13 +33,28 @@ const SHADE = {
   4: "color-mix(in srgb, var(--text-primary) 88%, transparent)",
 };
 
+// Split by kind instead: the whole square fainter the shorter the day
+const SPLIT_OPACITY = { 0: 1, 1: 0.4, 2: 0.6, 3: 0.8, 4: 1 };
+
 export const Day = styled.span`
   aspect-ratio: 1;
   border-radius: 3px;
-  background: ${({ $level }) => SHADE[$level]};
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+  background: ${({ $level, $split }) => ($split && $level > 0 ? "none" : SHADE[$level])};
+  opacity: ${({ $level, $split }) => ($split ? SPLIT_OPACITY[$level] : 1)};
   visibility: ${({ $future }) => ($future ? "hidden" : "visible")};
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
+`;
+
+// a kind's share of the day, stacked from the bottom as in the bars; never
+// thinner than 2px, so a few minutes of listening still shows
+export const Segment = styled.span`
+  flex: ${({ $share }) => $share} 0 0;
+  min-height: 2px;
+  background: ${({ $kind }) => ACTIVITY_COLOR[$kind]};
 `;
 
 export const Scale = styled.div`

@@ -91,7 +91,7 @@ describe("dailyTotals", () => {
       ],
       now,
     );
-    expect(weeks[11][2].total).toBe(12 * MIN); // Wednesday
+    expect(weeks[11][2]).toMatchObject({ total: 12 * MIN, reading: 5 * MIN, audio: 7 * MIN }); // Wednesday
     expect(weeks[11][1].total).toBe(MIN);
     expect(weeks.flat().reduce((sum, d) => sum + d.total, 0)).toBe(13 * MIN);
   });
