@@ -55,19 +55,23 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), look 
           </c.Day>
         ))}
       </c.Calendar>
-      <c.Scale aria-hidden>
-        <span>Less</span>
-        {[0, 1, 2, 3, 4].map((level) => (
-          <c.Day key={level} $level={level} $look={look}>
-            {split && level > 0 && (
-              <c.Fill $level={level} $look={look}>
-                <Segments day={SAMPLE_SPLIT} />
-              </c.Fill>
-            )}
-          </c.Day>
-        ))}
-        <span>More</span>
-      </c.Scale>
+      {look === c.LOOKS.FADED ? (
+        <c.FadedNote>Fainter = shorter day</c.FadedNote>
+      ) : (
+        <c.Scale aria-hidden>
+          <span>Less</span>
+          {[0, 1, 2, 3, 4].map((level) => (
+            <c.Day key={level} $level={level} $look={look}>
+              {split && level > 0 && (
+                <c.Fill $level={level} $look={look}>
+                  <Segments day={SAMPLE_SPLIT} />
+                </c.Fill>
+              )}
+            </c.Day>
+          ))}
+          <span>More</span>
+        </c.Scale>
+      )}
     </>
   );
 }

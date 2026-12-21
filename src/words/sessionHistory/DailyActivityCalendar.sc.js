@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import { ACTIVITY_COLOR } from "../../components/ActivityLegend.sc";
 
 // Room left of the squares for the weekday names. The weekly bars under the
@@ -38,6 +38,7 @@ const SHADE = {
 // ("faded") or by its size within the cell ("sized").
 export const LOOKS = { INK: "ink", FADED: "faded", SIZED: "sized" };
 const FADED_OPACITY = { 0: 1, 1: 0.4, 2: 0.6, 3: 0.8, 4: 1 };
+const DARK_FADED_FAINTEST = 0.55;
 const SIZED_SIDE = { 0: "0%", 1: "45%", 2: "65%", 3: "85%", 4: "100%" };
 
 function dayBackground({ $level, $look }) {
@@ -57,6 +58,17 @@ export const Day = styled.span`
   visibility: ${({ $future }) => ($future ? "hidden" : "visible")};
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
+
+  /* On the dark ground the faintest colours turn to mud; a little more of
+     them keeps blue blue and green green */
+  ${({ $level, $look }) =>
+    $look === LOOKS.FADED &&
+    $level === 1 &&
+    css`
+      :root[data-theme="dark"] & {
+        opacity: ${DARK_FADED_FAINTEST};
+      }
+    `}
 `;
 
 // what is coloured in a day: all of it, or for "sized" a square as large as
@@ -76,6 +88,15 @@ export const Segment = styled.span`
   flex: ${({ $share }) => $share} 0 0;
   min-height: 2px;
   background: ${({ $kind }) => ACTIVITY_COLOR[$kind]};
+`;
+
+// Under a calendar split by kind, the colours are the bars' legend; what is
+// left to say is what the fading means.
+export const FadedNote = styled.p`
+  margin: -0.6em 0 1.2em;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--text-muted);
 `;
 
 export const Scale = styled.div`
