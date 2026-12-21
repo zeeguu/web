@@ -33,20 +33,41 @@ const SHADE = {
   4: "color-mix(in srgb, var(--text-primary) 88%, transparent)",
 };
 
-// Split by kind instead: the whole square fainter the shorter the day
-const SPLIT_OPACITY = { 0: 1, 1: 0.4, 2: 0.6, 3: 0.8, 4: 1 };
+// The looks besides ink split the square by kind, in the bars' colours,
+// and show the length of the day either by fading the whole square
+// ("faded") or by its size within the cell ("sized").
+export const LOOKS = { INK: "ink", FADED: "faded", SIZED: "sized" };
+const FADED_OPACITY = { 0: 1, 1: 0.4, 2: 0.6, 3: 0.8, 4: 1 };
+const SIZED_SIDE = { 0: "0%", 1: "45%", 2: "65%", 3: "85%", 4: "100%" };
+
+function dayBackground({ $level, $look }) {
+  if ($look === LOOKS.INK || $level === 0) return SHADE[$level];
+  if ($look === LOOKS.SIZED) return SHADE[0]; // the cell; the day's square sits in it
+  return "none";
+}
 
 export const Day = styled.span`
   aspect-ratio: 1;
   border-radius: 3px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column-reverse;
-  background: ${({ $level, $split }) => ($split && $level > 0 ? "none" : SHADE[$level])};
-  opacity: ${({ $level, $split }) => ($split ? SPLIT_OPACITY[$level] : 1)};
+  display: grid;
+  place-items: center;
+  background: ${dayBackground};
+  opacity: ${({ $level, $look }) => ($look === LOOKS.FADED ? FADED_OPACITY[$level] : 1)};
   visibility: ${({ $future }) => ($future ? "hidden" : "visible")};
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
+`;
+
+// what is coloured in a day: all of it, or for "sized" a square as large as
+// the day was long
+export const Fill = styled.span`
+  width: ${({ $level, $look }) => ($look === LOOKS.SIZED ? SIZED_SIDE[$level] : "100%")};
+  height: ${({ $level, $look }) => ($look === LOOKS.SIZED ? SIZED_SIDE[$level] : "100%")};
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
 `;
 
 // a kind's share of the day, stacked from the bottom as in the bars; never

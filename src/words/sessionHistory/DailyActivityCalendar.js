@@ -25,10 +25,10 @@ function Segments({ day }) {
 }
 
 // One square per day, a column per week, darker the more time that day: the
-// habit at a glance. `weeks` as dailyTotals returns them. `split`: each square
-// stacked by kind of activity in the bars' colours, fainter for shorter days,
-// instead of one ink.
-export default function DailyActivityCalendar({ weeks, today = new Date(), split = false }) {
+// habit at a glance. `weeks` as dailyTotals returns them. `look`: one ink, or
+// split by kind of activity in the bars' colours (see LOOKS).
+export default function DailyActivityCalendar({ weeks, today = new Date(), look = c.LOOKS.INK }) {
+  const split = look !== c.LOOKS.INK;
   const todayKey = today.toDateString();
   return (
     <>
@@ -44,18 +44,26 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), split
             $level={dayLevel(day.total)}
             $future={day.future}
             $today={day.date.toDateString() === todayKey}
-            $split={split}
+            $look={look}
             title={day.future ? undefined : dayTitle(day)}
           >
-            {split && day.total > 0 && <Segments day={day} />}
+            {split && day.total > 0 && (
+              <c.Fill $level={dayLevel(day.total)} $look={look}>
+                <Segments day={day} />
+              </c.Fill>
+            )}
           </c.Day>
         ))}
       </c.Calendar>
       <c.Scale aria-hidden>
         <span>Less</span>
         {[0, 1, 2, 3, 4].map((level) => (
-          <c.Day key={level} $level={level} $split={split}>
-            {split && level > 0 && <Segments day={SAMPLE_SPLIT} />}
+          <c.Day key={level} $level={level} $look={look}>
+            {split && level > 0 && (
+              <c.Fill $level={level} $look={look}>
+                <Segments day={SAMPLE_SPLIT} />
+              </c.Fill>
+            )}
           </c.Day>
         ))}
         <span>More</span>
