@@ -646,11 +646,7 @@ let strings = new LocalizedStrings(
       //FeedbackOptions
       bookmarkTooEasy: "Too Easy",
       bookmarkTooEasyTooltip: "I know this already! I don't need to practice it any longer.",
-      removeFromPractice: "Remove from practice",
-      whyRemoveFromPractice: "Why?",
-      iAlreadyKnowIt: "I already know it",
       notWorthLearning: "Not worth learning",
-      translationIsWrong: "The translation is wrong",
       bookmarkTooHard: "Too Hard",
       bookmarkTooHardTooltip: "This is a little too difficult. I'd rather focus on simpler words for now.",
       dislike: "Thumb Down",
@@ -1551,11 +1547,7 @@ let strings = new LocalizedStrings(
       //FeedbackOptions
       bookmarkTooEasy: "For nemt",
       bookmarkTooEasyTooltip: "Jeg ved det allerede! Jeg behøver ikke øve det mere.",
-      removeFromPractice: "Fjern fra øvelser",
-      whyRemoveFromPractice: "Hvorfor?",
-      iAlreadyKnowIt: "Jeg kender det allerede",
       notWorthLearning: "Ikke værd at lære",
-      translationIsWrong: "Oversættelsen er forkert",
       bookmarkTooHard: "For svært",
       bookmarkTooHardTooltip: "Dette er lidt for svært. Jeg vil hellere fokusere på enklere ord for nu.",
       dislike: "Tommelfinger ned",
