@@ -11,9 +11,10 @@ export const Chart = styled.section`
 `;
 
 // Twelve columns no wider than a day's square should be: on a wide screen
-// the squares would grow to tiles.
+// the squares would grow to tiles. Weeks of a fixed width ($scrolls) take
+// the whole width and scroll.
 export const Body = styled.div`
-  max-width: 26rem;
+  max-width: ${({ $scrolls }) => ($scrolls ? "none" : "26rem")};
 `;
 
 export const Headline = styled.div`
@@ -40,6 +41,7 @@ export const FigureValue = styled.span`
 `;
 
 export const Bars = styled.div`
+  width: ${({ $cell }) => ($cell ? "max-content" : "auto")};
   height: 7rem;
   display: flex;
   align-items: flex-end;
@@ -49,7 +51,7 @@ export const Bars = styled.div`
 
 // one week; the height is its share of the busiest week
 export const Week = styled.div`
-  flex: 1;
+  flex: ${({ $cell }) => ($cell ? `0 0 ${$cell}` : "1")};
   display: flex;
   flex-direction: column-reverse;
   border-radius: 3px 3px 0 0;

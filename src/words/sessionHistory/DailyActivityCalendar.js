@@ -25,8 +25,17 @@ function dayTitle(day) {
 // longest streak (streakNote). `cell`: a CSS width for each week's column;
 // then the squares keep that size and the calendar scrolls sideways, opened
 // at today. `color`: the learner's own colour (their avatar's) for the
-// shades, instead of GitHub's green.
-export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell, color }) {
+// shades, instead of GitHub's green. `below`: what goes under the squares in
+// the same scroller, so it scrolls with them (History's weekly bars).
+export default function DailyActivityCalendar({
+  weeks,
+  today = new Date(),
+  months = false,
+  streak,
+  cell,
+  color,
+  below,
+}) {
   const todayKey = today.toDateString();
   const goalKnown = weeks.some((week) => week.some((day) => day.goalUnknown === false));
   const scroller = useRef(null);
@@ -59,6 +68,7 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
           />
         ))}
       </c.Calendar>
+      {below}
     </>
   );
 

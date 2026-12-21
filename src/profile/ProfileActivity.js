@@ -1,6 +1,7 @@
 import DailyActivityCalendar from "../words/sessionHistory/DailyActivityCalendar";
 import useActivityCalendar from "../words/sessionHistory/useActivityCalendar";
 import { dailyTotals, streakNote, withGoalDays } from "../words/sessionHistory/weeklyActivity";
+import strings from "../i18n/definitions";
 import * as s from "./ProfileActivity.sc";
 
 // A year of days on your own profile, in squares as large as the page's
@@ -16,7 +17,8 @@ export default function ProfileActivity({ color }) {
   const { sessions, now, goalDays } = activity;
   if (!sessions.length && !goalDays?.max_streak) return null;
   return (
-    <s.ActivityCard aria-label="Your activity">
+    <s.ActivityCard>
+      <s.ActivityHeading>{strings.activity}</s.ActivityHeading>
       <DailyActivityCalendar
         weeks={withGoalDays(dailyTotals(sessions, now, WEEKS), goalDays)}
         today={now}
@@ -25,6 +27,7 @@ export default function ProfileActivity({ color }) {
         color={color}
         streak={streakNote(goalDays)}
       />
+      <s.SeeMore to="/activity-history">{strings.seeMore} ›</s.SeeMore>
     </s.ActivityCard>
   );
 }

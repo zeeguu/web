@@ -1,7 +1,7 @@
 import WeeklyActivityChart from "./WeeklyActivityChart";
 import DailyActivityCalendar from "./DailyActivityCalendar";
 import { dailyTotals, streakNote, weeklyTotals, withGoalDays } from "./weeklyActivity";
-import { NEW_LEARNER, REGULAR, STORY_NOW, storyGoalDays } from "./activityStoryData";
+import { NEW_LEARNER, REGULAR, STORY_NOW, YEAR, storyGoalDays } from "./activityStoryData";
 
 export default {
   title: "Activity/WeeklyActivityChart",
@@ -30,3 +30,25 @@ export const NewLearner = { args: withCalendar(NEW_LEARNER) };
 
 // The weekly bars on their own
 export const BarsOnly = { args: { weeks: weeklyTotals(REGULAR, STORY_NOW) } };
+
+// As on History: a year, the calendar and the bars in one scroller, opened at this week
+export const ScrollingYear = {
+  args: {
+    weeks: weeklyTotals(YEAR, STORY_NOW, 52),
+    cell: "1.1rem",
+    children: (bars) => {
+      const goals = storyGoalDays(YEAR, STORY_NOW, "2026-11-25");
+      return (
+        <DailyActivityCalendar
+          weeks={withGoalDays(dailyTotals(YEAR, STORY_NOW, 52), goals)}
+          today={STORY_NOW}
+          months
+          cell="1.1rem"
+          below={bars}
+          streak={streakNote(goals)}
+          color="#2563EB"
+        />
+      );
+    },
+  },
+};
