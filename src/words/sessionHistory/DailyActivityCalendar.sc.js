@@ -10,8 +10,12 @@ const columns = ({ $weeks, $cell }) => `repeat(${$weeks}, ${$cell || "minmax(0, 
 
 // Around a calendar of fixed squares longer than the width: it scrolls
 // sideways, opened at its right end (today).
+// overscroll-behavior: at either end the swipe stops there, rather than move
+// the page or go back a page (with data-no-swipe-back on it, which
+// useSwipeBack leaves alone).
 export const Scroller = styled.div`
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
   margin-bottom: 1.2em;
   padding: 2px 2px 4px; /* room for today's outline */

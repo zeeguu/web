@@ -27,7 +27,7 @@ function dayTitle(day) {
 // at today.
 export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell }) {
   const todayKey = today.toDateString();
-  const anyGoal = weeks.some((week) => week.some((day) => day.goal));
+  const goalKnown = weeks.some((week) => week.some((day) => day.goalUnknown === false));
   const scroller = useRef(null);
 
   useLayoutEffect(() => {
@@ -52,7 +52,7 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
             $level={dayLevel(day.total)}
             $future={day.future}
             $today={day.date.toDateString() === todayKey}
-            $shortOfGoal={anyGoal && !day.goal && !day.goalUnknown}
+            $shortOfGoal={!day.goal && day.goalUnknown === false}
             title={day.future ? undefined : dayTitle(day)}
           />
         ))}
@@ -62,10 +62,16 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
 
   return (
     <>
-      {cell ? <c.Scroller ref={scroller}>{days}</c.Scroller> : days}
+      {cell ? (
+        <c.Scroller ref={scroller} data-no-swipe-back>
+          {days}
+        </c.Scroller>
+      ) : (
+        days
+      )}
       <c.Note>
         {streak && <c.NoteItem>{streak}</c.NoteItem>}
-        {anyGoal && (
+        {goalKnown && (
           <c.NoteItem aria-hidden>
             <c.Day $level={2} $shortOfGoal />
             short of the goal

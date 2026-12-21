@@ -31,6 +31,8 @@ export default function useSwipeBack(options = {}) {
     }
 
     function onTouchStart(e) {
+      // A sideways scroller (the activity calendar) takes its own swipes
+      if (e.target.closest?.("[data-no-swipe-back]")) return;
       const touch = e.touches[0];
       // The swipe-back gesture is initiable from the entire left half of
       // the screen. The tighter iOS-style edge-only zone made the gesture

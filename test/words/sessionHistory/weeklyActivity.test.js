@@ -135,8 +135,14 @@ describe("withGoalDays", () => {
     expect(marked[0].map((day) => day.goalUnknown)).toEqual([false, true, false, false, false, false, false]);
   });
 
-  it("leaves every day unmarked without goal days", () => {
-    expect(withGoalDays(weeks, null)[0].every((day) => day.goal === null)).toBe(true);
+  it("knows nothing about the goal without goal days", () => {
+    const marked = withGoalDays(weeks, null)[0];
+    expect(marked.every((day) => day.goal === null && day.goalUnknown)).toBe(true);
+  });
+
+  it("knows the goal was missed every day when none reached it", () => {
+    const marked = withGoalDays(weeks, { days: [], known_from: "2026-10-01" })[0];
+    expect(marked.every((day) => day.goal === null && !day.goalUnknown)).toBe(true);
   });
 });
 
