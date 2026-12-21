@@ -7,6 +7,7 @@ import {
   dayLevel,
   withGoalDays,
   streakNote,
+  monthLabels,
 } from "../../../src/words/sessionHistory/weeklyActivity";
 
 const now = new Date(2026, 9, 15, 14, 30); // Thu 15 Oct 2026, 14:30 local
@@ -152,5 +153,19 @@ describe("streakNote", () => {
     expect(streakNote({ max_streak: 1, daily_streak: 1 })).toBe(
       "Longest streak: 1 day, the one you're on",
     );
+  });
+});
+
+describe("monthLabels", () => {
+  it("names each month over the week its first day falls in", () => {
+    const weeks = dailyTotals([], now, 12); // Mon 27 Jul .. Sun 18 Oct
+    const labels = monthLabels(weeks);
+    expect(labels.map(({ week }) => week)).toEqual([0, 5, 9]); // 1 Aug, 1 Sep, 1 Oct
+    expect(labels[1].name).toBe(new Date(2026, 8, 1).toLocaleDateString([], { month: "short" }));
+  });
+
+  it("leaves out a month whose name would not fit at the right edge", () => {
+    const weeks = dailyTotals([], now, 12);
+    expect(monthLabels(weeks, 4).map(({ week }) => week)).toEqual([0, 5]);
   });
 });

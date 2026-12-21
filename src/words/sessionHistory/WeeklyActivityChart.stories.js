@@ -1,8 +1,7 @@
 import WeeklyActivityChart from "./WeeklyActivityChart";
 import DailyActivityCalendar from "./DailyActivityCalendar";
-import { LOOKS } from "./DailyActivityCalendar.sc";
-import { dailyTotals, weeklyTotals } from "./weeklyActivity";
-import { NEW_LEARNER, REGULAR, STORY_NOW } from "./activityStoryData";
+import { dailyTotals, streakNote, weeklyTotals, withGoalDays } from "./weeklyActivity";
+import { NEW_LEARNER, REGULAR, STORY_NOW, storyGoalDays } from "./activityStoryData";
 
 export default {
   title: "Activity/WeeklyActivityChart",
@@ -10,19 +9,21 @@ export default {
 };
 
 // As at the top of History: the day calendar, then the weeks
-function withCalendar(sessions, look = LOOKS.INK) {
+function withCalendar(sessions) {
+  const goals = storyGoalDays(sessions);
   return {
     weeks: weeklyTotals(sessions, STORY_NOW),
-    children: <DailyActivityCalendar weeks={dailyTotals(sessions, STORY_NOW)} today={STORY_NOW} look={look} />,
+    children: (
+      <DailyActivityCalendar
+        weeks={withGoalDays(dailyTotals(sessions, STORY_NOW), goals)}
+        today={STORY_NOW}
+        streak={streakNote(goals)}
+      />
+    ),
   };
 }
 
 export const TwelveWeeks = { args: withCalendar(REGULAR) };
-
-// The calendar's squares split by kind, as the bars are: fainter for a
-// shorter day, or smaller
-export const TwelveWeeksFaded = { args: withCalendar(REGULAR, LOOKS.FADED) };
-export const TwelveWeeksSized = { args: withCalendar(REGULAR, LOOKS.SIZED) };
 
 // The average counts from the first active week, not from twelve weeks back
 export const NewLearner = { args: withCalendar(NEW_LEARNER) };

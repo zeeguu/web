@@ -1,30 +1,52 @@
-import styled, { css } from "styled-components";
-import { ACTIVITY_COLOR } from "../../components/ActivityLegend.sc";
+import styled from "styled-components";
 
 // Room left of the squares for the weekday names. The weekly bars under the
-// calendar leave the same room, so a week's column of days sits on its bar.
+// calendar on History leave the same room, so a week's column of days sits on
+// its bar.
 export const WEEKDAY_GUTTER = "2rem";
 export const COLUMN_GAP = "4px";
 
+// minmax(0, …): a year of columns shrinks to the width there is, rather than
+// running out of it
+const columns = ({ $weeks }) => `${WEEKDAY_GUTTER} repeat(${$weeks}, minmax(0, 1fr))`;
+
+export const Months = styled.div`
+  display: grid;
+  grid-template-columns: ${columns};
+  column-gap: ${COLUMN_GAP};
+  margin-bottom: 4px;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--text-muted);
+`;
+
+// a month's name over the week its first day falls in; it runs on over the
+// next columns, which have none
+export const Month = styled.span`
+  grid-row: 1;
+  white-space: nowrap;
+`;
+
 export const Calendar = styled.div`
   display: grid;
-  grid-template-columns: ${WEEKDAY_GUTTER} repeat(${({ $weeks }) => $weeks}, 1fr);
+  grid-template-columns: ${columns};
   grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;
   gap: 3px ${COLUMN_GAP};
   margin-bottom: 1.2em;
 `;
 
+// line-height 0: the name is drawn centred on its row without making it
+// taller, so the rows stay even where the squares are smaller than the text
 export const Weekday = styled.span`
   font-size: 0.7rem;
-  line-height: 1;
+  line-height: 0;
   align-self: center;
   color: var(--text-muted);
 `;
 
 // Ink, more of it the longer the day: dark on the light ground, light on the
-// dark one. No activity colour, so on this page a colour only ever means a
-// kind of activity (the bars under it); the calendar is about when.
+// dark one. One ink, no activity colours: the calendar is about when.
 const SHADE = {
   0: "var(--bg-tertiary)",
   1: "color-mix(in srgb, var(--text-primary) 22%, transparent)",
@@ -33,119 +55,50 @@ const SHADE = {
   4: "color-mix(in srgb, var(--text-primary) 88%, transparent)",
 };
 
-// The looks besides ink split the square by kind, in the bars' colours,
-// and show the length of the day either by fading the whole square
-// ("faded") or by its size within the cell ("sized").
-export const LOOKS = { INK: "ink", FADED: "faded", SIZED: "sized" };
-const FADED_OPACITY = { 0: 1, 1: 0.4, 2: 0.6, 3: 0.8, 4: 1 };
-const DARK_FADED_FAINTEST = 0.55;
-const SIZED_SIDE = { 0: "0%", 1: "45%", 2: "65%", 3: "85%", 4: "100%" };
-
-function dayBackground({ $level, $look }) {
-  if ($look === LOOKS.INK || $level === 0) return SHADE[$level];
-  if ($look === LOOKS.SIZED) return SHADE[0]; // the cell; the day's square sits in it
-  return "none";
-}
-
 export const Day = styled.span`
   position: relative;
   aspect-ratio: 1;
-  border-radius: 3px;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: ${dayBackground};
+  border-radius: 2px;
+  background: ${({ $level }) => SHADE[$level]};
   visibility: ${({ $future }) => ($future ? "hidden" : "visible")};
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
 
-  /* The day's goal reached: a ring at full strength, whatever the fading of
-     a short day, so the habit shows apart from the time spent. */
-  ${({ $goal }) =>
-    $goal &&
-    css`
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 3px;
-        box-shadow: inset 0 0 0 2px var(--text-primary);
-      }
-    `}
+  /* The day's goal reached: a dot in the middle, in the ground's colour on
+     a dark day and in ink on a light one, so it shows on every shade
+     without bringing a colour in. */
+  &::after {
+    content: "";
+    display: ${({ $goal }) => ($goal ? "block" : "none")};
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(36%, 6px); /* no bigger on History's large squares */
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: ${({ $level }) => ($level >= 2 ? "var(--bg-primary)" : "var(--text-primary)")};
+  }
 `;
 
-// what is coloured in a day: all of it, or for "sized" a square as large as
-// the day was long
-export const Fill = styled.span`
-  width: ${({ $level, $look }) => ($look === LOOKS.SIZED ? SIZED_SIDE[$level] : "100%")};
-  height: ${({ $level, $look }) => ($look === LOOKS.SIZED ? SIZED_SIDE[$level] : "100%")};
-  border-radius: 2px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column-reverse;
-  /* the fading is the fill's, not the day's, so a goal ring stays whole */
-  opacity: ${({ $level, $look }) => ($look === LOOKS.FADED ? FADED_OPACITY[$level] : 1)};
-
-  /* On the dark ground the faintest colours turn to mud; a little more of
-     them keeps blue blue and green green */
-  ${({ $level, $look }) =>
-    $look === LOOKS.FADED &&
-    $level === 1 &&
-    css`
-      :root[data-theme="dark"] & {
-        opacity: ${DARK_FADED_FAINTEST};
-      }
-    `}
-`;
-
-// a kind's share of the day, stacked from the bottom as in the bars; never
-// thinner than 2px, so a few minutes of listening still shows
-export const Segment = styled.span`
-  flex: ${({ $share }) => $share} 0 0;
-  min-height: 2px;
-  background: ${({ $kind }) => ACTIVITY_COLOR[$kind]};
-`;
-
-// Under a calendar split by kind, the colours are the bars' legend; what is
-// left to say is what the fading means.
-export const FadedNote = styled.p`
+export const Note = styled.div`
   margin: -0.6em 0 1.2em;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 0.3em 1em;
+  gap: 0.3em 1.2em;
   font-size: 0.75rem;
   color: var(--text-muted);
-
-  ${Day} {
-    width: 0.75rem;
-    margin-right: 0.3em;
-  }
 `;
 
+// one thing the note says: a scale, the ring, the streak
 export const NoteItem = styled.span`
   display: inline-flex;
   align-items: center;
-`;
-
-export const Scale = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
   gap: 3px;
-  margin: -0.6em 0 1.2em;
-  font-size: 0.75rem;
-  color: var(--text-muted);
 
   ${Day} {
     width: 0.75rem;
-  }
-
-  span:first-child {
-    margin-right: 0.3em;
-  }
-  span:last-child {
-    margin-left: 0.3em;
   }
 `;

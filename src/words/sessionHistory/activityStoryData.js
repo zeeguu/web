@@ -41,3 +41,37 @@ export const REGULAR = storySessions({ restDays: [0, 25, 26, 27, 28, 29, 30, 31]
 
 // Started a little over two weeks ago.
 export const NEW_LEARNER = storySessions({ activeFromDaysAgo: 16, chance: 0.8, seed: 3 });
+
+// A year of it, with the November week off.
+export const YEAR = storySessions({ activeFromDaysAgo: 364, restDays: [25, 26, 27, 28, 29, 30, 31], seed: 11 });
+
+const MIN_GOAL = 15;
+
+// Made-up /goal_days for `sessions`: each day with 15 minutes reached a
+// 15-minute goal; the current and longest streak counted from them.
+export function storyGoalDays(sessions, now = STORY_NOW) {
+  const minutes = new Map();
+  sessions.forEach(({ start_time, duration }) => {
+    const key = new Date(start_time).toLocaleDateString("sv-SE"); // YYYY-MM-DD, local
+    minutes.set(key, (minutes.get(key) || 0) + duration / MIN);
+  });
+  const reached = [...minutes].filter(([, m]) => m >= MIN_GOAL).map(([key]) => key).sort();
+
+  let run = 0;
+  let longest = 0;
+  let longestEnd = null;
+  let previous = null;
+  reached.forEach((key) => {
+    const day = new Date(`${key}T12:00`);
+    run = previous && (day - previous) / (24 * 60 * MIN) < 1.5 ? run + 1 : 1;
+    if (run > longest) [longest, longestEnd] = [run, key];
+    previous = day;
+  });
+  const sinceLast = previous ? Math.round((new Date(now).setHours(12, 0, 0, 0) - previous) / (24 * 60 * MIN)) : 99;
+  return {
+    days: reached.map((date) => ({ date, goal_minutes: MIN_GOAL })),
+    daily_streak: sinceLast <= 1 ? run : 0,
+    max_streak: longest,
+    max_streak_end: longestEnd,
+  };
+}

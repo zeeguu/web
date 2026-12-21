@@ -1,13 +1,10 @@
 import * as c from "./DailyActivityCalendar.sc";
 import { formatDurationShort } from "./sessionStats";
-import { dayLevel } from "./weeklyActivity";
+import { dayLevel, monthLabels } from "./weeklyActivity";
 import { ACTIVITY_KINDS } from "../../components/ActivityLegend";
 
 // Every other day gets its name, as on GitHub; a name on every row is clutter.
 const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
-
-// For the scale under a split calendar: a made-up day of each level
-const SAMPLE_SPLIT = { total: 10, reading: 5, exercise: 3, browsing: 2, audio: 0 };
 
 function goalTitle(goal) {
   if (!goal) return "";
@@ -23,23 +20,25 @@ function dayTitle(day) {
   return `${date}: ${formatDurationShort(day.total)} (${parts.join(", ")})${goalTitle(day.goal)}`;
 }
 
-function Segments({ day }) {
-  return ACTIVITY_KINDS.filter(({ key }) => day[key] > 0).map(({ key }) => (
-    <c.Segment key={key} $kind={key} $share={day[key] / day.total} />
-  ));
-}
-
 // One square per day, a column per week, darker the more time that day: the
 // habit at a glance. `weeks` as dailyTotals returns them, or withGoalDays: a
-// day whose goal was reached gets a ring. `look`: one ink, or split by kind of
-// activity in the bars' colours (see LOOKS). `streak`: the note on the longest
-// streak (streakNote), under the faded look.
-export default function DailyActivityCalendar({ weeks, today = new Date(), look = c.LOOKS.INK, streak }) {
-  const split = look !== c.LOOKS.INK;
-  const anyGoal = weeks.some((week) => week.some((day) => day.goal));
+// day whose goal was reached gets a ring. `months`: the month names above the
+// columns, for a calendar too long to read without. `streak`: the note on the
+// longest streak (streakNote).
+export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak }) {
   const todayKey = today.toDateString();
+  const anyGoal = weeks.some((week) => week.some((day) => day.goal));
   return (
     <>
+      {months && (
+        <c.Months $weeks={weeks.length} aria-hidden>
+          {monthLabels(weeks).map(({ week, name }) => (
+            <c.Month key={week} style={{ gridColumn: week + 2 }}>
+              {name}
+            </c.Month>
+          ))}
+        </c.Months>
+      )}
       <c.Calendar $weeks={weeks.length} role="img" aria-label="Time per day">
         {WEEKDAYS.map((name, i) => (
           <c.Weekday key={i} aria-hidden>
@@ -53,43 +52,26 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), look 
             $future={day.future}
             $today={day.date.toDateString() === todayKey}
             $goal={!!day.goal}
-            $look={look}
             title={day.future ? undefined : dayTitle(day)}
-          >
-            {split && day.total > 0 && (
-              <c.Fill $level={dayLevel(day.total)} $look={look}>
-                <Segments day={day} />
-              </c.Fill>
-            )}
-          </c.Day>
+          />
         ))}
       </c.Calendar>
-      {look === c.LOOKS.FADED ? (
-        <c.FadedNote>
-          {anyGoal && (
-            <c.NoteItem>
-              <c.Day $level={0} $look={look} $goal aria-hidden />
-              Goal reached
-            </c.NoteItem>
-          )}
-          <c.NoteItem>Fainter = shorter day</c.NoteItem>
-          {streak && <c.NoteItem>{streak}</c.NoteItem>}
-        </c.FadedNote>
-      ) : (
-        <c.Scale aria-hidden>
-          <span>Less</span>
+      <c.Note>
+        {streak && <c.NoteItem>{streak}</c.NoteItem>}
+        {anyGoal && (
+          <c.NoteItem aria-hidden>
+            <c.Day $level={3} $goal />
+            goal reached
+          </c.NoteItem>
+        )}
+        <c.NoteItem aria-hidden>
+          less
           {[0, 1, 2, 3, 4].map((level) => (
-            <c.Day key={level} $level={level} $look={look}>
-              {split && level > 0 && (
-                <c.Fill $level={level} $look={look}>
-                  <Segments day={SAMPLE_SPLIT} />
-                </c.Fill>
-              )}
-            </c.Day>
+            <c.Day key={level} $level={level} />
           ))}
-          <span>More</span>
-        </c.Scale>
-      )}
+          more
+        </c.NoteItem>
+      </c.Note>
     </>
   );
 }

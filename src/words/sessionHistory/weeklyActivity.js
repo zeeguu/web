@@ -131,3 +131,16 @@ export function streakNote(goalDays) {
   const now = current ? ` · now ${daysWord(current)}` : "";
   return `Longest streak: ${daysWord(longest)}${ended}${now}`;
 }
+
+// Where the month names go above a calendar of `weeks` (as dailyTotals):
+// [{ week (column index), name }] for each week holding a month's first day.
+// A name too close to the right edge to fit is left out.
+export function monthLabels(weeks, minColumns = 3) {
+  const labels = [];
+  weeks.forEach((week, index) => {
+    const first = week.find((day) => day.date.getDate() === 1);
+    if (!first || index > weeks.length - minColumns) return;
+    labels.push({ week: index, name: first.date.toLocaleDateString([], { month: "short" }) });
+  });
+  return labels;
+}

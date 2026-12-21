@@ -21,6 +21,7 @@ import { ProfileTabs } from "./ProfileTabs";
 import { UnfriendConfirmModal } from "./UnfriendConfirmModal";
 import { LanguagesModal } from "./LanguagesModal";
 import AvatarPickerModal from "./AvatarPickerModal";
+import ProfileActivity from "./ProfileActivity";
 import { DEFAULT_PROFILE_TAB, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
 
 export default function UserProfile() {
@@ -256,6 +257,8 @@ export default function UserProfile() {
               friendActionHandlers={friendActionHandlers}
               isPendingFriendAction={isPendingFriendAction}
             />
+
+            {isOwnProfile && <ProfileActivity />}
 
             {(isOwnProfile || isFriendAccepted) && (
               <ProfileTabs tabs={tabs} activeTab={activeTab} onTabClick={handleTabClick}>
