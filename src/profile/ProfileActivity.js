@@ -9,7 +9,8 @@ import * as s from "./ProfileActivity.sc";
 const WEEKS = 52;
 const CELL = "1.1rem";
 
-export default function ProfileActivity() {
+// `color`: the learner's own (their avatar's character colour) for the shades
+export default function ProfileActivity({ color }) {
   const activity = useActivityCalendar(WEEKS);
   if (!activity) return null;
   const { sessions, now, goalDays } = activity;
@@ -21,6 +22,7 @@ export default function ProfileActivity() {
         today={now}
         months
         cell={CELL}
+        color={color}
         streak={streakNote(goalDays)}
       />
     </s.ActivityCard>

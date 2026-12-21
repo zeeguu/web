@@ -8,6 +8,7 @@ import {
   withGoalDays,
   streakNote,
   monthLabels,
+  calendarShades,
 } from "../../../src/words/sessionHistory/weeklyActivity";
 
 const now = new Date(2026, 9, 15, 14, 30); // Thu 15 Oct 2026, 14:30 local
@@ -181,5 +182,15 @@ describe("monthLabels", () => {
   it("leaves out a month whose name would not fit at the right edge", () => {
     const weeks = dailyTotals([], now, 12);
     expect(monthLabels(weeks, 4).map(({ week }) => week)).toEqual([0, 5]);
+  });
+});
+
+describe("calendarShades", () => {
+  it("hands the colour to the calendar", () => {
+    expect(calendarShades("#2563EB")).toEqual({ "--calendar-own": "#2563EB" });
+  });
+
+  it("keeps the greens without a colour", () => {
+    expect(calendarShades(undefined)).toEqual({});
   });
 });

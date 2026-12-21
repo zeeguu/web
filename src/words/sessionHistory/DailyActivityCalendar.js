@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import * as c from "./DailyActivityCalendar.sc";
 import { formatDurationShort } from "./sessionStats";
-import { dayLevel, monthLabels } from "./weeklyActivity";
+import { calendarShades, dayLevel, monthLabels } from "./weeklyActivity";
 import { ACTIVITY_KINDS } from "../../components/ActivityLegend";
 
 function goalTitle(goal) {
@@ -24,8 +24,9 @@ function dayTitle(day) {
 // columns, for a calendar too long to read without. `streak`: the note on the
 // longest streak (streakNote). `cell`: a CSS width for each week's column;
 // then the squares keep that size and the calendar scrolls sideways, opened
-// at today.
-export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell }) {
+// at today. `color`: the learner's own colour (their avatar's) for the
+// shades, instead of GitHub's green.
+export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell, color }) {
   const todayKey = today.toDateString();
   const goalKnown = weeks.some((week) => week.some((day) => day.goalUnknown === false));
   const scroller = useRef(null);
@@ -61,7 +62,7 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
   );
 
   return (
-    <>
+    <c.Frame $own={!!color} style={calendarShades(color)}>
       {cell ? (
         <c.Scroller ref={scroller} data-no-swipe-back>
           {days}
@@ -85,6 +86,6 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
           more
         </c.NoteItem>
       </c.Note>
-    </>
+    </c.Frame>
   );
 }

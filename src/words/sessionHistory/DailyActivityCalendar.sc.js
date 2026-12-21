@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
 // The weekly bars under the calendar on History use the same gap, so a
 // week's column of days sits on its bar.
@@ -54,7 +54,8 @@ export const Calendar = styled.div`
 `;
 
 // Green, more of it the longer the day, in GitHub's shades (index.css): the
-// calendar everyone has seen on a GitHub profile. The squares carry no
+// calendar everyone has seen on a GitHub profile. Or in the learner's own
+// colour, when Frame sets the shades (calendarShades). The squares carry no
 // activity colour; the calendar is about when.
 //
 // Only a day that reached its goal is green; a day short of it is grey, as
@@ -104,4 +105,28 @@ export const NoteItem = styled.span`
   ${Day} {
     width: 0.75rem;
   }
+`;
+
+// How strong the learner's colour is at each level, from a little to all of it
+const STRENGTHS = [30, 55, 80, 100];
+
+const ownShades = (base) =>
+  STRENGTHS.map((percent, i) => `--calendar-${i + 1}: color-mix(in srgb, ${base} ${percent}%, transparent);`).join(
+    "\n",
+  );
+
+// Holds the calendar and its note. With the learner's own colour
+// (--calendar-own, from calendarShades) it replaces index.css's greens with
+// shades of it; on the dark ground the colour is lightened first, or a dark
+// one (slate, navy) would vanish into it.
+export const Frame = styled.div`
+  ${({ $own }) =>
+    $own &&
+    css`
+      ${ownShades("var(--calendar-own)")}
+
+      :root[data-theme="dark"] & {
+        ${ownShades("color-mix(in oklab, var(--calendar-own) 60%, white)")}
+      }
+    `}
 `;

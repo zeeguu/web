@@ -150,3 +150,9 @@ export function monthLabels(weeks, minColumns = 3) {
   });
   return labels;
 }
+
+// The calendar's colour as a custom property for its Frame, which makes the
+// shades from it (DailyActivityCalendar.sc); none keeps index.css's greens.
+export function calendarShades(color) {
+  return color ? { "--calendar-own": color } : {};
+}
