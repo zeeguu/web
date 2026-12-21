@@ -105,12 +105,16 @@ function localDateKey(date) {
 // The weeks of dailyTotals with each day's `goal` from /goal_days: { minutes }
 // when the day reached the goal (minutes null when only a streak tells, so
 // the goal of that day is not known), null when it did not or nothing tells.
+// `goalUnknown`: a day not listed from before the records (known_from), so
+// whether it reached the goal nobody knows.
 export function withGoalDays(weeks, goalDays) {
   const reached = new Map((goalDays?.days || []).map((day) => [day.date, day.goal_minutes]));
+  const knownFrom = goalDays?.known_from;
   return weeks.map((week) =>
     week.map((day) => {
       const key = localDateKey(day.date);
-      return { ...day, goal: reached.has(key) ? { minutes: reached.get(key) } : null };
+      const goal = reached.has(key) ? { minutes: reached.get(key) } : null;
+      return { ...day, goal, goalUnknown: !goal && !!knownFrom && key < knownFrom };
     }),
   );
 }

@@ -52,7 +52,24 @@ export const Calendar = styled.div`
 // Green, more of it the longer the day, in GitHub's shades (index.css): the
 // calendar everyone has seen on a GitHub profile. The squares carry no
 // activity colour; the calendar is about when.
-const shade = ({ $level }) => `var(--calendar-${$level})`;
+//
+// How a day that reached its goal shows ($mark): "dot", a dot on its green;
+// or "color", where only such days are green and a day short of the goal is
+// grey, as dark as it was long. A day from before the goal records
+// ($goalUnknown) stays green: it may well have reached it.
+export const MARKS = { DOT: "dot", COLOR: "color" };
+
+const SHORT_OF_GOAL = {
+  1: "color-mix(in srgb, var(--text-primary) 15%, transparent)",
+  2: "color-mix(in srgb, var(--text-primary) 25%, transparent)",
+  3: "color-mix(in srgb, var(--text-primary) 35%, transparent)",
+  4: "color-mix(in srgb, var(--text-primary) 45%, transparent)",
+};
+
+function shade({ $level, $mark, $goal, $goalUnknown }) {
+  if ($mark === MARKS.COLOR && $level > 0 && !$goal && !$goalUnknown) return SHORT_OF_GOAL[$level];
+  return `var(--calendar-${$level})`;
+}
 
 export const Day = styled.span`
   position: relative;
@@ -67,7 +84,7 @@ export const Day = styled.span`
      out on that shade (index.css) */
   &::after {
     content: "";
-    display: ${({ $goal }) => ($goal ? "block" : "none")};
+    display: ${({ $goal, $mark }) => ($goal && $mark !== MARKS.COLOR ? "block" : "none")};
     position: absolute;
     top: 50%;
     left: 50%;

@@ -127,6 +127,14 @@ describe("withGoalDays", () => {
     ]);
   });
 
+  it("marks the days before the records as unknown, unless a streak tells", () => {
+    const marked = withGoalDays(weeks, {
+      days: [{ date: "2026-10-12", goal_minutes: null }],
+      known_from: "2026-10-14",
+    });
+    expect(marked[0].map((day) => day.goalUnknown)).toEqual([false, true, false, false, false, false, false]);
+  });
+
   it("leaves every day unmarked without goal days", () => {
     expect(withGoalDays(weeks, null)[0].every((day) => day.goal === null)).toBe(true);
   });

@@ -48,8 +48,10 @@ export const YEAR = storySessions({ activeFromDaysAgo: 364, restDays: [25, 26, 2
 const MIN_GOAL = 15;
 
 // Made-up /goal_days for `sessions`: each day with 15 minutes reached a
-// 15-minute goal; the current and longest streak counted from them.
-export function storyGoalDays(sessions, now = STORY_NOW) {
+// 15-minute goal; the current and longest streak counted from them. With
+// `knownFrom` (YYYY-MM-DD), as the API: only the days from then on are listed,
+// and before only those of the two streaks.
+export function storyGoalDays(sessions, now = STORY_NOW, knownFrom = null) {
   const minutes = new Map();
   sessions.forEach(({ start_time, duration }) => {
     const key = new Date(start_time).toLocaleDateString("sv-SE"); // YYYY-MM-DD, local
@@ -68,8 +70,20 @@ export function storyGoalDays(sessions, now = STORY_NOW) {
     previous = day;
   });
   const sinceLast = previous ? Math.round((new Date(now).setHours(12, 0, 0, 0) - previous) / (24 * 60 * MIN)) : 99;
+  const inStreak = (key, end, length) => {
+    if (!end || !length) return false;
+    const days = (new Date(`${end}T12:00`) - new Date(`${key}T12:00`)) / (24 * 60 * MIN);
+    return days >= 0 && days < length;
+  };
+  const currentEnd = reached[reached.length - 1];
+  const listed = knownFrom
+    ? reached.filter(
+        (key) => key >= knownFrom || inStreak(key, longestEnd, longest) || inStreak(key, currentEnd, run),
+      )
+    : reached;
   return {
-    days: reached.map((date) => ({ date, goal_minutes: MIN_GOAL })),
+    days: listed.map((date) => ({ date, goal_minutes: date >= (knownFrom || "") ? MIN_GOAL : null })),
+    known_from: knownFrom,
     daily_streak: sinceLast <= 1 ? run : 0,
     max_streak: longest,
     max_streak_end: longestEnd,

@@ -24,8 +24,15 @@ function dayTitle(day) {
 // columns, for a calendar too long to read without. `streak`: the note on the
 // longest streak (streakNote). `cell`: a CSS width for each week's column;
 // then the squares keep that size and the calendar scrolls sideways, opened
-// at today.
-export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell }) {
+// at today. `mark`: how a day that reached its goal shows (see MARKS).
+export default function DailyActivityCalendar({
+  weeks,
+  today = new Date(),
+  months = false,
+  streak,
+  cell,
+  mark = c.MARKS.DOT,
+}) {
   const todayKey = today.toDateString();
   const anyGoal = weeks.some((week) => week.some((day) => day.goal));
   const scroller = useRef(null);
@@ -53,6 +60,8 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
             $future={day.future}
             $today={day.date.toDateString() === todayKey}
             $goal={!!day.goal}
+            $goalUnknown={day.goalUnknown}
+            $mark={mark}
             title={day.future ? undefined : dayTitle(day)}
           />
         ))}
@@ -65,7 +74,13 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
       {cell ? <c.Scroller ref={scroller}>{days}</c.Scroller> : days}
       <c.Note>
         {streak && <c.NoteItem>{streak}</c.NoteItem>}
-        {anyGoal && (
+        {anyGoal && mark === c.MARKS.COLOR && (
+          <c.NoteItem aria-hidden>
+            <c.Day $level={2} $mark={mark} />
+            short of the goal
+          </c.NoteItem>
+        )}
+        {anyGoal && mark !== c.MARKS.COLOR && (
           <c.NoteItem aria-hidden>
             <c.Day $level={3} $goal />
             goal reached
