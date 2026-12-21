@@ -48,25 +48,28 @@ function dayBackground({ $level, $look }) {
 }
 
 export const Day = styled.span`
+  position: relative;
   aspect-ratio: 1;
   border-radius: 3px;
   overflow: hidden;
   display: grid;
   place-items: center;
   background: ${dayBackground};
-  opacity: ${({ $level, $look }) => ($look === LOOKS.FADED ? FADED_OPACITY[$level] : 1)};
   visibility: ${({ $future }) => ($future ? "hidden" : "visible")};
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
 
-  /* On the dark ground the faintest colours turn to mud; a little more of
-     them keeps blue blue and green green */
-  ${({ $level, $look }) =>
-    $look === LOOKS.FADED &&
-    $level === 1 &&
+  /* The day's goal reached: a ring at full strength, whatever the fading of
+     a short day, so the habit shows apart from the time spent. */
+  ${({ $goal }) =>
+    $goal &&
     css`
-      :root[data-theme="dark"] & {
-        opacity: ${DARK_FADED_FAINTEST};
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 3px;
+        box-shadow: inset 0 0 0 2px var(--text-primary);
       }
     `}
 `;
@@ -80,6 +83,19 @@ export const Fill = styled.span`
   overflow: hidden;
   display: flex;
   flex-direction: column-reverse;
+  /* the fading is the fill's, not the day's, so a goal ring stays whole */
+  opacity: ${({ $level, $look }) => ($look === LOOKS.FADED ? FADED_OPACITY[$level] : 1)};
+
+  /* On the dark ground the faintest colours turn to mud; a little more of
+     them keeps blue blue and green green */
+  ${({ $level, $look }) =>
+    $look === LOOKS.FADED &&
+    $level === 1 &&
+    css`
+      :root[data-theme="dark"] & {
+        opacity: ${DARK_FADED_FAINTEST};
+      }
+    `}
 `;
 
 // a kind's share of the day, stacked from the bottom as in the bars; never
@@ -94,9 +110,23 @@ export const Segment = styled.span`
 // left to say is what the fading means.
 export const FadedNote = styled.p`
   margin: -0.6em 0 1.2em;
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.3em 1em;
   font-size: 0.75rem;
   color: var(--text-muted);
+
+  ${Day} {
+    width: 0.75rem;
+    margin-right: 0.3em;
+  }
+`;
+
+export const NoteItem = styled.span`
+  display: inline-flex;
+  align-items: center;
 `;
 
 export const Scale = styled.div`

@@ -5,6 +5,8 @@ import {
   averageOfPastWeeks,
   dailyTotals,
   dayLevel,
+  withGoalDays,
+  streakNote,
 } from "../../../src/words/sessionHistory/weeklyActivity";
 
 const now = new Date(2026, 9, 15, 14, 30); // Thu 15 Oct 2026, 14:30 local
@@ -100,5 +102,55 @@ describe("dailyTotals", () => {
 describe("dayLevel", () => {
   it("steps up at 10, 20 and 40 minutes", () => {
     expect([0, 1, 9.9, 10, 19, 20, 39, 40, 300].map((m) => dayLevel(m * MIN))).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  });
+});
+
+describe("withGoalDays", () => {
+  const weeks = dailyTotals([], now, 1); // Mon 12 .. Sun 18 Oct
+
+  it("marks the days the goal was reached, with that day's goal", () => {
+    const marked = withGoalDays(weeks, {
+      days: [
+        { date: "2026-10-13", goal_minutes: 10 },
+        { date: "2026-10-14", goal_minutes: null },
+      ],
+    });
+    expect(marked[0].map((day) => day.goal)).toEqual([
+      null,
+      { minutes: 10 },
+      { minutes: null },
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("leaves every day unmarked without goal days", () => {
+    expect(withGoalDays(weeks, null)[0].every((day) => day.goal === null)).toBe(true);
+  });
+});
+
+describe("streakNote", () => {
+  it("says nothing before a first streak", () => {
+    expect(streakNote({ max_streak: 0, daily_streak: 0 })).toBeNull();
+    expect(streakNote(null)).toBeNull();
+  });
+
+  it("gives the longest streak, when it ended and the current one", () => {
+    const note = streakNote({ max_streak: 23, max_streak_end: "2026-03-04", daily_streak: 4 });
+    expect(note).toMatch(/^Longest streak: 23 days \(to .*4.*\) · now 4 days$/);
+  });
+
+  it("leaves out a current streak that is broken", () => {
+    expect(streakNote({ max_streak: 2, max_streak_end: null, daily_streak: 0 })).toBe(
+      "Longest streak: 2 days",
+    );
+  });
+
+  it("says so when the current streak is the longest", () => {
+    expect(streakNote({ max_streak: 1, daily_streak: 1 })).toBe(
+      "Longest streak: 1 day, the one you're on",
+    );
   });
 });

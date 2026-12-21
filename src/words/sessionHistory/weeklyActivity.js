@@ -95,3 +95,39 @@ export function dayLevel(totalMs) {
   const minutes = totalMs / 60000;
   return 1 + LEVEL_MINUTES.filter((step) => minutes >= step).length;
 }
+
+// A local date as /goal_days writes it: YYYY-MM-DD
+function localDateKey(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// The weeks of dailyTotals with each day's `goal` from /goal_days: { minutes }
+// when the day reached the goal (minutes null when only a streak tells, so
+// the goal of that day is not known), null when it did not or nothing tells.
+export function withGoalDays(weeks, goalDays) {
+  const reached = new Map((goalDays?.days || []).map((day) => [day.date, day.goal_minutes]));
+  return weeks.map((week) =>
+    week.map((day) => {
+      const key = localDateKey(day.date);
+      return { ...day, goal: reached.has(key) ? { minutes: reached.get(key) } : null };
+    }),
+  );
+}
+
+function daysWord(n) {
+  return n === 1 ? "1 day" : `${n} days`;
+}
+
+// The note under the calendar about the longest streak, from /goal_days:
+// null before there is one.
+export function streakNote(goalDays) {
+  const longest = goalDays?.max_streak || 0;
+  if (!longest) return null;
+  const current = goalDays.daily_streak || 0;
+  if (current >= longest) return `Longest streak: ${daysWord(longest)}, the one you're on`;
+  const end = goalDays.max_streak_end && new Date(`${goalDays.max_streak_end}T12:00`);
+  const ended = end ? ` (to ${end.toLocaleDateString([], { day: "numeric", month: "short" })})` : "";
+  const now = current ? ` · now ${daysWord(current)}` : "";
+  return `Longest streak: ${daysWord(longest)}${ended}${now}`;
+}
