@@ -7,7 +7,7 @@ import { dailyTotals, firstWeekStart, weeklyTotals } from "./weeklyActivity";
 
 // The day calendar and weekly chart at the top of History, with its own data: it covers the
 // last weeks whatever period the list under it shows.
-export default function WeeklyActivity() {
+export default function ActivityOverview() {
   const api = useContext(APIContext);
   const [activity, setActivity] = useState(null);
 
