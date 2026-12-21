@@ -1,14 +1,12 @@
 import styled from "styled-components";
 
-// Room left of the squares for the weekday names. The weekly bars under the
-// calendar on History leave the same room, so a week's column of days sits on
-// its bar.
-export const WEEKDAY_GUTTER = "2rem";
+// The weekly bars under the calendar on History use the same gap, so a
+// week's column of days sits on its bar.
 export const COLUMN_GAP = "4px";
 
 // minmax(0, …): a year of columns shrinks to the width there is, rather than
 // running out of it
-const columns = ({ $weeks }) => `${WEEKDAY_GUTTER} repeat(${$weeks}, minmax(0, 1fr))`;
+const columns = ({ $weeks }) => `repeat(${$weeks}, minmax(0, 1fr))`;
 
 export const Months = styled.div`
   display: grid;
@@ -34,15 +32,6 @@ export const Calendar = styled.div`
   grid-auto-flow: column;
   gap: 3px ${COLUMN_GAP};
   margin-bottom: 1.2em;
-`;
-
-// line-height 0: the name is drawn centred on its row without making it
-// taller, so the rows stay even where the squares are smaller than the text
-export const Weekday = styled.span`
-  font-size: 0.7rem;
-  line-height: 0;
-  align-self: center;
-  color: var(--text-muted);
 `;
 
 // Ink, more of it the longer the day: dark on the light ground, light on the

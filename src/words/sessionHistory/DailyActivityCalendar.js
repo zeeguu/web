@@ -3,9 +3,6 @@ import { formatDurationShort } from "./sessionStats";
 import { dayLevel, monthLabels } from "./weeklyActivity";
 import { ACTIVITY_KINDS } from "../../components/ActivityLegend";
 
-// Every other day gets its name, as on GitHub; a name on every row is clutter.
-const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
-
 function goalTitle(goal) {
   if (!goal) return "";
   return goal.minutes ? `, goal reached (${goal.minutes} min)` : ", goal reached";
@@ -33,18 +30,13 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
       {months && (
         <c.Months $weeks={weeks.length} aria-hidden>
           {monthLabels(weeks).map(({ week, name }) => (
-            <c.Month key={week} style={{ gridColumn: week + 2 }}>
+            <c.Month key={week} style={{ gridColumn: week + 1 }}>
               {name}
             </c.Month>
           ))}
         </c.Months>
       )}
       <c.Calendar $weeks={weeks.length} role="img" aria-label="Time per day">
-        {WEEKDAYS.map((name, i) => (
-          <c.Weekday key={i} aria-hidden>
-            {name}
-          </c.Weekday>
-        ))}
         {weeks.flat().map((day) => (
           <c.Day
             key={day.date.toISOString()}

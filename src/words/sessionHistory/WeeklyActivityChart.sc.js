@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import ActivityLegend from "../../components/ActivityLegend";
 import { ACTIVITY_COLOR } from "../../components/ActivityLegend.sc";
-import { COLUMN_GAP, WEEKDAY_GUTTER } from "./DailyActivityCalendar.sc";
+import { COLUMN_GAP } from "./DailyActivityCalendar.sc";
 
 export const Chart = styled.section`
   width: 100%;
@@ -44,7 +44,6 @@ export const Bars = styled.div`
   display: flex;
   align-items: flex-end;
   gap: ${COLUMN_GAP};
-  padding-left: calc(${WEEKDAY_GUTTER} + ${COLUMN_GAP});
   border-bottom: 1px solid var(--border-color);
 `;
 
@@ -66,7 +65,6 @@ export const Segment = styled.div`
 export const Dates = styled.div`
   display: flex;
   gap: ${COLUMN_GAP};
-  padding-left: calc(${WEEKDAY_GUTTER} + ${COLUMN_GAP});
   margin-top: 0.3em;
   font-size: 0.75rem;
   color: var(--text-muted);
