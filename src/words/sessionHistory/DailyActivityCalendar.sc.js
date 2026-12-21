@@ -49,28 +49,22 @@ export const Calendar = styled.div`
   margin-bottom: 1.2em;
 `;
 
-// Ink, more of it the longer the day: dark on the light ground, light on the
-// dark one. One ink, no activity colours: the calendar is about when.
-const SHADE = {
-  0: "var(--bg-tertiary)",
-  1: "color-mix(in srgb, var(--text-primary) 22%, transparent)",
-  2: "color-mix(in srgb, var(--text-primary) 42%, transparent)",
-  3: "color-mix(in srgb, var(--text-primary) 64%, transparent)",
-  4: "color-mix(in srgb, var(--text-primary) 88%, transparent)",
-};
+// Green, more of it the longer the day, in GitHub's shades (index.css): the
+// calendar everyone has seen on a GitHub profile. The squares carry no
+// activity colour; the calendar is about when.
+const shade = ({ $level }) => `var(--calendar-${$level})`;
 
 export const Day = styled.span`
   position: relative;
   aspect-ratio: 1;
   border-radius: 2px;
-  background: ${({ $level }) => SHADE[$level]};
+  background: ${shade};
   visibility: ${({ $future }) => ($future ? "hidden" : "visible")};
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
 
-  /* The day's goal reached: a dot in the middle, in the ground's colour on
-     a dark day and in ink on a light one, so it shows on every shade
-     without bringing a colour in. */
+  /* The day's goal reached: a dot in the middle, in a colour that stands
+     out on that shade (index.css) */
   &::after {
     content: "";
     display: ${({ $goal }) => ($goal ? "block" : "none")};
@@ -81,7 +75,7 @@ export const Day = styled.span`
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: ${({ $level }) => ($level >= 2 ? "var(--bg-primary)" : "var(--text-primary)")};
+    background: ${({ $level }) => `var(--calendar-dot-${$level || 1})`};
   }
 `;
 

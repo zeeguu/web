@@ -71,6 +71,17 @@
   --cloze-underline: #999;
   --cloze-underline-pulse: #666;
   --success-bg: #f1f7f2;
+  /* The activity calendar's shades, GitHub's greens, and the goal dot on
+     each: dark on the lightest green, light on the rest. */
+  --calendar-0: #ebedf0;
+  --calendar-1: #9be9a8;
+  --calendar-2: #40c463;
+  --calendar-3: #30a14e;
+  --calendar-4: #216e39;
+  --calendar-dot-1: #1b1f23;
+  --calendar-dot-2: #ffffff;
+  --calendar-dot-3: #ffffff;
+  --calendar-dot-4: #ffffff;
   --success-border: #99e47f;
 
   --prefs-page-bg: #ffbb54;
@@ -232,6 +243,17 @@
   --cloze-underline: #ccc;
   --cloze-underline-pulse: #eee;
   --success-bg: #1a2e1a;
+  /* GitHub's dark greens: brighter for more; a light dot on the dark
+     ones, a dark dot on the bright ones */
+  --calendar-0: #2a2a45;
+  --calendar-1: #0e4429;
+  --calendar-2: #006d32;
+  --calendar-3: #26a641;
+  --calendar-4: #39d353;
+  --calendar-dot-1: #e6edf3;
+  --calendar-dot-2: #e6edf3;
+  --calendar-dot-3: #0d1117;
+  --calendar-dot-4: #0d1117;
   --success-border: #4a8a3a;
 
   --prefs-page-bg: #1a1a2e;
