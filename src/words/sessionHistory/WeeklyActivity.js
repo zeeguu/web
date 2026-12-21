@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { APIContext } from "../../contexts/APIContext";
 import WeeklyActivityChart from "./WeeklyActivityChart";
 import DailyActivityCalendar from "./DailyActivityCalendar";
+import { LOOKS } from "./DailyActivityCalendar.sc";
 import { dailyTotals, firstWeekStart, weeklyTotals } from "./weeklyActivity";
 
 // The day calendar and weekly chart at the top of History, with its own data: it covers the
@@ -24,7 +25,7 @@ export default function WeeklyActivity() {
   const { sessions, now } = activity;
   return (
     <WeeklyActivityChart weeks={weeklyTotals(sessions, now)}>
-      <DailyActivityCalendar weeks={dailyTotals(sessions, now)} today={now} />
+      <DailyActivityCalendar weeks={dailyTotals(sessions, now)} today={now} look={LOOKS.FADED} />
     </WeeklyActivityChart>
   );
 }
