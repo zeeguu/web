@@ -26,7 +26,7 @@ export default {
   ],
 };
 
-// A year on a wide screen; narrower than 768px (the Viewport toolbar), half a year
+// A made-up year, scrolled to its end; narrower, less of it shows at once
 export const AYear = { parameters: { sessions: YEAR } };
 
 // Nothing yet: no card at all

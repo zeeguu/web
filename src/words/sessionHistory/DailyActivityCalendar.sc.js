@@ -4,12 +4,26 @@ import styled from "styled-components";
 // week's column of days sits on its bar.
 export const COLUMN_GAP = "4px";
 
-// minmax(0, …): a year of columns shrinks to the width there is, rather than
-// running out of it
-const columns = ({ $weeks }) => `repeat(${$weeks}, minmax(0, 1fr))`;
+// Columns share the width there is (minmax(0, …) lets them shrink below their
+// content), or with $cell are that wide each and the calendar scrolls.
+const columns = ({ $weeks, $cell }) => `repeat(${$weeks}, ${$cell || "minmax(0, 1fr)"})`;
+
+// Around a calendar of fixed squares longer than the width: it scrolls
+// sideways, opened at its right end (today).
+export const Scroller = styled.div`
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin-bottom: 1.2em;
+  padding: 2px 2px 4px; /* room for today's outline */
+
+  > div:last-child {
+    margin-bottom: 0;
+  }
+`;
 
 export const Months = styled.div`
   display: grid;
+  width: ${({ $cell }) => ($cell ? "max-content" : "auto")};
   grid-template-columns: ${columns};
   column-gap: ${COLUMN_GAP};
   margin-bottom: 4px;
@@ -27,6 +41,7 @@ export const Month = styled.span`
 
 export const Calendar = styled.div`
   display: grid;
+  width: ${({ $cell }) => ($cell ? "max-content" : "auto")};
   grid-template-columns: ${columns};
   grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;

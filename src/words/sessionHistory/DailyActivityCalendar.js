@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import * as c from "./DailyActivityCalendar.sc";
 import { formatDurationShort } from "./sessionStats";
 import { dayLevel, monthLabels } from "./weeklyActivity";
@@ -21,14 +22,22 @@ function dayTitle(day) {
 // habit at a glance. `weeks` as dailyTotals returns them, or withGoalDays: a
 // day whose goal was reached gets a ring. `months`: the month names above the
 // columns, for a calendar too long to read without. `streak`: the note on the
-// longest streak (streakNote).
-export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak }) {
+// longest streak (streakNote). `cell`: a CSS width for each week's column;
+// then the squares keep that size and the calendar scrolls sideways, opened
+// at today.
+export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell }) {
   const todayKey = today.toDateString();
   const anyGoal = weeks.some((week) => week.some((day) => day.goal));
-  return (
+  const scroller = useRef(null);
+
+  useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
+  }, [weeks.length, cell]);
+
+  const days = (
     <>
       {months && (
-        <c.Months $weeks={weeks.length} aria-hidden>
+        <c.Months $weeks={weeks.length} $cell={cell} aria-hidden>
           {monthLabels(weeks).map(({ week, name }) => (
             <c.Month key={week} style={{ gridColumn: week + 1 }}>
               {name}
@@ -36,7 +45,7 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
           ))}
         </c.Months>
       )}
-      <c.Calendar $weeks={weeks.length} role="img" aria-label="Time per day">
+      <c.Calendar $weeks={weeks.length} $cell={cell} role="img" aria-label="Time per day">
         {weeks.flat().map((day) => (
           <c.Day
             key={day.date.toISOString()}
@@ -48,6 +57,12 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
           />
         ))}
       </c.Calendar>
+    </>
+  );
+
+  return (
+    <>
+      {cell ? <c.Scroller ref={scroller}>{days}</c.Scroller> : days}
       <c.Note>
         {streak && <c.NoteItem>{streak}</c.NoteItem>}
         {anyGoal && (

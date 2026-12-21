@@ -28,14 +28,7 @@ export const WithoutGoalDays = {
   args: { weeks: dailyTotals(REGULAR, STORY_NOW), today: STORY_NOW },
 };
 
-// As on the profile: a year, with the months above
-export const Year = {
-  args: calendar(YEAR, 52, { months: true }),
-  decorators: [(Story) => <div style={{ maxWidth: "46rem" }}>{Story()}</div>],
-};
-
-// As on the profile on a phone: half a year
-export const HalfYear = {
-  args: calendar(YEAR, 26, { months: true }),
-  decorators: [(Story) => <div style={{ maxWidth: "21rem" }}>{Story()}</div>],
+// As on the profile: a year of fixed squares, scrolling sideways, opened at today
+export const ScrollingYear = {
+  args: calendar(YEAR, 52, { months: true, cell: "1.1rem" }),
 };

@@ -1,27 +1,26 @@
 import DailyActivityCalendar from "../words/sessionHistory/DailyActivityCalendar";
 import useActivityCalendar from "../words/sessionHistory/useActivityCalendar";
 import { dailyTotals, streakNote, withGoalDays } from "../words/sessionHistory/weeklyActivity";
-import useScreenWidth from "../hooks/useScreenWidth";
 import * as s from "./ProfileActivity.sc";
 
-// A year of days on your own profile, half of it on a phone, where a year's
-// squares would be too small to see.
-const WEEKS_DESKTOP = 52;
-const WEEKS_MOBILE = 26;
+// A year of days on your own profile, in squares as large as the page's
+// text: the calendar scrolls sideways, opened at today, rather than shrink
+// them to fit a year into a phone.
+const WEEKS = 52;
+const CELL = "1.1rem";
 
 export default function ProfileActivity() {
-  const { isMobile } = useScreenWidth();
-  const weeks = isMobile ? WEEKS_MOBILE : WEEKS_DESKTOP;
-  const activity = useActivityCalendar(weeks);
+  const activity = useActivityCalendar(WEEKS);
   if (!activity) return null;
   const { sessions, now, goalDays } = activity;
   if (!sessions.length && !goalDays?.max_streak) return null;
   return (
     <s.ActivityCard aria-label="Your activity">
       <DailyActivityCalendar
-        weeks={withGoalDays(dailyTotals(sessions, now, weeks), goalDays)}
+        weeks={withGoalDays(dailyTotals(sessions, now, WEEKS), goalDays)}
         today={now}
         months
+        cell={CELL}
         streak={streakNote(goalDays)}
       />
     </s.ActivityCard>
