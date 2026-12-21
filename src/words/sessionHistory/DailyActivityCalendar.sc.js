@@ -83,6 +83,10 @@ export const Day = styled.span`
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
 
+  /* The goal reached: an edge in the full colour. On a long day it is the
+     fill's own colour and does not show; on a short one it sets the day
+     apart from the grey of a day short of the goal. */
+  box-shadow: ${({ $goal }) => ($goal ? "inset 0 0 0 1.5px var(--calendar-4)" : "none")};
 `;
 
 export const Note = styled.div`

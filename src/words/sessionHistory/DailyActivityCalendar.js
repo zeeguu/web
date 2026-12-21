@@ -54,6 +54,7 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
             $future={day.future}
             $today={day.date.toDateString() === todayKey}
             $shortOfGoal={!day.goal && day.goalUnknown === false}
+            $goal={!!day.goal}
             title={day.future ? undefined : dayTitle(day)}
           />
         ))}
@@ -81,7 +82,7 @@ export default function DailyActivityCalendar({ weeks, today = new Date(), month
         <c.NoteItem aria-hidden>
           less
           {[0, 1, 2, 3, 4].map((level) => (
-            <c.Day key={level} $level={level} />
+            <c.Day key={level} $level={level} $goal={goalKnown && level > 0} />
           ))}
           more
         </c.NoteItem>
