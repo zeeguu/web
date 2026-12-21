@@ -3,6 +3,8 @@ import {
   firstWeekStart,
   weeklyTotals,
   averageOfPastWeeks,
+  dailyTotals,
+  dayLevel,
 } from "../../../src/words/sessionHistory/weeklyActivity";
 
 const now = new Date(2026, 9, 15, 14, 30); // Thu 15 Oct 2026, 14:30 local
@@ -66,5 +68,37 @@ describe("averageOfPastWeeks", () => {
 
   it("is zero with nothing before this week", () => {
     expect(averageOfPastWeeks([week(0), week(40)])).toBe(0);
+  });
+});
+
+describe("dailyTotals", () => {
+  it("is twelve weeks of Monday to Sunday, after today marked future", () => {
+    const weeks = dailyTotals([], now);
+    expect(weeks).toHaveLength(12);
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
+    expect(weeks[0][0].date).toEqual(new Date(2026, 6, 27));
+    const thisWeek = weeks[11];
+    expect(thisWeek.map((d) => d.future)).toEqual([false, false, false, false, true, true, true]);
+  });
+
+  it("adds sessions to the local day they started on", () => {
+    const weeks = dailyTotals(
+      [
+        { session_type: "reading", start_time: at(2026, 9, 14, 0), duration: 5 * MIN },
+        { session_type: "audio", start_time: at(2026, 9, 14, 23), duration: 7 * MIN },
+        { session_type: "reading", start_time: at(2026, 9, 13, 23), duration: 1 * MIN },
+        { session_type: "reading", start_time: at(2026, 6, 26), duration: MIN }, // before
+      ],
+      now,
+    );
+    expect(weeks[11][2].total).toBe(12 * MIN); // Wednesday
+    expect(weeks[11][1].total).toBe(MIN);
+    expect(weeks.flat().reduce((sum, d) => sum + d.total, 0)).toBe(13 * MIN);
+  });
+});
+
+describe("dayLevel", () => {
+  it("steps up at 10, 20 and 40 minutes", () => {
+    expect([0, 1, 9.9, 10, 19, 20, 39, 40, 300].map((m) => dayLevel(m * MIN))).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 });

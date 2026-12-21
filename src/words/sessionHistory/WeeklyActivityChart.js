@@ -11,8 +11,9 @@ function weekLabel(start) {
 }
 
 // Time per week over the last weeks, split by kind of activity in the colours
-// of the History bar under it. `weeks` as weeklyTotals returns them.
-export default function WeeklyActivityChart({ weeks }) {
+// of the History bar under it. `weeks` as weeklyTotals returns them;
+// `children` (the day calendar) goes between the figures and the bars.
+export default function WeeklyActivityChart({ weeks, children }) {
   const busiest = Math.max(...weeks.map((week) => week.total));
   if (busiest === 0) return null;
 
@@ -35,35 +36,39 @@ export default function WeeklyActivityChart({ weeks }) {
         )}
       </w.Headline>
 
-      <w.Bars>
-        {weeks.map((week) => (
-          <w.Week
-            key={week.start.toISOString()}
-            title={`Week of ${weekLabel(week.start)}: ${formatDurationShort(week.total)}`}
-            style={{ height: `${(100 * week.total) / busiest}%` }}
-          >
-            {kinds.map(({ key }) =>
-              week[key] > 0 ? (
-                <w.Segment key={key} $kind={key} style={{ height: `${(100 * week[key]) / week.total}%` }} />
-              ) : null,
-            )}
-          </w.Week>
-        ))}
-      </w.Bars>
+      <w.Body>
+        {children}
 
-      <w.Dates aria-hidden>
-        {weeks.map((week, i) => {
-          const isCurrent = i === weeks.length - 1;
-          const labelled = !isCurrent && i % LABEL_EVERY === 0 && i < weeks.length - 2;
-          return (
-            <w.DateLabel key={week.start.toISOString()} $current={isCurrent}>
-              {isCurrent ? "This week" : labelled ? weekLabel(week.start) : ""}
-            </w.DateLabel>
-          );
-        })}
-      </w.Dates>
+        <w.Bars>
+          {weeks.map((week) => (
+            <w.Week
+              key={week.start.toISOString()}
+              title={`Week of ${weekLabel(week.start)}: ${formatDurationShort(week.total)}`}
+              style={{ height: `${(100 * week.total) / busiest}%` }}
+            >
+              {kinds.map(({ key }) =>
+                week[key] > 0 ? (
+                  <w.Segment key={key} $kind={key} style={{ height: `${(100 * week[key]) / week.total}%` }} />
+                ) : null,
+              )}
+            </w.Week>
+          ))}
+        </w.Bars>
 
-      <w.Legend kinds={kinds} />
+        <w.Dates aria-hidden>
+          {weeks.map((week, i) => {
+            const isCurrent = i === weeks.length - 1;
+            const labelled = !isCurrent && i % LABEL_EVERY === 0 && i < weeks.length - 2;
+            return (
+              <w.DateLabel key={week.start.toISOString()} $current={isCurrent}>
+                {isCurrent ? "This week" : labelled ? weekLabel(week.start) : ""}
+              </w.DateLabel>
+            );
+          })}
+        </w.Dates>
+
+        <w.Legend kinds={kinds} />
+      </w.Body>
     </w.Chart>
   );
 }

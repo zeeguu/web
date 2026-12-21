@@ -52,3 +52,41 @@ export function averageOfPastWeeks(weeks) {
   const counted = past.slice(firstActive);
   return counted.reduce((sum, w) => sum + w.total, 0) / counted.length;
 }
+
+function startOfDay(date) {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  return day;
+}
+
+// The same weeks a day at a time: [week][Monday..Sunday] of
+// { date, total (ms), future }, oldest week first, so the calendar's columns
+// line up with the weekly bars. Days after today are there, marked future.
+export function dailyTotals(sessions, now = new Date(), count = WEEKS_SHOWN) {
+  const first = firstWeekStart(now, count);
+  const today = startOfDay(now);
+  const days = Array.from({ length: 7 * count }, (_, i) => {
+    const date = new Date(first);
+    date.setDate(first.getDate() + i); // setDate, not +24 h of ms: DST
+    return { date, total: 0, future: date > today };
+  });
+  const byDay = new Map(days.map((day) => [day.date.getTime(), day]));
+
+  sessions.forEach(({ start_time, duration }) => {
+    const day = byDay.get(startOfDay(new Date(start_time)).getTime());
+    if (day && duration) day.total += duration;
+  });
+
+  return Array.from({ length: count }, (_, week) => days.slice(7 * week, 7 * week + 7));
+}
+
+// How dark a day's square is: 0 for nothing, then up to 4 by minutes. Fixed
+// steps, not relative to the busiest day, so a square means the same in
+// every week and for every learner.
+export const LEVEL_MINUTES = [10, 20, 40];
+
+export function dayLevel(totalMs) {
+  if (!totalMs) return 0;
+  const minutes = totalMs / 60000;
+  return 1 + LEVEL_MINUTES.filter((step) => minutes >= step).length;
+}
