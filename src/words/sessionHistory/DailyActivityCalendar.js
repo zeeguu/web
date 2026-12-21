@@ -20,19 +20,12 @@ function dayTitle(day) {
 
 // One square per day, a column per week, darker the more time that day: the
 // habit at a glance. `weeks` as dailyTotals returns them, or withGoalDays: a
-// day whose goal was reached gets a ring. `months`: the month names above the
+// day short of its goal is grey, one that reached it green. `months`: the month names above the
 // columns, for a calendar too long to read without. `streak`: the note on the
 // longest streak (streakNote). `cell`: a CSS width for each week's column;
 // then the squares keep that size and the calendar scrolls sideways, opened
-// at today. `mark`: how a day that reached its goal shows (see MARKS).
-export default function DailyActivityCalendar({
-  weeks,
-  today = new Date(),
-  months = false,
-  streak,
-  cell,
-  mark = c.MARKS.DOT,
-}) {
+// at today.
+export default function DailyActivityCalendar({ weeks, today = new Date(), months = false, streak, cell }) {
   const todayKey = today.toDateString();
   const anyGoal = weeks.some((week) => week.some((day) => day.goal));
   const scroller = useRef(null);
@@ -59,9 +52,7 @@ export default function DailyActivityCalendar({
             $level={dayLevel(day.total)}
             $future={day.future}
             $today={day.date.toDateString() === todayKey}
-            $goal={!!day.goal}
-            $goalUnknown={day.goalUnknown}
-            $mark={mark}
+            $shortOfGoal={anyGoal && !day.goal && !day.goalUnknown}
             title={day.future ? undefined : dayTitle(day)}
           />
         ))}
@@ -74,16 +65,10 @@ export default function DailyActivityCalendar({
       {cell ? <c.Scroller ref={scroller}>{days}</c.Scroller> : days}
       <c.Note>
         {streak && <c.NoteItem>{streak}</c.NoteItem>}
-        {anyGoal && mark === c.MARKS.COLOR && (
+        {anyGoal && (
           <c.NoteItem aria-hidden>
-            <c.Day $level={2} $mark={mark} />
+            <c.Day $level={2} $shortOfGoal />
             short of the goal
-          </c.NoteItem>
-        )}
-        {anyGoal && mark !== c.MARKS.COLOR && (
-          <c.NoteItem aria-hidden>
-            <c.Day $level={3} $goal />
-            goal reached
           </c.NoteItem>
         )}
         <c.NoteItem aria-hidden>

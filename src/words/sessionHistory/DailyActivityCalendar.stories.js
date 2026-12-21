@@ -1,5 +1,4 @@
 import DailyActivityCalendar from "./DailyActivityCalendar";
-import { MARKS } from "./DailyActivityCalendar.sc";
 import { dailyTotals, streakNote, withGoalDays } from "./weeklyActivity";
 import { NEW_LEARNER, REGULAR, STORY_NOW, YEAR, storyGoalDays } from "./activityStoryData";
 
@@ -34,13 +33,8 @@ export const ScrollingYear = {
   args: calendar(YEAR, 52, { months: true, cell: "1.1rem" }),
 };
 
-// To compare, the two ways a goal day can show, on a year whose goal records
-// begin 25 Nov (as the real ones do): a dot, or green only for goal days and
-// grey for days short of it. Before the records, days stay green.
-export const MarkDot = {
+// On a year whose goal records begin 25 Nov, as the real ones do: before,
+// every active day is green, since whether it reached the goal is not known
+export const RecordsFromNovember = {
   args: calendar(YEAR, 52, { months: true, cell: "1.1rem" }, "2026-11-25"),
-};
-
-export const MarkColor = {
-  args: calendar(YEAR, 52, { months: true, cell: "1.1rem", mark: MARKS.COLOR }, "2026-11-25"),
 };

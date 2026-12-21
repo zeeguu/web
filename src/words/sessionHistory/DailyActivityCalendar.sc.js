@@ -53,11 +53,9 @@ export const Calendar = styled.div`
 // calendar everyone has seen on a GitHub profile. The squares carry no
 // activity colour; the calendar is about when.
 //
-// How a day that reached its goal shows ($mark): "dot", a dot on its green;
-// or "color", where only such days are green and a day short of the goal is
-// grey, as dark as it was long. A day from before the goal records
-// ($goalUnknown) stays green: it may well have reached it.
-export const MARKS = { DOT: "dot", COLOR: "color" };
+// Only a day that reached its goal is green; a day short of it is grey, as
+// dark as it was long. A day from before the goal records ($goalUnknown)
+// stays green: it may well have reached it, and grey would say it did not.
 
 const SHORT_OF_GOAL = {
   1: "color-mix(in srgb, var(--text-primary) 15%, transparent)",
@@ -66,8 +64,8 @@ const SHORT_OF_GOAL = {
   4: "color-mix(in srgb, var(--text-primary) 45%, transparent)",
 };
 
-function shade({ $level, $mark, $goal, $goalUnknown }) {
-  if ($mark === MARKS.COLOR && $level > 0 && !$goal && !$goalUnknown) return SHORT_OF_GOAL[$level];
+function shade({ $level, $shortOfGoal }) {
+  if ($level > 0 && $shortOfGoal) return SHORT_OF_GOAL[$level];
   return `var(--calendar-${$level})`;
 }
 
@@ -80,20 +78,6 @@ export const Day = styled.span`
   outline: ${({ $today }) => ($today ? "1.5px solid var(--text-secondary)" : "none")};
   outline-offset: 1px;
 
-  /* The day's goal reached: a dot in the middle, in a colour that stands
-     out on that shade (index.css) */
-  &::after {
-    content: "";
-    display: ${({ $goal, $mark }) => ($goal && $mark !== MARKS.COLOR ? "block" : "none")};
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(36%, 6px); /* no bigger on History's large squares */
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: ${({ $level }) => `var(--calendar-dot-${$level || 1})`};
-  }
 `;
 
 export const Note = styled.div`
@@ -107,7 +91,7 @@ export const Note = styled.div`
   color: var(--text-muted);
 `;
 
-// one thing the note says: a scale, the ring, the streak
+// one thing the note says: the streak, the grey, the scale
 export const NoteItem = styled.span`
   display: inline-flex;
   align-items: center;
