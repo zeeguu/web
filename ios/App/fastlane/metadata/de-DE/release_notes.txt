@@ -1,12 +1,6 @@
-Mehr Abwechslung für Anfänger, eine einfachere Hören-Seite, und tägliche Lektionen, die du ausschalten kannst.
+Sieh dir dein Lernjahr in deinem Profil an.
 
-- Die Übungen für Anfänger (A0) wechseln jetzt, während du ein Wort lernst: Zuerst hörst du es und wählst, was es bedeutet, dann liest oder ordnest du es zu, und am Ende tippst du seine Bedeutung.
-- Bei ausgeschaltetem Ton bekommen Anfänger das Wort geschrieben statt einer Hörübung.
-- Du kannst dein Passwort jetzt in den Einstellungen ändern, mit deinem aktuellen Passwort.
-- Hören-Seite: Eine Karte Nächste Lektion zeigt, was als Nächstes kommt, und Frühere Tage führt dich zu deinen früheren Lektionen. Die Tabs Aktuell und Frühere Lektionen sind weg.
-- Tägliche Lektionen lassen sich in den Einstellungen ein- und ausschalten. Sind sie aus, kannst du trotzdem eine einzelne Lektion erstellen und die täglichen Lektionen darunter wieder einschalten.
-- Wenn du eine Lektionseinstellung änderst, sagt Zeeguu, ab wann die Änderung gilt, und du kannst die heutige Lektion sofort neu erstellen.
-- Meldungen erscheinen jetzt unten auf dem Bildschirm; wische eine ein Stück zur Seite, um sie zu schließen.
-- Der Balken einer beendeten Lektion zeigt jetzt das Ende statt 0:00.
-- Das Neu-Label lässt die Seite nicht mehr springen, wenn es verschwindet.
-- Fehlerbehebungen: Der Zurück-Pfeil aus Frühere Lektionen bringt dich dorthin zurück, wo du warst, und die erste Lektion nach der Einrichtung ist zuverlässiger.
+- Dein Profil zeigt jetzt einen Aktivitätskalender: jeden Tag, an dem du im letzten Jahr geübt hast, in der Farbe deines Avatars, mit Markierung der Tage, an denen du dein Tagesziel erreicht hast. Darunter siehst du deine Zeit pro Woche.
+- Im Profil findest du dich leichter zurecht: Die Tabs sind oben, und du kannst zwischen Übersicht, Abzeichen, Freunden und Rangliste wischen.
+- Übungen: Tippe nach dem Antworten auf "I know it", um ein Wort, das du schon kennst, nicht mehr zu üben. "Not worth learning" findest du jetzt hinter der Flagge, bei den anderen Gründen, ein Wort wegzulassen.
+- Ein ruhigerer Übungsbildschirm: weniger Knöpfe, und Symbole, die auf einer Linie stehen.

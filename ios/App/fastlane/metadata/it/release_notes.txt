@@ -1,12 +1,6 @@
-Più varietà per i principianti, una pagina Ascolta più semplice, e lezioni giornaliere che puoi disattivare.
+Guarda il tuo anno di studio sul tuo profilo.
 
-- Gli esercizi per principianti (A0) ora cambiano mentre impari una parola: prima la ascolti e scegli cosa significa, poi la leggi o la abbini, e infine scrivi il suo significato.
-- Con l'audio disattivato, i principianti vedono la parola scritta invece di un esercizio di ascolto.
-- Ora puoi cambiare la password nelle Impostazioni, con la password attuale.
-- Pagina Ascolta: una scheda Prossima lezione mostra cosa viene dopo, e Giorni precedenti ti porta alle lezioni passate. Le schede Attuale e Lezioni passate non ci sono più.
-- Le lezioni giornaliere si attivano o disattivano nelle Impostazioni. Quando sono disattivate puoi comunque creare una lezione singola, e riattivarle subito sotto.
-- Quando cambi un'impostazione della lezione, Zeeguu ti dice da quando vale la modifica, e puoi rigenerare subito la lezione di oggi.
-- I messaggi ora compaiono in fondo allo schermo; scorrine uno un po' di lato per chiuderlo.
-- La barra di una lezione finita ora mostra la fine invece di 0:00.
-- L'etichetta Nuovo non fa più saltare la pagina quando sparisce.
-- Correzioni: la freccia indietro da Lezioni passate ti riporta dove eri, e la prima lezione dopo la configurazione è più affidabile.
+- Il tuo profilo ora mostra un calendario delle attività: ogni giorno in cui ti sei esercitato nell'ultimo anno, nel colore del tuo avatar, con evidenziati i giorni in cui hai raggiunto l'obiettivo giornaliero. Sotto, il tuo tempo per settimana.
+- Orientarsi nel profilo è più facile: le schede sono in alto, e puoi scorrere tra panoramica, badge, amici e classifica.
+- Esercizi: dopo aver risposto, tocca "I know it" per non esercitarti più su una parola che conosci già. "Not worth learning" ora si trova dietro la bandierina, con gli altri motivi per scartare una parola.
+- Una schermata degli esercizi più tranquilla: meno pulsanti, e icone allineate.

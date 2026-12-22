@@ -1,12 +1,6 @@
-More variety for beginners, a simpler Listen page, and daily lessons you can turn off.
+See your year of learning on your profile.
 
-- Beginner (A0) practice now changes as you learn a word: first you listen and choose what it means, then you read it or match it, and finally you type its meaning.
-- With audio off, beginners get the word written instead of a listening exercise.
-- You can now change your password in Settings, with your current password.
-- Listen page: a Next lesson card shows what comes next, and Previous days takes you to your past lessons. The Current and Past Lessons tabs are gone.
-- Daily lessons can be turned on or off in Settings. With them off, you can still make a one-off lesson, and turn daily lessons back on from under it.
-- When you change a lesson setting, Zeeguu says when the change applies, and you can regenerate today's lesson right away.
-- Messages now appear at the bottom of the screen; swipe one a little to the side to dismiss it.
-- A finished lesson's bar now shows the end instead of 0:00.
-- The New label no longer makes the page jump when it disappears.
-- Fixes: the back arrow from Past Lessons returns to where you were, and the first lesson after setup is more reliable.
+- Your profile now shows an activity calendar: every day you practiced in the last year, in your avatar's color, with the days you reached your daily goal marked. Under it, your time per week.
+- The profile is easier to get around: the tabs are at the top, and you can swipe between Overview, Badges, Friends and Ranking.
+- Exercises: tap I know it after answering to stop practicing a word you already know. Not worth learning is now behind the flag, with the other reasons to drop a word.
+- A calmer exercise screen: fewer buttons, and icons that line up.

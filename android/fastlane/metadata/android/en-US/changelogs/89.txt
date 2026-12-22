@@ -1,0 +1,6 @@
+See your year of learning on your profile.
+
+- An activity calendar shows every day you practiced in the last year, with the days you reached your daily goal marked, and your time per week.
+- Swipe between the profile's tabs: Overview, Badges, Friends and Ranking.
+- Exercises: tap I know it after answering to stop practicing a word you already know.
+- A calmer exercise screen: fewer buttons, and icons that line up.

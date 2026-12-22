@@ -1,12 +1,6 @@
-Plus de variété pour les débutants, une page Écouter plus simple, et des leçons quotidiennes que tu peux désactiver.
+Retrouve ton année d'apprentissage sur ton profil.
 
-- Les exercices pour débutants (A0) changent maintenant à mesure que tu apprends un mot : d'abord tu l'écoutes et choisis ce qu'il veut dire, puis tu le lis ou l'associes, et enfin tu tapes son sens.
-- Avec le son coupé, les débutants voient le mot écrit au lieu d'un exercice d'écoute.
-- Tu peux maintenant changer ton mot de passe dans les Réglages, avec ton mot de passe actuel.
-- Page Écouter : une carte Prochaine leçon montre ce qui vient ensuite, et Jours précédents t'amène à tes anciennes leçons. Les onglets Actuelle et Leçons passées ont disparu.
-- Les leçons quotidiennes s'activent ou se désactivent dans les Réglages. Quand elles sont désactivées, tu peux quand même créer une leçon ponctuelle, et les réactiver juste en dessous.
-- Quand tu modifies un réglage de leçon, Zeeguu te dit quand le changement s'applique, et tu peux régénérer la leçon du jour tout de suite.
-- Les messages s'affichent maintenant en bas de l'écran ; fais-en glisser un un peu sur le côté pour le fermer.
-- La barre d'une leçon terminée montre maintenant la fin au lieu de 0:00.
-- L'étiquette Nouveau ne fait plus sauter la page quand elle disparaît.
-- Corrections : la flèche retour depuis Leçons passées te ramène là où tu étais, et la première leçon après la configuration est plus fiable.
+- Ton profil affiche maintenant un calendrier d'activité : chaque jour où tu t'es exercé au cours de la dernière année, dans la couleur de ton avatar, avec les jours où tu as atteint ton objectif quotidien. En dessous, ton temps par semaine.
+- Il est plus facile de s'y retrouver dans le profil : les onglets sont en haut, et tu peux passer d'un glissement entre l'aperçu, les badges, les amis et le classement.
+- Exercices : après avoir répondu, touche "I know it" pour ne plus t'exercer sur un mot que tu connais déjà. "Not worth learning" se trouve maintenant derrière le drapeau, avec les autres raisons d'écarter un mot.
+- Un écran d'exercice plus calme : moins de boutons, et des icônes bien alignées.

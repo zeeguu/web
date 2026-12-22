@@ -1,12 +1,6 @@
-Mere variation for begyndere, en enklere Lyt-side, og daglige lektioner, du kan slå fra.
+Se dit læringsår på din profil.
 
-- Øvelserne for begyndere (A0) skifter nu, mens du lærer et ord: først lytter du og vælger, hvad det betyder, så læser eller matcher du det, og til sidst skriver du betydningen.
-- Med lyden slået fra får begyndere ordet på skrift i stedet for en lytteøvelse.
-- Du kan nu skifte adgangskode i Indstillinger med din nuværende adgangskode.
-- Lyt-siden: et Næste lektion-kort viser, hvad der kommer, og Tidligere dage fører dig til dine tidligere lektioner. Fanerne Aktuel og Tidligere lektioner er væk.
-- Daglige lektioner kan slås til og fra i Indstillinger. Når de er slået fra, kan du stadig lave en enkelt lektion og slå daglige lektioner til igen nedenunder den.
-- Når du ændrer en lektionsindstilling, fortæller Zeeguu, hvornår ændringen gælder, og du kan lave dagens lektion igen med det samme.
-- Beskeder vises nu nederst på skærmen; stryg en lidt til siden for at lukke den.
-- Bjælken på en færdig lektion viser nu slutningen i stedet for 0:00.
-- Ny-mærket får ikke længere siden til at hoppe, når det forsvinder.
-- Rettelser: tilbagepilen fra Tidligere lektioner fører dig tilbage, hvor du var, og den første lektion efter opsætningen er mere pålidelig.
+- Din profil viser nu en aktivitetskalender: hver dag, du har øvet dig det seneste år, i din avatars farve, med markering af de dage, hvor du nåede dit daglige mål. Under den ser du din tid pr. uge.
+- Det er lettere at finde rundt på profilen: fanerne er øverst, og du kan stryge mellem Overblik, Badges, Venner og Rangliste.
+- Øvelser: tryk på Jeg kan det, når du har svaret, for at holde op med at øve et ord, du allerede kan. Ikke værd at lære ligger nu bag flaget sammen med de andre grunde til at droppe et ord.
+- En roligere øvelsesskærm: færre knapper og ikoner, der står på linje.
