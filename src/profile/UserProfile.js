@@ -22,7 +22,6 @@ import { UnfriendConfirmModal } from "./UnfriendConfirmModal";
 import { LanguagesModal } from "./LanguagesModal";
 import AvatarPickerModal from "./AvatarPickerModal";
 import ProfileActivity from "./ProfileActivity";
-import { validatedAvatarCharacterColor } from "./avatarOptions";
 import { DEFAULT_PROFILE_TAB, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
 
 export default function UserProfile() {
@@ -180,7 +179,12 @@ export default function UserProfile() {
       key: PROFILE_TABS.FRIENDS,
       label: `Friends${isOwnProfile && hasFriendRequestNotification ? ` (${friendRequestCount})` : ""}`,
     },
-    ...(isOwnProfile ? [{ key: PROFILE_TABS.LEADERBOARDS, label: "Leaderboards" }] : []),
+    ...(isOwnProfile
+      ? [
+          { key: PROFILE_TABS.LEADERBOARDS, label: "Leaderboards" },
+          { key: PROFILE_TABS.ACTIVITY, label: strings.activity },
+        ]
+      : []),
   ].map((tab) => ({ ...tab, link: profileTabPath(friendUsername, tab.key) }));
 
   const renderTabContent = () => {
@@ -190,6 +194,10 @@ export default function UserProfile() {
 
     if (activeTab === PROFILE_TABS.FRIENDS) {
       return <Friends friendUsername={friendUsername} navigationHandler={handleUserProfileNavigation} />;
+    }
+
+    if (activeTab === PROFILE_TABS.ACTIVITY) {
+      return <ProfileActivity />;
     }
 
     if (activeTab === PROFILE_TABS.LEADERBOARDS) {
@@ -258,10 +266,6 @@ export default function UserProfile() {
               friendActionHandlers={friendActionHandlers}
               isPendingFriendAction={isPendingFriendAction}
             />
-
-            {isOwnProfile && (
-              <ProfileActivity color={validatedAvatarCharacterColor(profileData?.user_avatar?.character_color)} />
-            )}
 
             {(isOwnProfile || isFriendAccepted) && (
               <ProfileTabs tabs={tabs} activeTab={activeTab} onTabClick={handleTabClick}>

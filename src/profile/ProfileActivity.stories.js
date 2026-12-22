@@ -1,4 +1,5 @@
 import ProfileActivity from "./ProfileActivity";
+import { ProfileTabs } from "./ProfileTabs";
 import { APIContext } from "../contexts/APIContext";
 import { YEAR, storyGoalDays } from "../words/sessionHistory/activityStoryData";
 
@@ -29,5 +30,22 @@ export default {
 // A made-up year, scrolled to its end; narrower, less of it shows at once
 export const AYear = { parameters: { sessions: YEAR } };
 
-// Nothing yet: no card at all
+// Nothing yet: an empty year
 export const NoActivity = { parameters: { sessions: [] } };
+
+// As on your own profile: the last of four tabs
+export const InItsTab = {
+  parameters: { sessions: YEAR },
+  render: () => (
+    <ProfileTabs
+      tabs={["Badges", "Friends", "Leaderboards", "Activity"].map((label) => ({
+        key: label,
+        label,
+        link: "/profile",
+      }))}
+      activeTab="Activity"
+    >
+      <ProfileActivity />
+    </ProfileTabs>
+  ),
+};

@@ -10,7 +10,7 @@ function weekLabel(start) {
   return start.toLocaleDateString([], { day: "numeric", month: "short" });
 }
 
-// Time per week over the last weeks, split by kind of activity in the colours
+// Time per week over the last weeks, split by kind of activity in the colors
 // of the History bar under it. `weeks` as weeklyTotals returns them;
 // `children` (the day calendar) goes between the figures and the bars. Or
 // `children` is a function given the bars, to put them in the calendar's

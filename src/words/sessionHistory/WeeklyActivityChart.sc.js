@@ -5,9 +5,7 @@ import { COLUMN_GAP } from "./DailyActivityCalendar.sc";
 
 export const Chart = styled.section`
   width: 100%;
-  margin: 0.5em 0 2em;
-  padding-bottom: 1.5em;
-  border-bottom: 1px solid var(--border-color);
+  margin: 0.5em 0 0;
 `;
 
 // Twelve columns no wider than a day's square should be: on a wide screen
