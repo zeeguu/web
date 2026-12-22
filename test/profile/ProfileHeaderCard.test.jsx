@@ -85,5 +85,8 @@ describe("ProfileHeaderCard inline username editing", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Change username" })).toBeNull();
+    // the page has it above the tabs
+    expect(screen.queryByText("happy_leopard0")).toBeNull();
+    expect(screen.getByText("(Mircea)")).toBeTruthy();
   });
 });

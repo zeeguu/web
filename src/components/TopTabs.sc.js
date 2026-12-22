@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { darkGrey, zeeguuOrange } from "./colors";
+import { darkGrey, orange500, zeeguuOrange } from "./colors";
 
 const TopTabsWrapper = styled.div`
   position: sticky;
@@ -165,4 +165,23 @@ const TopTabs = styled.div`
   }
 `;
 
-export { TopTabs, TopTabsWrapper };
+// Beside the label's top corner, taking no width: a row that fits without it
+// fits with it.
+const TabDot = styled.span`
+  position: relative;
+  align-self: flex-start;
+  width: 0;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: ${orange500};
+  }
+`;
+
+export { TopTabs, TopTabsWrapper, TabDot };

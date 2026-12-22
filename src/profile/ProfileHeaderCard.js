@@ -153,7 +153,7 @@ export function ProfileHeaderCard({
                 </s.UsernameError>
               )}
             </s.UsernameEditForm>
-          ) : (
+          ) : isOwnProfile ? (
             <div className="username-row">
               <h2
                 className={isOwnProfile && onSaveUsername ? "username editable" : "username"}
@@ -167,7 +167,7 @@ export function ProfileHeaderCard({
                 </s.InlineEditButton>
               )}
             </div>
-          )}
+          ) : null /* a friend's is above the tabs */}
           {profileData?.name && <h2 className="display-name">({profileData.name})</h2>}
         </div>
 
@@ -194,7 +194,7 @@ export function ProfileHeaderCard({
           )}
         </div>
 
-        {/* your own is in the Activity tab */}
+        {/* your own is under your activity */}
         {!isOwnProfile && (
           <div className="meta">
             <span className="label">Member since:</span>

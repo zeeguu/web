@@ -6,7 +6,7 @@ import DailyActivityCalendar from "./DailyActivityCalendar";
 import useActivityCalendar from "./useActivityCalendar";
 import { dailyTotals, streakNote, weeklyTotals, withGoalDays } from "./weeklyActivity";
 
-// The day calendar and weekly chart of the profile's Activity tab, with their
+// The day calendar and weekly chart of the profile's Overview tab, with their
 // own data. A year, in squares of a readable size: the calendar and the bars
 // under it scroll sideways together, opened at this week. `empty` shows instead while there is no activity yet, and `children` after
 // it once there is.

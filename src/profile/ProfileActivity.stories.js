@@ -1,5 +1,4 @@
 import ProfileActivity from "./ProfileActivity";
-import { ProfileTabs } from "./ProfileTabs";
 import { APIContext } from "../contexts/APIContext";
 import { YEAR, storyGoalDays } from "../words/sessionHistory/activityStoryData";
 
@@ -32,20 +31,3 @@ export const AYear = { args: { memberSince: "2024-01-10T00:00:00.000Z" }, parame
 
 // Nothing yet: an empty year
 export const NoActivity = { args: { memberSince: "2026-12-20T00:00:00.000Z" }, parameters: { sessions: [] } };
-
-// As on your own profile: the first of four tabs
-export const InItsTab = {
-  parameters: { sessions: YEAR },
-  render: () => (
-    <ProfileTabs
-      tabs={["Activity", "Badges", "Friends", "Leaderboards"].map((label) => ({
-        key: label,
-        label,
-        link: "/profile",
-      }))}
-      activeTab="Activity"
-    >
-      <ProfileActivity memberSince="2024-01-10T00:00:00.000Z" />
-    </ProfileTabs>
-  ),
-};

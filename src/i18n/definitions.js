@@ -696,6 +696,9 @@ let strings = new LocalizedStrings(
 
       // Profile
       titleOwnProfile: "Your Profile",
+      profileOverview: "Overview",
+      profileBadges: "Badges",
+      profileRanking: "Ranking",
       titleUserProfilePostfix: "Profile",
       titleUserProfileDefault: "User's Profile",
 
@@ -1886,6 +1889,9 @@ let strings = new LocalizedStrings(
 
       // Profile
       titleOwnProfile: "Din profil",
+      profileOverview: "Overblik",
+      profileBadges: "Badges",
+      profileRanking: "Rangliste",
       titleUserProfilePostfix: "Profil",
       titleUserProfileDefault: "Brugers profil",
 
