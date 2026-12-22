@@ -28,24 +28,24 @@ export default {
 };
 
 // A made-up year, scrolled to its end; narrower, less of it shows at once
-export const AYear = { parameters: { sessions: YEAR } };
+export const AYear = { args: { memberSince: "2024-01-10T00:00:00.000Z" }, parameters: { sessions: YEAR } };
 
 // Nothing yet: an empty year
-export const NoActivity = { parameters: { sessions: [] } };
+export const NoActivity = { args: { memberSince: "2026-12-20T00:00:00.000Z" }, parameters: { sessions: [] } };
 
-// As on your own profile: the second of four tabs
+// As on your own profile: the first of four tabs
 export const InItsTab = {
   parameters: { sessions: YEAR },
   render: () => (
     <ProfileTabs
-      tabs={["Badges", "Activity", "Friends", "Leaderboards"].map((label) => ({
+      tabs={["Activity", "Badges", "Friends", "Leaderboards"].map((label) => ({
         key: label,
         label,
         link: "/profile",
       }))}
       activeTab="Activity"
     >
-      <ProfileActivity />
+      <ProfileActivity memberSince="2024-01-10T00:00:00.000Z" />
     </ProfileTabs>
   ),
 };

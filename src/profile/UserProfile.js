@@ -22,7 +22,7 @@ import { UnfriendConfirmModal } from "./UnfriendConfirmModal";
 import { LanguagesModal } from "./LanguagesModal";
 import AvatarPickerModal from "./AvatarPickerModal";
 import ProfileActivity from "./ProfileActivity";
-import { DEFAULT_PROFILE_TAB, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
+import { defaultProfileTab, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
 
 export default function UserProfile() {
   const api = useContext(APIContext);
@@ -35,8 +35,8 @@ export default function UserProfile() {
   const { hasFriendRequestNotification, friendRequestCount } = useContext(FriendRequestContext);
   const { hasBadgeNotification, totalNumberOfBadges, updateBadgeCounter } = useContext(BadgeCounterContext);
   const { friendUsername, profileTab } = useParams();
-  const activeTab = profileTab ?? DEFAULT_PROFILE_TAB;
   const [isOwnProfile, setIsOwnProfile] = useState(!friendUsername);
+  const activeTab = profileTab ?? defaultProfileTab(isOwnProfile, hasBadgeNotification);
   const [loadingProfileDetails, setLoadingProfileDetails] = useState(true);
   const [friendDetailsError, setFriendDetailsError] = useState(null);
   const [unfriendModalOpen, setUnfriendModalOpen] = useState(false);
@@ -171,11 +171,11 @@ export default function UserProfile() {
   };
 
   const tabs = [
+    ...(isOwnProfile ? [{ key: PROFILE_TABS.ACTIVITY, label: strings.activity }] : []),
     {
       key: PROFILE_TABS.BADGES,
       label: `Badges${isOwnProfile && hasBadgeNotification ? ` (${totalNumberOfBadges})` : ""}`,
     },
-    ...(isOwnProfile ? [{ key: PROFILE_TABS.ACTIVITY, label: strings.activity }] : []),
     {
       key: PROFILE_TABS.FRIENDS,
       label: `Friends${isOwnProfile && hasFriendRequestNotification ? ` (${friendRequestCount})` : ""}`,
@@ -193,7 +193,7 @@ export default function UserProfile() {
     }
 
     if (activeTab === PROFILE_TABS.ACTIVITY) {
-      return <ProfileActivity />;
+      return <ProfileActivity memberSince={profileData?.created_at} />;
     }
 
     if (activeTab === PROFILE_TABS.LEADERBOARDS) {

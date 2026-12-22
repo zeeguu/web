@@ -172,7 +172,6 @@ export function ProfileHeaderCard({
         </div>
 
         <div className="meta">
-          <span className="label">Active languages:</span>
           {visibleLanguages.length > 0 ? (
             <>
               {visibleLanguages.map((languageInfo, index) => (
@@ -195,10 +194,13 @@ export function ProfileHeaderCard({
           )}
         </div>
 
-        <div className="meta">
-          <span className="label">Member since:</span>
-          {formatDate(profileData?.created_at)}
-        </div>
+        {/* your own is in the Activity tab */}
+        {!isOwnProfile && (
+          <div className="meta">
+            <span className="label">Member since:</span>
+            {formatDate(profileData?.created_at)}
+          </div>
+        )}
 
         {!isOwnProfile && isFriendAccepted && (
           <>
