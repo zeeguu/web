@@ -19,6 +19,7 @@ import Leaderboards from "../leaderboards/Leaderboards";
 import useFriendActions from "../hooks/useFriendActions";
 import { ProfileHeaderCard } from "./ProfileHeaderCard";
 import { ProfileTabs } from "./ProfileTabs";
+import SwipeableTabContent from "./SwipeableTabContent";
 import { UnfriendConfirmModal } from "./UnfriendConfirmModal";
 import { LanguagesModal } from "./LanguagesModal";
 import AvatarPickerModal from "./AvatarPickerModal";
@@ -293,7 +294,11 @@ export default function UserProfile() {
           <>
             {hasTabs && <ProfileTabs tabs={tabs} activeTab={activeTab} />}
 
-            {renderTabContent()}
+            {isOwnProfile ? (
+              <SwipeableTabContent tabPaths={tabs.map((tab) => tab.link)}>{renderTabContent()}</SwipeableTabContent>
+            ) : (
+              renderTabContent()
+            )}
 
             <UnfriendConfirmModal
               open={unfriendModalOpen}
