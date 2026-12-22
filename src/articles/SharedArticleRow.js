@@ -11,6 +11,7 @@ import { articleSourceLabel, aiProvenanceLabel } from "../utils/misc/articleHelp
 import ArticleThumbnail from "./ArticleThumbnail";
 import * as s from "./SavedArticleRow.sc";
 import { Row, Title, UnreadDot } from "./SharedArticleRow.sc";
+import { userProfilePath } from "../profile/profileTabRoutes";
 
 // A "Shared with you" row. Reuses the saved-article row styling so shares look
 // native to the reading area, but with share-specific meta (who shared it, the
@@ -63,7 +64,7 @@ export default function SharedArticleRow({ share }) {
   function handleOpenProfile(e) {
     e.preventDefault();
     e.stopPropagation();
-    history.push(`/profile/${encodeURIComponent(share.from_user_username)}`);
+    history.push(userProfilePath(share.from_user_username));
   }
 
   function handleProfileKeyDown(e) {

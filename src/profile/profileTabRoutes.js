@@ -1,12 +1,11 @@
-// Each profile tab is a route of its own, so that opening a friend's profile
-// from the Friends tab and coming back lands you on Friends again, instead of
-// resetting to Overview. A friend's default tab carries no slug: /profile/ana
-// is Overview. Your own tabs all carry one, as bare /profile opens on one of two
-// (defaultProfileTab) and goes on to that one's path.
+// Your own profile is /profile, someone else's /user/ana: apart, so that no
+// username can be mistaken for one of your tabs.
 //
-// The slugs are reserved words in the /profile/:friendUsername space: they are
-// matched before the username route, so a user called "friends" would not be
-// reachable at /profile/friends.
+// Each tab is a route of its own, so that opening a friend's profile from the
+// Friends tab and coming back lands you on Friends again, instead of resetting
+// to Overview. Someone else's Overview carries no slug: it is /user/ana. Your
+// own tabs all carry one, as bare /profile opens on one of two
+// (defaultProfileTab) and goes on to that one's path.
 export const PROFILE_TABS = {
   OVERVIEW: "overview",
   BADGES: "badges",
@@ -21,16 +20,20 @@ export function defaultProfileTab(isOwnProfile, hasNewBadges) {
 }
 
 const OWN_PROFILE_TABS = [PROFILE_TABS.OVERVIEW, PROFILE_TABS.BADGES, PROFILE_TABS.FRIENDS, PROFILE_TABS.LEADERBOARDS];
-const FRIEND_PROFILE_TABS = [PROFILE_TABS.OVERVIEW, PROFILE_TABS.BADGES, PROFILE_TABS.FRIENDS];
+const USER_PROFILE_TABS = [PROFILE_TABS.OVERVIEW, PROFILE_TABS.BADGES, PROFILE_TABS.FRIENDS];
 
 // path-to-regexp alternatives, e.g. ":profileTab(overview|badges)"
 const tabParam = (tabs) => `:profileTab(${tabs.join("|")})`;
 
 export const OWN_PROFILE_TAB_PATH = `/profile/${tabParam(OWN_PROFILE_TABS)}`;
-export const FRIEND_PROFILE_TAB_PATH = `/profile/:friendUsername/${tabParam(FRIEND_PROFILE_TABS)}`;
+export const USER_PROFILE_TAB_PATH = `/user/:friendUsername/${tabParam(USER_PROFILE_TABS)}`;
+
+export function userProfilePath(username) {
+  return `/user/${encodeURIComponent(username)}`;
+}
 
 export function profileTabPath(friendUsername, tab) {
   if (!friendUsername) return `/profile/${tab}`;
-  const profilePath = `/profile/${encodeURIComponent(friendUsername)}`;
+  const profilePath = userProfilePath(friendUsername);
   return tab === PROFILE_TABS.OVERVIEW ? profilePath : `${profilePath}/${tab}`;
 }
