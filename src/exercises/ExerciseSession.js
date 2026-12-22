@@ -10,6 +10,7 @@ import OutOfWordsMessage from "./OutOfWordsMessage";
 import SessionStorage from "../assorted/SessionStorage";
 import { CORRECT, SOLUTION, WRONG } from "./ExerciseConstants";
 import { EXERCISE_TYPES, canLearnWithThisExercise } from "./ExerciseTypeConstants";
+import { toast } from "react-toastify";
 import LocalStorage from "../assorted/LocalStorage";
 import { pushDrillVocab } from "../assorted/drillCache";
 import {
@@ -743,6 +744,15 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
           }
         }}
         onSkip={moveToNextExercise}
+        // Dropping one word makes no sense in Match, where several are practiced at once
+        onNotWorthLearning={
+          selectedExerciseBookmark && currentExerciseType !== EXERCISE_TYPES.match
+            ? () => {
+                onWordRemovedFromExercises("not_worth_learning", selectedExerciseBookmark.user_word_id);
+                toast.success(`"${selectedExerciseBookmark.from}" won't come up in practice again`);
+              }
+            : undefined
+        }
         bookmarkId={selectedExerciseBookmark?.id || currentBookmarksToStudy?.[0]?.id}
         exerciseSource={getExerciseTypeName(currentExerciseType)}
         isExerciseOver={isExerciseOver}

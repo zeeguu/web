@@ -693,7 +693,7 @@ let PrimaryExerciseButton = styled.button`
   }
 `;
 
-// After answering: Explain / Remove / Share as small pills, right under the
+// After answering: Explain / I know it / Share as small pills, right under the
 // exercise, since they act on the word; far from Next, so a thumb going for
 // Next does not hit them.
 let WordActions = styled.div`

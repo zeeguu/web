@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import strings from "../../i18n/definitions";
 import * as s from "./Exercise.sc";
 import { toast } from "react-toastify";
@@ -10,10 +9,9 @@ import SessionStorage from "../../assorted/SessionStorage";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import FlagIcon from "@mui/icons-material/Flag";
 import IosShareIcon from "@mui/icons-material/IosShare";
-import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import Tag from "../../pages/_pages_shared/Tag.sc";
 import ExplainWordButton from "./ExplainWordButton";
-import ChoiceModal from "../../components/modal_shared/ChoiceModal";
 
 // The ways out of an exercise before answering it.
 export function EscapeLinks({ onShowSolution, exerciseType, disableAudio, setIsExerciseOver }) {
@@ -43,24 +41,20 @@ export default function SolutionFeedbackLinks({
   isReported,
   // BottomInput shows Show solution and No audio now itself, under the input.
   linksUnderInput = false,
-  // This answer completed the word: no Explain / Remove for a word that is
+  // This answer completed the word: no Explain / I know it for a word that is
   // done, only Next.
   wordLearned = false,
 }) {
   const { isMobile } = useScreenWidth();
   const isSoftKeyboardOpen = useSoftKeyboardOpen();
 
-  const [askingWhyRemove, setAskingWhyRemove] = useState(false);
-
-  // A question left open on one word must not carry over to the next
-  useEffect(() => setAskingWhyRemove(false), [exerciseBookmark?.user_word_id]);
-
-  // "i_know_this" records the word as known; anything else as skipped
-  function removeFromPractice(reason) {
-    setAskingWhyRemove(false);
+  // Knowing a word is good news, so it is one tap that says so. The other
+  // reasons to drop a word (a wrong translation, not worth learning) are
+  // something wrong with it, and live behind the flag.
+  function markAsKnown() {
     if (onWordRemovedFromExercises && exerciseBookmark) {
-      onWordRemovedFromExercises(reason, exerciseBookmark.user_word_id);
-      toast.success(`"${exerciseBookmark.from}" removed from practice`);
+      onWordRemovedFromExercises("i_know_this", exerciseBookmark.user_word_id);
+      toast.success(`Nice! "${exerciseBookmark.from}" is now a word you know`);
     }
   }
 
@@ -108,32 +102,14 @@ export default function SolutionFeedbackLinks({
   // corner icons stay, as the gear across from them does: they take no room.
   if (isSoftKeyboardOpen && !isExerciseOver) return cornerIcons || null;
 
-  // Asked in a dialog: swapping the links row for the answers moved the
-  // footer around under the learner's thumb.
-  const whyRemoveDialog = askingWhyRemove && exerciseBookmark && (
-    <ChoiceModal
-      title={`${strings.removeFromPractice}: "${exerciseBookmark.from}"`}
-      message={strings.whyRemoveFromPractice}
-      primaryLabel={strings.iAlreadyKnowIt}
-      secondaryLabel={strings.notWorthLearning}
-      onPrimary={() => removeFromPractice("i_know_this")}
-      onSecondary={() => removeFromPractice("not_worth_learning")}
-      moreOptions={[
-        { label: strings.translationIsWrong, onClick: () => removeFromPractice("bad_translation") },
-        { label: strings.other, onClick: () => removeFromPractice("other") },
-      ]}
-      onCancel={() => setAskingWhyRemove(false)}
-    />
-  );
-
   const afterExerciseRow = (
     <s.WordActions>
       {exerciseType !== EXERCISE_TYPES.match && <ExplainWordButton bookmark={exerciseBookmark} />}
-      {/* Hide "Remove" only for Match, where multiple words are practiced at once */}
+      {/* Not for Match, where several words are practiced at once */}
       {exerciseType !== EXERCISE_TYPES.match && (
-        <Tag className="small" onClick={() => setAskingWhyRemove(true)}>
-          <RemoveCircleOutlineIcon fontSize="inherit" />
-          {strings.remove}
+        <Tag className="small" onClick={markAsKnown}>
+          <CheckCircleOutlineIcon fontSize="inherit" />
+          {strings.iKnowIt}
         </Tag>
       )}
     </s.WordActions>
@@ -159,7 +135,6 @@ export default function SolutionFeedbackLinks({
       )}
 
       {isExerciseOver && !wordLearned && afterExerciseRow}
-      {isExerciseOver && whyRemoveDialog}
     </>
   );
 }
