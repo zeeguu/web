@@ -25,10 +25,13 @@ const CHIP_DEFS = {
   context_confusing: { reason: "context_confusing", label: "Confusing context" },
   context_wrong: { reason: "context_wrong", label: "Context wrong" },
   wrong_translation: { reason: "wrong_translation", label: "Wrong translation" },
+  // Not a report: nothing is wrong with the exercise, the word just isn't
+  // worth the learner's time. Handled by onNotWorthLearning, not the API.
+  not_worth_learning: { reason: "not_worth_learning", label: "Not worth learning" },
   other: { reason: "other", label: "Something else…" },
 };
 
-function chipsFor({ isExerciseOver }) {
+function chipsFor({ isExerciseOver, canSkipWord }) {
   // Audio-broken applies to every exercise — auto-pronounce-on-reveal
   // plays the solution out loud in non-audio exercises too, so audio
   // issues can be reported anywhere.
@@ -37,6 +40,7 @@ function chipsFor({ isExerciseOver }) {
   chips.push(CHIP_DEFS.wrong_highlighting);
   chips.push(isExerciseOver ? CHIP_DEFS.context_wrong : CHIP_DEFS.context_confusing);
   if (isExerciseOver) chips.push(CHIP_DEFS.wrong_translation);
+  if (canSkipWord) chips.push(CHIP_DEFS.not_worth_learning);
   chips.push(CHIP_DEFS.other);
   return chips;
 }
@@ -49,16 +53,20 @@ export default function ReportExerciseDialog({
   exerciseSource,
   isExerciseOver,
   contextUsed,
+  onNotWorthLearning,
 }) {
   const api = useContext(APIContext);
   const [selectedReason, setSelectedReason] = useState(null);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const chips = chipsFor({ isExerciseOver });
+  const chips = chipsFor({ isExerciseOver, canSkipWord: Boolean(onNotWorthLearning) });
 
   function handleChipClick(reason) {
-    if (reason === "other") {
+    if (reason === "not_worth_learning") {
+      handleClose();
+      onNotWorthLearning();
+    } else if (reason === "other") {
       setSelectedReason("other");
     } else {
       submitReport(reason, null);
