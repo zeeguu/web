@@ -74,8 +74,6 @@
   "src/components/TopNav/TopBar.js",
   "src/components/TopNav/TopNav.js",
   "src/components/TopNav/TopNavOption.js",
-  "src/components/TopTab.js",
-  "src/components/TopTabs.js",
   "src/components/TruncatedSummary.js",
   "src/components/UiLanguageSettings.js",
   "src/components/UndoToast.js",

@@ -105,8 +105,9 @@ function localDateKey(date) {
 // The weeks of dailyTotals with each day's `goal` from /goal_days: { minutes }
 // when the day reached the goal (minutes null when only a streak tells, so
 // the goal of that day is not known), null when it did not or nothing tells.
-// `goalUnknown`: a day not listed from before the records (known_from), so
-// whether it reached the goal nobody knows.
+// `goalUnknown`: nobody knows whether the day reached the goal: it is from
+// before the records (known_from) and not in a streak, or there are no goal
+// days at all (null: not loaded, or failed).
 export function withGoalDays(weeks, goalDays) {
   const reached = new Map((goalDays?.days || []).map((day) => [day.date, day.goal_minutes]));
   const knownFrom = goalDays?.known_from;
@@ -114,7 +115,8 @@ export function withGoalDays(weeks, goalDays) {
     week.map((day) => {
       const key = localDateKey(day.date);
       const goal = reached.has(key) ? { minutes: reached.get(key) } : null;
-      return { ...day, goal, goalUnknown: !goal && !!knownFrom && key < knownFrom };
+      const goalUnknown = !goal && (!goalDays || (!!knownFrom && key < knownFrom));
+      return { ...day, goal, goalUnknown };
     }),
   );
 }
@@ -147,4 +149,10 @@ export function monthLabels(weeks, minColumns = 3) {
     labels.push({ week: index, name: first.date.toLocaleDateString([], { month: "short" }) });
   });
   return labels;
+}
+
+// The calendar's colour as a custom property for its Frame, which makes the
+// shades from it (DailyActivityCalendar.sc); none keeps index.css's greens.
+export function calendarShades(color) {
+  return color ? { "--calendar-own": color } : {};
 }

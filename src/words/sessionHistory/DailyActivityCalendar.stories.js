@@ -1,5 +1,6 @@
 import DailyActivityCalendar from "./DailyActivityCalendar";
 import { dailyTotals, streakNote, withGoalDays } from "./weeklyActivity";
+import { AVATAR_PALETTES } from "../../profile/avatarOptions";
 import { NEW_LEARNER, REGULAR, STORY_NOW, YEAR, storyGoalDays } from "./activityStoryData";
 
 export default {
@@ -38,3 +39,13 @@ export const ScrollingYear = {
 export const RecordsFromNovember = {
   args: calendar(YEAR, 52, { months: true, cell: "1.1rem" }, "2026-11-25"),
 };
+
+// In the learner's own colour, their avatar's: one story per palette
+const byId = Object.fromEntries(AVATAR_PALETTES.map((p) => [p.id, p.characterColor]));
+const inColor = (id) => ({ args: calendar(YEAR, 26, { months: true, cell: "1.1rem", color: byId[id] }, "2026-11-25") });
+export const Amber = inColor("amber");
+export const Rose = inColor("rose");
+export const Plum = inColor("plum");
+export const Cobalt = inColor("cobalt");
+export const Teal = inColor("teal");
+export const Slate = inColor("slate");

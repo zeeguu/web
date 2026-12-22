@@ -13,7 +13,8 @@ import * as s from "./UserProfile.sc";
 import { BadgeCounterContext } from "../contexts/BadgeCounterContext";
 import LoadingAnimation from "../components/LoadingAnimation";
 import CardPage from "../pages/_pages_shared/CardPage";
-import SettingsPageHeader from "../pages/Settings/SharedComponents/SettingsPageHeader";
+import PageTitle from "../pages/_pages_shared/PageTitle.sc";
+import BackArrow from "../pages/Settings/SharedComponents/BackArrow";
 import Leaderboards from "../leaderboards/Leaderboards";
 import useFriendActions from "../hooks/useFriendActions";
 import { ProfileHeaderCard } from "./ProfileHeaderCard";
@@ -22,7 +23,7 @@ import { UnfriendConfirmModal } from "./UnfriendConfirmModal";
 import { LanguagesModal } from "./LanguagesModal";
 import AvatarPickerModal from "./AvatarPickerModal";
 import ProfileActivity from "./ProfileActivity";
-import { DEFAULT_PROFILE_TAB, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
+import { defaultProfileTab, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
 
 export default function UserProfile() {
   const api = useContext(APIContext);
@@ -32,11 +33,12 @@ export default function UserProfile() {
   const [activeLanguages, setActiveLanguages] = useState([]);
   const [languagesModalOpen, setLanguagesModalOpen] = useState(false);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
-  const { hasFriendRequestNotification, friendRequestCount } = useContext(FriendRequestContext);
-  const { hasBadgeNotification, totalNumberOfBadges, updateBadgeCounter } = useContext(BadgeCounterContext);
+  const { hasFriendRequestNotification } = useContext(FriendRequestContext);
+  const { hasBadgeNotification } = useContext(BadgeCounterContext);
   const { friendUsername, profileTab } = useParams();
-  const activeTab = profileTab ?? DEFAULT_PROFILE_TAB;
   const [isOwnProfile, setIsOwnProfile] = useState(!friendUsername);
+  const isBareOwnProfile = !friendUsername && !profileTab;
+  const activeTab = profileTab ?? defaultProfileTab(false);
   const [loadingProfileDetails, setLoadingProfileDetails] = useState(true);
   const [friendDetailsError, setFriendDetailsError] = useState(null);
   const [unfriendModalOpen, setUnfriendModalOpen] = useState(false);
@@ -52,6 +54,24 @@ export default function UserProfile() {
     // userDetails updates happens in the effect below without unmounting the card.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, friendUsername]);
+
+  // Bare /profile: ask once whether new badges wait, then go to the tab that
+  // decides, so it cannot change under the reader (the shared count is from
+  // the page before, and changes again as the badges get seen).
+  useEffect(() => {
+    if (!isBareOwnProfile) return;
+    let left = false;
+    const goToTab = (hasNewBadges) => {
+      if (!left) history.replace(profileTabPath(undefined, defaultProfileTab(true, hasNewBadges)));
+    };
+    api.getUnseenBadgeCount(
+      (count) => goToTab(count >= 1),
+      () => goToTab(false),
+    );
+    return () => {
+      left = true;
+    };
+  }, [api, history, isBareOwnProfile]);
 
   useEffect(() => {
     if (!friendUsername && userDetails) {
@@ -170,32 +190,58 @@ export default function UserProfile() {
     onReject: handleRejectFriendRequest,
   };
 
+  const isLoading = loadingProfileDetails || isBareOwnProfile;
+
+  // Someone who isn't a friend (yet) has no tabs, only the Overview card.
+  const hasTabs = isOwnProfile || isFriendAccepted;
+
   const tabs = [
-    {
-      key: PROFILE_TABS.BADGES,
-      label: `Badges${isOwnProfile && hasBadgeNotification ? ` (${totalNumberOfBadges})` : ""}`,
-    },
-    {
-      key: PROFILE_TABS.FRIENDS,
-      label: `Friends${isOwnProfile && hasFriendRequestNotification ? ` (${friendRequestCount})` : ""}`,
-    },
-    ...(isOwnProfile ? [{ key: PROFILE_TABS.LEADERBOARDS, label: "Leaderboards" }] : []),
+    { key: PROFILE_TABS.OVERVIEW, label: strings.profileOverview },
+    { key: PROFILE_TABS.BADGES, label: strings.profileBadges, hasNews: isOwnProfile && hasBadgeNotification },
+    { key: PROFILE_TABS.FRIENDS, label: strings.friends, hasNews: isOwnProfile && hasFriendRequestNotification },
+    ...(isOwnProfile ? [{ key: PROFILE_TABS.LEADERBOARDS, label: strings.profileRanking }] : []),
   ].map((tab) => ({ ...tab, link: profileTabPath(friendUsername, tab.key) }));
 
   const renderTabContent = () => {
-    if (activeTab === PROFILE_TABS.BADGES) {
+    if (hasTabs && activeTab === PROFILE_TABS.BADGES) {
       return <Badges username={friendUsername} />;
     }
 
-    if (activeTab === PROFILE_TABS.FRIENDS) {
-      return <Friends friendUsername={friendUsername} navigationHandler={handleUserProfileNavigation} />;
+    if (hasTabs && activeTab === PROFILE_TABS.FRIENDS) {
+      return (
+        <s.TabCard>
+          <Friends friendUsername={friendUsername} navigationHandler={handleUserProfileNavigation} />
+        </s.TabCard>
+      );
     }
 
-    if (activeTab === PROFILE_TABS.LEADERBOARDS) {
-      return <Leaderboards navigationHandler={handleUserProfileNavigation} isStudent={profileData?.is_student} />;
+    if (hasTabs && activeTab === PROFILE_TABS.LEADERBOARDS) {
+      return (
+        <s.TabCard>
+          <Leaderboards navigationHandler={handleUserProfileNavigation} isStudent={profileData?.is_student} />
+        </s.TabCard>
+      );
     }
 
-    return null;
+    return (
+      <>
+        <ProfileHeaderCard
+          isOwnProfile={isOwnProfile}
+          profileData={profileData}
+          activeLanguages={activeLanguages}
+          onOpenLanguagesModal={() => setLanguagesModalOpen(true)}
+          onEditAvatar={() => setAvatarPickerOpen(true)}
+          onSaveUsername={handleSaveUsername}
+          friendActionHandlers={friendActionHandlers}
+          isPendingFriendAction={isPendingFriendAction}
+        />
+        {isOwnProfile && (
+          <s.TabCard>
+            <ProfileActivity memberSince={profileData?.created_at} />
+          </s.TabCard>
+        )}
+      </>
+    );
   };
 
   const handleSaveUsername = (newUsername, onSuccess, onError) => {
@@ -218,26 +264,24 @@ export default function UserProfile() {
     );
   };
 
-  // The tabs navigate on their own; opening any of them counts as having seen
-  // the new badges.
-  const handleTabClick = () => {
-    if (isOwnProfile && hasBadgeNotification) {
-      updateBadgeCounter();
-    }
-  };
-
   return (
-    // Settings' page frame and header, so moving between the two keeps the
-    // back arrow (tap or swipe right) in the same place. Opened directly there
-    // is no history, so back falls back to the feed.
+    // Settings' page frame. Your own profile starts with its tabs, as Words
+    // does: it is reached from anywhere, and the menu is always there. A
+    // friend's is reached from a list you want back to, so it has a back arrow
+    // (tap or swipe right); opened directly there is no history, so back falls
+    // back to the feed.
     <CardPage layoutVariant={"card-under-menu"} isTransparent reducedPadding>
       <s.ProfileWrapper>
-        <SettingsPageHeader
-          title={isOwnProfile ? strings.titleOwnProfile : profileData?.username || "Profile"}
-          func={() => (history.length > 1 ? history.goBack() : history.push("/articles"))}
-        />
+        {friendUsername && (
+          <s.FriendNameRow>
+            <s.BackArrowSlot>
+              <BackArrow func={() => (history.length > 1 ? history.goBack() : history.push("/articles"))} />
+            </s.BackArrowSlot>
+            <PageTitle>{profileData?.username || friendUsername}</PageTitle>
+          </s.FriendNameRow>
+        )}
 
-        {loadingProfileDetails && (
+        {isLoading && (
           <LoadingAnimation delay={0}>
             <p>Loading {!isOwnProfile ? "friend" : ""} profile...</p>
           </LoadingAnimation>
@@ -245,26 +289,11 @@ export default function UserProfile() {
 
         {!isOwnProfile && friendDetailsError && <s.ErrorText>{friendDetailsError}</s.ErrorText>}
 
-        {!loadingProfileDetails && !friendDetailsError && (
+        {!isLoading && !friendDetailsError && (
           <>
-            <ProfileHeaderCard
-              isOwnProfile={isOwnProfile}
-              profileData={profileData}
-              activeLanguages={activeLanguages}
-              onOpenLanguagesModal={() => setLanguagesModalOpen(true)}
-              onEditAvatar={() => setAvatarPickerOpen(true)}
-              onSaveUsername={handleSaveUsername}
-              friendActionHandlers={friendActionHandlers}
-              isPendingFriendAction={isPendingFriendAction}
-            />
+            {hasTabs && <ProfileTabs tabs={tabs} activeTab={activeTab} />}
 
-            {isOwnProfile && <ProfileActivity />}
-
-            {(isOwnProfile || isFriendAccepted) && (
-              <ProfileTabs tabs={tabs} activeTab={activeTab} onTabClick={handleTabClick}>
-                {renderTabContent()}
-              </ProfileTabs>
-            )}
+            {renderTabContent()}
 
             <UnfriendConfirmModal
               open={unfriendModalOpen}

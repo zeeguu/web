@@ -153,7 +153,7 @@ export function ProfileHeaderCard({
                 </s.UsernameError>
               )}
             </s.UsernameEditForm>
-          ) : (
+          ) : isOwnProfile ? (
             <div className="username-row">
               <h2
                 className={isOwnProfile && onSaveUsername ? "username editable" : "username"}
@@ -167,12 +167,11 @@ export function ProfileHeaderCard({
                 </s.InlineEditButton>
               )}
             </div>
-          )}
+          ) : null /* a friend's is above the tabs */}
           {profileData?.name && <h2 className="display-name">({profileData.name})</h2>}
         </div>
 
         <div className="meta">
-          <span className="label">Active languages:</span>
           {visibleLanguages.length > 0 ? (
             <>
               {visibleLanguages.map((languageInfo, index) => (
@@ -195,10 +194,13 @@ export function ProfileHeaderCard({
           )}
         </div>
 
-        <div className="meta">
-          <span className="label">Member since:</span>
-          {formatDate(profileData?.created_at)}
-        </div>
+        {/* your own is under your activity */}
+        {!isOwnProfile && (
+          <div className="meta">
+            <span className="label">Member since:</span>
+            {formatDate(profileData?.created_at)}
+          </div>
+        )}
 
         {!isOwnProfile && isFriendAccepted && (
           <>

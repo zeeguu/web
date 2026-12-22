@@ -5,14 +5,17 @@ export default {
   component: ProfileTabs,
 };
 
-export const Default = {
-  args: {
-    tabs: [
-      { key: "profile", label: "Profile" },
-      { key: "settings", label: "Settings" },
-    ],
-    activeTab: "profile",
-    onTabChange: () => {},
-    children: <div>Profile content</div>,
-  },
+const OWN = ["Overview", "Badges", "Friends", "Ranking"].map((label) => ({
+  key: label,
+  label,
+  link: `/profile/${label.toLowerCase()}`,
+}));
+
+export const YourOwn = { args: { tabs: OWN, activeTab: "Overview" } };
+
+// New badges and a friend request waiting
+export const WithNews = {
+  args: { tabs: OWN.map((tab) => ({ ...tab, hasNews: ["Badges", "Friends"].includes(tab.key) })), activeTab: "Overview" },
 };
+
+export const AFriends = { args: { tabs: OWN.slice(0, 3), activeTab: "Badges" } };

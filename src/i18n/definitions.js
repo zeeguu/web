@@ -31,6 +31,12 @@ let strings = new LocalizedStrings(
       evergreenEmpty: "Nothing here yet. Search for something and keep it as a keyword, or pick more topics in the news feed.",
       evergreenRemoveKeyword: "Remove",
       showMore: "Show more",
+      seeDetailedHistory: "See detailed history",
+      memberSince: "Member since",
+      noActivityYet: "Nothing here yet. Read, practice or listen, and your days fill in here.",
+      noActivityThisYear: "Nothing in the last year. Read, practice or listen, and your days fill in here.",
+      loadingActivity: "Loading your activity...",
+      couldNotLoadActivity: "Could not load your activity.",
       showLess: "Show less",
       text: "Text",
       save: "Save",
@@ -693,6 +699,9 @@ let strings = new LocalizedStrings(
 
       // Profile
       titleOwnProfile: "Your Profile",
+      profileOverview: "Overview",
+      profileBadges: "Badges",
+      profileRanking: "Ranking",
       titleUserProfilePostfix: "Profile",
       titleUserProfileDefault: "User's Profile",
 
@@ -1102,6 +1111,12 @@ let strings = new LocalizedStrings(
       evergreenEmpty: "Intet her endnu. Søg efter noget og behold det som nøgleord, eller vælg flere emner under nyheder.",
       evergreenRemoveKeyword: "Fjern",
       showMore: "Vis mere",
+      seeDetailedHistory: "Se detaljeret historik",
+      memberSince: "Medlem siden",
+      noActivityYet: "Intet her endnu. Læs, øv eller lyt, så fyldes dine dage ud her.",
+      noActivityThisYear: "Intet det seneste år. Læs, øv eller lyt, så fyldes dine dage ud her.",
+      loadingActivity: "Indlæser din aktivitet...",
+      couldNotLoadActivity: "Kunne ikke indlæse din aktivitet.",
       showLess: "Vis mindre",
       text: "tekst",
       save: "Gem",
@@ -1880,6 +1895,9 @@ let strings = new LocalizedStrings(
 
       // Profile
       titleOwnProfile: "Din profil",
+      profileOverview: "Overblik",
+      profileBadges: "Badges",
+      profileRanking: "Rangliste",
       titleUserProfilePostfix: "Profil",
       titleUserProfileDefault: "Brugers profil",
 

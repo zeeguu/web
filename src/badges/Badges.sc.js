@@ -4,12 +4,12 @@ import { orange500, zeeguuOrange } from "../components/colors";
 export const BadgeContainer = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 2.5rem;
-  padding: 2rem;
+  gap: 1.5rem;
 
+  /* two across a phone */
   @media (max-width: 768px) {
-    gap: 1rem;
-    padding: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.75rem;
   }
 
   .card-bottom {
@@ -62,8 +62,8 @@ export const IconContainer = styled.div`
   margin: 0 auto 0.5rem auto;
 
   @media (max-width: 768px) {
-    width: 120px;
-    height: 120px;
+    width: 100px;
+    height: 100px;
   }
 `;
 

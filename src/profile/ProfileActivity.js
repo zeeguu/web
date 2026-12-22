@@ -1,28 +1,23 @@
-import DailyActivityCalendar from "../words/sessionHistory/DailyActivityCalendar";
-import useActivityCalendar from "../words/sessionHistory/useActivityCalendar";
-import { dailyTotals, streakNote, withGoalDays } from "../words/sessionHistory/weeklyActivity";
+import ActivityOverview from "../words/sessionHistory/ActivityOverview";
+import strings from "../i18n/definitions";
 import * as s from "./ProfileActivity.sc";
 
-// A year of days on your own profile, in squares as large as the page's
-// text: the calendar scrolls sideways, opened at today, rather than shrink
-// them to fit a year into a phone.
-const WEEKS = 52;
-const CELL = "1.1rem";
-
-export default function ProfileActivity() {
-  const activity = useActivityCalendar(WEEKS);
-  if (!activity) return null;
-  const { sessions, now, goalDays } = activity;
-  if (!sessions.length && !goalDays?.max_streak) return null;
+// Your activity, on the Overview tab of your own profile: the year of days
+// with the weekly bars under it. Under it, since when you have been at it
+// (`memberSince`, the account's creation date), and a way to the sessions
+// themselves on My Activity.
+export default function ProfileActivity({ memberSince }) {
+  const since = memberSince && (
+    <s.MemberSince>
+      {strings.memberSince} {new Date(memberSince).toLocaleDateString([], { month: "long", year: "numeric" })}
+    </s.MemberSince>
+  );
   return (
-    <s.ActivityCard aria-label="Your activity">
-      <DailyActivityCalendar
-        weeks={withGoalDays(dailyTotals(sessions, now, WEEKS), goalDays)}
-        today={now}
-        months
-        cell={CELL}
-        streak={streakNote(goalDays)}
-      />
-    </s.ActivityCard>
+    <ActivityOverview>
+      <s.Footer>
+        {since}
+        <s.HistoryLink to="/activity-history">{strings.seeDetailedHistory} ›</s.HistoryLink>
+      </s.Footer>
+    </ActivityOverview>
   );
 }

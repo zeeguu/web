@@ -10,6 +10,29 @@ export const ProfileWrapper = styled.div`
   width: 100%;
 `;
 
+// A friend's profile: the way back and whose it is, above the tabs
+export const FriendNameRow = styled.div`
+  position: relative;
+  padding: 0 2rem;
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+`;
+
+export const BackArrowSlot = styled.div`
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+`;
+
+export const TabCard = styled.div`
+  background: var(--card-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px var(--shadow-color);
+  padding: 1rem;
+`;
+
 export const LanguageOverflowBubble = styled.button`
   box-sizing: content-box;
   width: ${({ $size }) => $size ?? "1.75rem"};

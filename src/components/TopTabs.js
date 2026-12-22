@@ -52,6 +52,8 @@ export default function TopTabs({
                 action={tab.action}
                 isActive={tab.isActive}
                 onClick={tab.onClick}
+                replace={tab.replace}
+                hasDot={tab.hasDot}
               />
               {/* Separators only make sense between text labels — never around
                   icon tabs (whose `text` is a JSX element, not a string). */}

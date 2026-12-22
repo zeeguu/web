@@ -6,7 +6,6 @@ import { setTitle } from "../assorted/setTitle";
 import { APIContext } from "../contexts/APIContext";
 import EditBookmarkModal from "./EditBookmarkModal";
 import ActivitySummary from "./sessionHistory/ActivitySummary";
-import ActivityOverview from "./sessionHistory/ActivityOverview";
 import SessionTimeline from "./sessionHistory/SessionTimeline";
 import PeriodPicker from "./sessionHistory/PeriodPicker";
 import { periodRange, periodLabel } from "./sessionHistory/periodRange";
@@ -172,8 +171,6 @@ export default function SessionHistory() {
 
   return (
     <>
-      <ActivityOverview />
-
       <PeriodPicker
         period={period}
         custom={custom}
