@@ -2,7 +2,7 @@
 // from the Friends tab and coming back lands you on Friends again, instead of
 // resetting to Overview. A friend's default tab carries no slug: /profile/ana
 // is Overview. Your own tabs all carry one, as bare /profile opens on one of two
-// (defaultProfileTab), and a tab's link must say which it is.
+// (defaultProfileTab) and goes on to that one's path.
 //
 // The slugs are reserved words in the /profile/:friendUsername space: they are
 // matched before the username route, so a user called "friends" would not be

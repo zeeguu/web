@@ -37,7 +37,8 @@ export default function UserProfile() {
   const { hasBadgeNotification } = useContext(BadgeCounterContext);
   const { friendUsername, profileTab } = useParams();
   const [isOwnProfile, setIsOwnProfile] = useState(!friendUsername);
-  const activeTab = profileTab ?? defaultProfileTab(isOwnProfile, hasBadgeNotification);
+  const isBareOwnProfile = !friendUsername && !profileTab;
+  const activeTab = profileTab ?? defaultProfileTab(false);
   const [loadingProfileDetails, setLoadingProfileDetails] = useState(true);
   const [friendDetailsError, setFriendDetailsError] = useState(null);
   const [unfriendModalOpen, setUnfriendModalOpen] = useState(false);
@@ -53,6 +54,24 @@ export default function UserProfile() {
     // userDetails updates happens in the effect below without unmounting the card.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, friendUsername]);
+
+  // Bare /profile: ask once whether new badges wait, then go to the tab that
+  // decides, so it cannot change under the reader (the shared count is from
+  // the page before, and changes again as the badges get seen).
+  useEffect(() => {
+    if (!isBareOwnProfile) return;
+    let left = false;
+    const goToTab = (hasNewBadges) => {
+      if (!left) history.replace(profileTabPath(undefined, defaultProfileTab(true, hasNewBadges)));
+    };
+    api.getUnseenBadgeCount(
+      (count) => goToTab(count >= 1),
+      () => goToTab(false),
+    );
+    return () => {
+      left = true;
+    };
+  }, [api, history, isBareOwnProfile]);
 
   useEffect(() => {
     if (!friendUsername && userDetails) {
@@ -171,6 +190,8 @@ export default function UserProfile() {
     onReject: handleRejectFriendRequest,
   };
 
+  const isLoading = loadingProfileDetails || isBareOwnProfile;
+
   // Someone who isn't a friend (yet) has no tabs, only the Overview card.
   const hasTabs = isOwnProfile || isFriendAccepted;
 
@@ -260,7 +281,7 @@ export default function UserProfile() {
           </s.FriendNameRow>
         )}
 
-        {loadingProfileDetails && (
+        {isLoading && (
           <LoadingAnimation delay={0}>
             <p>Loading {!isOwnProfile ? "friend" : ""} profile...</p>
           </LoadingAnimation>
@@ -268,7 +289,7 @@ export default function UserProfile() {
 
         {!isOwnProfile && friendDetailsError && <s.ErrorText>{friendDetailsError}</s.ErrorText>}
 
-        {!loadingProfileDetails && !friendDetailsError && (
+        {!isLoading && !friendDetailsError && (
           <>
             {hasTabs && <ProfileTabs tabs={tabs} activeTab={activeTab} />}
 
