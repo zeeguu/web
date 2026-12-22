@@ -33,12 +33,12 @@ export const AYear = { parameters: { sessions: YEAR } };
 // Nothing yet: an empty year
 export const NoActivity = { parameters: { sessions: [] } };
 
-// As on your own profile: the last of four tabs
+// As on your own profile: the second of four tabs
 export const InItsTab = {
   parameters: { sessions: YEAR },
   render: () => (
     <ProfileTabs
-      tabs={["Badges", "Friends", "Leaderboards", "Activity"].map((label) => ({
+      tabs={["Badges", "Activity", "Friends", "Leaderboards"].map((label) => ({
         key: label,
         label,
         link: "/profile",

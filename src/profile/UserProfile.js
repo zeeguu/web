@@ -175,16 +175,12 @@ export default function UserProfile() {
       key: PROFILE_TABS.BADGES,
       label: `Badges${isOwnProfile && hasBadgeNotification ? ` (${totalNumberOfBadges})` : ""}`,
     },
+    ...(isOwnProfile ? [{ key: PROFILE_TABS.ACTIVITY, label: strings.activity }] : []),
     {
       key: PROFILE_TABS.FRIENDS,
       label: `Friends${isOwnProfile && hasFriendRequestNotification ? ` (${friendRequestCount})` : ""}`,
     },
-    ...(isOwnProfile
-      ? [
-          { key: PROFILE_TABS.LEADERBOARDS, label: "Leaderboards" },
-          { key: PROFILE_TABS.ACTIVITY, label: strings.activity },
-        ]
-      : []),
+    ...(isOwnProfile ? [{ key: PROFILE_TABS.LEADERBOARDS, label: "Leaderboards" }] : []),
   ].map((tab) => ({ ...tab, link: profileTabPath(friendUsername, tab.key) }));
 
   const renderTabContent = () => {
