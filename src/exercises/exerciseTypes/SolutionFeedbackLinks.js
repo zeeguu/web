@@ -8,7 +8,6 @@ import { EXERCISE_TYPES } from "../ExerciseTypeConstants";
 import SessionStorage from "../../assorted/SessionStorage";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import FlagIcon from "@mui/icons-material/Flag";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import Tag from "../../pages/_pages_shared/Tag.sc";
 import ExplainWordButton from "./ExplainWordButton";
 
@@ -84,7 +83,6 @@ export default function SolutionFeedbackLinks({
       {/* Not for Match, where several words are practiced at once */}
       {exerciseType !== EXERCISE_TYPES.match && (
         <Tag className="small" onClick={markAsKnown}>
-          <CheckCircleOutlineIcon fontSize="inherit" />
           {strings.iKnowIt}
         </Tag>
       )}
