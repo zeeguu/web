@@ -133,10 +133,10 @@
      orange that keeps white on it at 3:1, for the Play button */
   --orange-bright-text: #c27c00;
   --orange-deep: #e07b00;
-  /* The lesson card weighs more than the settings card under it: a tint
-     between 100 and 200 for it (a lifted navy in dark). The settings card sits on the
-     page's colour with an outline. */
-  --orange-150: #fff4d6;
+  /* The lesson card weighs more than the settings card under it: the
+     settings card sits on the page's colour with an outline, the lesson
+     card keeps its tint (a lifted navy in dark). A deeper tint (#fff4d6)
+     was tried for it, and read too dark on a phone (Dec 2026). */
   --navy-lifted: #2a2a4d;
   /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
   --indigo-text: #4a3fa8;
@@ -159,7 +159,7 @@
   --new-pill-bg: var(--indigo-tint);
   --quiet-link-color: var(--text-secondary);
   --card-outline: var(--orange-200);
-  --lesson-card-bg: var(--orange-150);
+  --lesson-card-bg: var(--orange-100);
   --settings-card-bg: var(--bg-primary);
   --settings-card-outline: var(--orange-200);
 
