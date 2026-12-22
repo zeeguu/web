@@ -762,7 +762,7 @@ let WordLearnedLine = styled.div`
 
 // Small gray icons in the exercise card's top corners, out of the way of the
 // exercise and of Next: the practice-style gear on the right (the default),
-// Report and Share on the left ($left).
+// the Report flag on the left ($left).
 let CornerIcons = styled.div`
   position: absolute;
   top: 0.5rem;

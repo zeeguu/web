@@ -1,13 +1,11 @@
 import strings from "../../i18n/definitions";
 import * as s from "./Exercise.sc";
 import SolutionFeedbackLinks from "./SolutionFeedbackLinks";
-import { getExerciseTypeName } from "../exerciseTypes/exerciseTypeNames";
 import { useContext, useEffect, useState } from "react";
 import Confetti from "react-confetti";
 import SessionStorage from "../../assorted/SessionStorage.js";
 import { SpeechContext } from "../../contexts/SpeechContext.js";
 import { EXERCISE_TYPES, canLearnWithThisExercise } from "../ExerciseTypeConstants";
-import { WEB_URL } from "../../config";
 
 import CelebrationModal from "../CelebrationModal";
 import { getStaticPath } from "../../utils/misc/staticPath.js";
@@ -22,6 +20,7 @@ import useScreenWidth from "../../hooks/useScreenWidth.js";
 import FeedbackModal from "../../components/FeedbackModal.js";
 import { FEEDBACK_OPTIONS } from "../../components/FeedbackConstants.js";
 import AutoPronounceToggle from "../../components/AutoPronounceToggle.js";
+import exerciseUrl from "../utils/exerciseUrl";
 import { pronounceBookmark } from "../utils/pronounceBookmark.js";
 
 export default function NextNavigation({
@@ -119,19 +118,6 @@ export default function NextNavigation({
   }, [bookmarkLearned]);
   const isExerciseCorrect = (isCorrect && !isMatchExercise) || isCorrectMatch;
 
-  // Use WEB_URL instead of window.location.origin to avoid capacitor://localhost in mobile apps
-  const createShareableUrl = () => {
-    const exerciseTypeName = getExerciseTypeName(exerciseType);
-
-    if (EXERCISE_TYPES.isMultiBookmarkExercise(exerciseType) && exerciseBookmarks && exerciseBookmarks.length > 1) {
-      const bookmarkIds = exerciseBookmarks.map((b) => b.id).join(",");
-      return `${WEB_URL}/exercise/${exerciseTypeName}/${bookmarkIds}`;
-    }
-
-    if (!exerciseBookmark) return "";
-    return `${WEB_URL}/exercise/${exerciseTypeName}/${exerciseBookmark.id}`;
-  };
-
   const showConffetti = isUserAndAnswerCorrect && (isMatchBookmarkProgression || bookmarkLearned);
 
   function celebrationMessageMatch() {
@@ -150,7 +136,6 @@ export default function NextNavigation({
       exerciseBookmark={exerciseBookmark}
       handleShowSolution={handleShowSolution}
       isExerciseOver={isExerciseOver}
-      shareableUrl={createShareableUrl()}
       exerciseType={exerciseType}
       disableAudio={disableAudio}
       setIsExerciseOver={setIsExerciseOver}
@@ -212,7 +197,7 @@ export default function NextNavigation({
         open={showFeedbackModal}
         setOpen={setShowFeedbackModal}
         componentCategories={FEEDBACK_OPTIONS.ALL}
-        contextualInfo={{ url: createShareableUrl() }}
+        contextualInfo={{ url: exerciseUrl(exerciseType, exerciseBookmarks, exerciseBookmark) }}
       />
     </>
   );

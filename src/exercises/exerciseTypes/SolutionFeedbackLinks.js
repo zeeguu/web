@@ -8,7 +8,6 @@ import { EXERCISE_TYPES } from "../ExerciseTypeConstants";
 import SessionStorage from "../../assorted/SessionStorage";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import FlagIcon from "@mui/icons-material/Flag";
-import IosShareIcon from "@mui/icons-material/IosShare";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import Tag from "../../pages/_pages_shared/Tag.sc";
 import ExplainWordButton from "./ExplainWordButton";
@@ -32,7 +31,6 @@ export default function SolutionFeedbackLinks({
   exerciseBookmark,
   handleShowSolution,
   isExerciseOver,
-  shareableUrl,
   exerciseType,
   disableAudio,
   setIsExerciseOver,
@@ -58,43 +56,27 @@ export default function SolutionFeedbackLinks({
     }
   }
 
-  function shareExercise() {
-    navigator.clipboard
-      .writeText(shareableUrl)
-      .then(() => toast.success("Exercise link copied to clipboard!"))
-      .catch(() => toast.error("Failed to copy link to clipboard"));
-  }
-
-  const canShare = isExerciseOver && Boolean(shareableUrl);
-
-  // Report and Share are rare, so they are two small gray icons in the
-  // card's top-left corner, out of the way of the exercise and of Next; the
-  // top-right is the practice style gear's.
-  const cornerIcons = (onReportClick || canShare) && (
+  // Reporting is rare, so it is a small gray flag in the card's top-left
+  // corner, out of the way of the exercise and of Next; the top-right is the
+  // practice style gear's.
+  const reportFlag = onReportClick && (
     <s.CornerIcons $left>
-      {onReportClick && (
-        <s.CornerIconButton
-          type="button"
-          aria-label={isReported ? "Reported" : "Report a problem with this exercise"}
-          title={isReported ? "Reported" : "Report a problem with this exercise"}
-          disabled={isReported}
-          onClick={onReportClick}
-        >
-          {isReported ? <FlagIcon /> : <FlagOutlinedIcon />}
-        </s.CornerIconButton>
-      )}
-      {canShare && (
-        <s.CornerIconButton type="button" aria-label="Share exercise" title="Share exercise" onClick={shareExercise}>
-          <IosShareIcon fontSize="small" />
-        </s.CornerIconButton>
-      )}
+      <s.CornerIconButton
+        type="button"
+        aria-label={isReported ? "Reported" : "Report a problem with this exercise"}
+        title={isReported ? "Reported" : "Report a problem with this exercise"}
+        disabled={isReported}
+        onClick={onReportClick}
+      >
+        {isReported ? <FlagIcon /> : <FlagOutlinedIcon />}
+      </s.CornerIconButton>
     </s.CornerIcons>
   );
 
   // While typing, the links below sit under the keyboard and only push the
   // sentence off screen; they come back as soon as the keyboard closes. The
-  // corner icons stay, as the gear across from them does: they take no room.
-  if (isSoftKeyboardOpen && !isExerciseOver) return cornerIcons || null;
+  // flag stays, as the gear across from it does: it takes no room.
+  if (isSoftKeyboardOpen && !isExerciseOver) return reportFlag || null;
 
   const afterExerciseRow = (
     <s.WordActions>
@@ -111,7 +93,7 @@ export default function SolutionFeedbackLinks({
 
   return (
     <>
-      {cornerIcons}
+      {reportFlag}
 
       {/* Before the answer: the escape hatches, unless the exercise shows them itself. */}
       {!isExerciseOver && !linksUnderInput && (

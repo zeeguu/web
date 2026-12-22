@@ -38,6 +38,11 @@ const Feature = {
     return this.is_enabled("resolve_disagreements");
   },
 
+  // "Copy link" in the exercise report dialog, for debugging. Dev accounts only.
+  copy_exercise_link: function () {
+    return this.is_enabled("copy_exercise_link");
+  },
+
   always_open_externally: function () {
     return this.is_enabled("always_open_externally");
   },

@@ -6,7 +6,7 @@ import PracticeStyleOptions from "../../pages/Settings/Pages/PracticeStyleOption
 import * as s from "../exerciseTypes/Exercise.sc";
 
 // The gear in the card's top-right corner, where settings usually sit,
-// across from Report and Share. It opens the practice style over the session
+// across from the Report flag. It opens the practice style over the session
 // rather than navigating to Settings, which would end the session; a change
 // applies from the next exercise (see rebuildRemainingSession).
 export default function PracticeStyleGear({ open, onOpen, onClose }) {

@@ -6,4 +6,5 @@ export const SkipSeparator = styled.div`
   border-top: 1px solid #eee;
   display: flex;
   justify-content: center;
+  gap: 1.5rem;
 `;

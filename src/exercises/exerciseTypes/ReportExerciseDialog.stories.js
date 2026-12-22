@@ -19,3 +19,15 @@ export const AfterExerciseInSession = {
     <ReportExerciseDialog open={true} onClose={() => {}} isExerciseOver={true} onNotWorthLearning={() => {}} />
   ),
 };
+
+// Dev accounts also get a link to this one exercise
+export const ForDevs = {
+  render: () => (
+    <ReportExerciseDialog
+      open={true}
+      onClose={() => {}}
+      isExerciseOver={true}
+      exerciseUrl="https://zeeguu.org/exercise/MultipleChoice/1"
+    />
+  ),
+};

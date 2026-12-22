@@ -54,6 +54,8 @@ export default function ReportExerciseDialog({
   isExerciseOver,
   contextUsed,
   onNotWorthLearning,
+  // A link to this one exercise, for debugging: passed for dev accounts only.
+  exerciseUrl,
 }) {
   const api = useContext(APIContext);
   const [selectedReason, setSelectedReason] = useState(null);
@@ -123,6 +125,13 @@ export default function ReportExerciseDialog({
     setComment("");
     onClose(true);
     if (onSkip) onSkip();
+  }
+
+  function copyExerciseLink() {
+    navigator.clipboard
+      .writeText(exerciseUrl)
+      .then(() => toast.success("Exercise link copied to clipboard!"))
+      .catch(() => toast.error("Failed to copy link to clipboard"));
   }
 
   function handleSkipWithoutReporting() {
@@ -226,6 +235,11 @@ export default function ReportExerciseDialog({
           >
             Skip without reporting
           </TextLinkButton>
+          {exerciseUrl && (
+            <TextLinkButton $muted onClick={copyExerciseLink}>
+              Copy link
+            </TextLinkButton>
+          )}
         </SkipSeparator>
       </DialogContent>
     </Dialog>

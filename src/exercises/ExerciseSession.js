@@ -43,6 +43,8 @@ import isEmptyDictionary from "../utils/misc/isEmptyDictionary";
 import WordProgressBar from "./progressBars/WordProgressBar";
 import { getExerciseTypeName } from "./exerciseTypes/exerciseTypeNames";
 import { useFeedbackContext } from "../contexts/FeedbackContext";
+import exerciseUrl from "./utils/exerciseUrl";
+import Feature from "../features/Feature";
 import ReportExerciseDialog from "./exerciseTypes/ReportExerciseDialog";
 
 const BOOKMARKS_DUE_REVIEW = false;
@@ -379,30 +381,12 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     }
   }, [isOutOfWordsToday]);
 
-  // Create shareable URL for current exercise
-  const createShareableUrl = () => {
-    if (!currentExerciseType) return "";
-
-    const exerciseTypeName = getExerciseTypeName(currentExerciseType);
-
-    // For Match exercises, include all bookmark IDs
-    if (exerciseTypeName === "Match" && currentBookmarksToStudy && currentBookmarksToStudy.length > 1) {
-      const bookmarkIds = currentBookmarksToStudy.map((b) => b.id).join(",");
-      return `https://zeeguu.org/exercise/${exerciseTypeName}/${bookmarkIds}`;
-    }
-
-    // For single bookmark exercises
-    if (!selectedExerciseBookmark) return "";
-    const bookmarkId = selectedExerciseBookmark.id;
-
-    return `https://zeeguu.org/exercise/${exerciseTypeName}/${bookmarkId}`;
-  };
+  const currentExerciseUrl = exerciseUrl(currentExerciseType, currentBookmarksToStudy, selectedExerciseBookmark);
 
   // Update feedback context with current exercise URL
   useEffect(() => {
-    const exerciseUrl = createShareableUrl();
-    if (exerciseUrl) {
-      setContextualInfo({ url: exerciseUrl });
+    if (currentExerciseUrl) {
+      setContextualInfo({ url: currentExerciseUrl });
     }
   }, [currentExerciseType, selectedExerciseBookmark, currentBookmarksToStudy, setContextualInfo]);
 
@@ -756,6 +740,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
         bookmarkId={selectedExerciseBookmark?.id || currentBookmarksToStudy?.[0]?.id}
         exerciseSource={getExerciseTypeName(currentExerciseType)}
         isExerciseOver={isExerciseOver}
+        exerciseUrl={Feature.copy_exercise_link() ? currentExerciseUrl : undefined}
         contextUsed={
           selectedExerciseBookmark?.context_tokenized
             ? selectedExerciseBookmark.context_tokenized.map(t => typeof t === "string" ? t : (t.text ?? "")).join("")

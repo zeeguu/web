@@ -1,5 +1,5 @@
 import * as s from "./Exercise.sc";
-import IosShareIcon from "@mui/icons-material/IosShare";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 
 export default {
@@ -61,15 +61,15 @@ export const RightFeedbackButton = {
   ),
 };
 
-// Report and Share, as gray icons in the exercise card's top-left corner.
+// The gray icons in the exercise card's top corners: Report, and Practice style.
 export const CornerIconButton = {
   render: () => (
     <div style={{ display: "flex", gap: "0.25rem" }}>
       <s.CornerIconButton aria-label="Report a problem with this exercise">
         <FlagOutlinedIcon />
       </s.CornerIconButton>
-      <s.CornerIconButton aria-label="Share exercise">
-        <IosShareIcon fontSize="small" />
+      <s.CornerIconButton aria-label="Practice style">
+        <SettingsOutlinedIcon />
       </s.CornerIconButton>
     </div>
   ),

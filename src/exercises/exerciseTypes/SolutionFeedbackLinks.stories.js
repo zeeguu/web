@@ -34,15 +34,6 @@ export const AfterExercise = {
   },
 };
 
-export const WithShareLink = {
-  args: {
-    ...commonArgs,
-    isExerciseOver: true,
-    isReported: false,
-    shareableUrl: "https://zeeguu.org/exercise/example",
-  },
-};
-
 export const Reported = {
   args: {
     ...commonArgs,
