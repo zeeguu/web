@@ -23,7 +23,7 @@ import { UnfriendConfirmModal } from "./UnfriendConfirmModal";
 import { LanguagesModal } from "./LanguagesModal";
 import AvatarPickerModal from "./AvatarPickerModal";
 import ProfileActivity from "./ProfileActivity";
-import { defaultProfileTab, PROFILE_TABS, profileTabPath } from "./profileTabRoutes";
+import { defaultProfileTab, PROFILE_TABS, profileTabPath, userProfilePath } from "./profileTabRoutes";
 
 export default function UserProfile() {
   const api = useContext(APIContext);
@@ -134,7 +134,7 @@ export default function UserProfile() {
 
   const handleUserProfileNavigation = (target) => {
     setLoadingProfileDetails(true);
-    history.push(target ? `/profile/${encodeURIComponent(target)}` : "/profile");
+    history.push(target ? userProfilePath(target) : "/profile");
   };
 
   const updateProfileFriendship = (newFriendship) => {

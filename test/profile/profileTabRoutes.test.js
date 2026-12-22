@@ -18,9 +18,9 @@ describe("profileTabPath", () => {
     expect(profileTabPath(undefined, PROFILE_TABS.OVERVIEW)).toBe("/profile/overview");
     expect(profileTabPath(undefined, PROFILE_TABS.BADGES)).toBe("/profile/badges");
   });
-  it("leaves a friend's Overview at the bare profile", () => {
-    expect(profileTabPath("ana b", PROFILE_TABS.OVERVIEW)).toBe("/profile/ana%20b");
-    expect(profileTabPath("ana b", PROFILE_TABS.BADGES)).toBe("/profile/ana%20b/badges");
-    expect(profileTabPath("ana b", PROFILE_TABS.FRIENDS)).toBe("/profile/ana%20b/friends");
+  it("puts someone else's under /user, Overview without a slug", () => {
+    expect(profileTabPath("ana b", PROFILE_TABS.OVERVIEW)).toBe("/user/ana%20b");
+    expect(profileTabPath("ana b", PROFILE_TABS.BADGES)).toBe("/user/ana%20b/badges");
+    expect(profileTabPath("ana b", PROFILE_TABS.FRIENDS)).toBe("/user/ana%20b/friends");
   });
 });

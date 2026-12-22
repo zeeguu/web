@@ -23,6 +23,7 @@ const SETTINGS_PATHS_THAT_TRIGGER = [
 // Profile paths that should trigger upgrade prompt for anonymous users
 const PROFILE_PATHS_THAT_TRIGGER = [
   "/profile",
+  "/user",
 ];
 
 /**

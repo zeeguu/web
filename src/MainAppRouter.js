@@ -172,9 +172,9 @@ export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
         <PrivateRouteWithLayout path="/account_settings" component={SettingsRouter} />
         {/* Only include profile router if gamification is enabled */}
         {Feature.has_gamification() ? (
-          <PrivateRouteWithLayout path="/profile" component={ProfileRouter} />
+          <PrivateRouteWithLayout path={["/profile", "/user"]} component={ProfileRouter} />
         ) : (
-          <Route path="/profile" component={NotFound} />
+          <Route path={["/profile", "/user"]} component={NotFound} />
         )}
         <PrivateRouteWithLayout path="/teacher" component={TeacherRouter} />
         <PrivateRouteWithLayout path="/shared-article" component={SharedArticleHandler} />
