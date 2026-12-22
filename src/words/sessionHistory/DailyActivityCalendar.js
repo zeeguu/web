@@ -75,7 +75,7 @@ export default function DailyActivityCalendar({
   return (
     <c.Frame $own={!!color} style={calendarShades(color)}>
       {cell ? (
-        <c.Scroller ref={scroller} data-no-swipe-back>
+        <c.Scroller ref={scroller} data-no-swipe-back data-tab-swipe-ignore>
           {days}
         </c.Scroller>
       ) : (

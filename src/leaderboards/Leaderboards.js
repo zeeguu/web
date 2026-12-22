@@ -225,7 +225,7 @@ export default function Leaderboards({
       </div>
 
       {leaderboardTypes.length > 1 && (
-        <s.TabsWrapper>
+        <s.TabsWrapper data-tab-swipe-ignore>
           {leaderboardTypes.map((item) => {
             const isActive = item.key === selectedLeaderboardKey;
 
