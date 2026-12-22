@@ -760,9 +760,9 @@ let WordLearnedLine = styled.div`
   font-weight: 600;
 `;
 
-// Report and Share: small gray icons in the card's top-right corner, out of
-// the way of the exercise and of Next.
-// Top-right by default (Share, Report); $left for the practice-style gear.
+// Small gray icons in the exercise card's top corners, out of the way of the
+// exercise and of Next: the practice-style gear on the right (the default),
+// Report and Share on the left ($left).
 let CornerIcons = styled.div`
   position: absolute;
   top: 0.5rem;
@@ -775,28 +775,23 @@ let CornerIcons = styled.div`
 let CornerIconButton = styled.button`
   background: none;
   border: none;
-  padding: 0.25rem;
   cursor: pointer;
   color: var(--text-faint);
   display: flex;
   align-items: center;
 
-  /* The ones used often enough to need a thumb-sized target: a 24px icon in
-     a 44px button (Apple's minimum tap target). On the left it is pulled to
-     the edge, so the flag sits under the language flag of the top bar; on the
-     right it is not, so the gear sits under the avatar. */
-  ${({ $large }) =>
-    $large &&
-    `
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    margin-top: -8px;
-    &:first-child {
-      margin-left: -8px;
-    }
-  `}
+  /* One size for all of them, so they line up across the card: a small icon
+     centered in a 44px button (Apple's minimum tap target). On the left the
+     first is pulled to the edge, so the flag sits under the language flag of
+     the top bar; on the right it is not, so the gear sits under the avatar. */
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-top: -8px;
+  &:first-child {
+    margin-left: -8px;
+  }
 
   &:disabled {
     cursor: default;

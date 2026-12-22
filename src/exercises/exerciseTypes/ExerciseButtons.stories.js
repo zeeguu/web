@@ -61,15 +61,15 @@ export const RightFeedbackButton = {
   ),
 };
 
-// Share and Report, as gray icons in the exercise card's top-right corner.
+// Report and Share, as gray icons in the exercise card's top-left corner.
 export const CornerIconButton = {
   render: () => (
     <div style={{ display: "flex", gap: "0.25rem" }}>
+      <s.CornerIconButton aria-label="Report a problem with this exercise">
+        <FlagOutlinedIcon />
+      </s.CornerIconButton>
       <s.CornerIconButton aria-label="Share exercise">
         <IosShareIcon fontSize="small" />
-      </s.CornerIconButton>
-      <s.CornerIconButton aria-label="Report a problem with this exercise">
-        <FlagOutlinedIcon fontSize="small" />
       </s.CornerIconButton>
     </div>
   ),

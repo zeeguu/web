@@ -13,13 +13,7 @@ export default function PracticeStyleGear({ open, onOpen, onClose }) {
   return (
     <>
       <s.CornerIcons>
-        <s.CornerIconButton
-          $large
-          type="button"
-          aria-label="Practice style"
-          title="Practice style"
-          onClick={onOpen}
-        >
+        <s.CornerIconButton type="button" aria-label="Practice style" title="Practice style" onClick={onOpen}>
           <SettingsOutlinedIcon />
         </s.CornerIconButton>
       </s.CornerIcons>

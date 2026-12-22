@@ -1,15 +1,11 @@
 import styled from "styled-components";
-import {
-  zeeguuOrange,
-  blue200,
-  blue500,
-  blue800,
-} from "../../components/colors";
+import { zeeguuOrange, blue200, blue500, blue800 } from "../../components/colors";
 
 const Tag = styled.button`
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
+  align-items: center;
   justify-content: center;
   gap: 0.5rem;
   font-size: 1rem;
@@ -50,7 +46,6 @@ const Tag = styled.button`
   }
 
   &.outlined-blue {
-    align-items: center;
     border: 1.5px solid ${blue500};
     background-color: ${blue200};
     color: ${blue800};

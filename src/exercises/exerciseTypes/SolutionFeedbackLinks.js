@@ -74,7 +74,6 @@ export default function SolutionFeedbackLinks({
     <s.CornerIcons $left>
       {onReportClick && (
         <s.CornerIconButton
-          $large
           type="button"
           aria-label={isReported ? "Reported" : "Report a problem with this exercise"}
           title={isReported ? "Reported" : "Report a problem with this exercise"}
@@ -85,12 +84,7 @@ export default function SolutionFeedbackLinks({
         </s.CornerIconButton>
       )}
       {canShare && (
-        <s.CornerIconButton
-          type="button"
-          aria-label="Share exercise"
-          title="Share exercise"
-          onClick={shareExercise}
-        >
+        <s.CornerIconButton type="button" aria-label="Share exercise" title="Share exercise" onClick={shareExercise}>
           <IosShareIcon fontSize="small" />
         </s.CornerIconButton>
       )}
