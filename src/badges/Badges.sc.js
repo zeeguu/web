@@ -88,19 +88,38 @@ export const CardDescription = styled.div`
   color: var(--text-secondary);
 `;
 
-// The bar, and how far along beside it
+// What the bar leads to and how far along, over the bar; with nothing to
+// name, how far along goes beside it
 export const CardProgress = styled.div`
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
   margin-top: 0.25rem;
   font-size: 0.8rem;
   color: var(--text-muted);
+
+  /* A long name wraps in its own column, the count stays beside it */
+  span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  b {
+    color: var(--text-secondary);
+  }
+`;
+
+export const CardProgressCount = styled.div`
+  margin-left: auto;
   white-space: nowrap;
+  order: ${({ $besideBar }) => ($besideBar ? 1 : 0)};
 `;
 
 export const CardProgressBar = styled.div`
-  flex: 1;
+  flex: ${({ $besideCount }) => ($besideCount ? 1 : "0 0 100%")};
+  align-self: center;
   height: 0.6rem;
   background-color: var(--badge-progress-bg);
   border-radius: 6px;
