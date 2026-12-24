@@ -36,6 +36,11 @@ const ExerciseTargetEmphasis = styled.div`
     border-bottom: 2px dotted ${orange600} !important;
     font-weight: 700 !important;
   }
+  /* A translation wider than its word widens the word's box; share the
+     extra space between both sides instead of leaving a gap after it. */
+  &&& z-tag:has(z-tran) {
+    text-align: center;
+  }
   /* Chip styling — applies to any chip rendered in the exercise
      context. pointer-events:none + hiding the ▼ keeps the chip a
      static study annotation. */

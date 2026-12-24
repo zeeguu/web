@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { ClozeTranslatableText } from "./ClozeTranslatableText.js";
 import { findClozeWordIds } from "../utils/findClozeWordIds.js";
 import ContextNavigationControls from "./ContextNavigationControls.js";
+import { useCenteredTextBlock } from "../utils/useCenteredTextBlock.js";
 import { useFlipOnReveal } from "../utils/useFlipOnReveal.js";
 
 /**
@@ -23,6 +24,7 @@ export default function ContextWithExchange({
   setTranslatedWords,
 }) {
   const contextRef = useRef(null);
+  useCenteredTextBlock(contextRef);
   useFlipOnReveal(contextRef, isExerciseOver);
 
   // Highlight only what the bookmark covers. Tokenizer-detected MWE
