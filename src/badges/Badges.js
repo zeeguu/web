@@ -123,7 +123,17 @@ export default function Badges({ username }) {
                       <s.CardDescription>{meta.currentLevel.description}</s.CardDescription>
                       {!meta.nextLevel.achieved ? (
                         <s.CardProgress>
-                          <s.CardProgressBar>
+                          {/* Earned: the bar is about the next level, so it says which.
+                              Not yet: the title is already what it leads to. */}
+                          {meta.currentLevel.achieved && (
+                            <span>
+                              {strings.badgeNext} <b>{meta.nextLevel.name}</b>
+                            </span>
+                          )}
+                          <s.CardProgressCount $besideBar={!meta.currentLevel.achieved}>
+                            {badgeCategory.current_value} / {meta.nextLevel.threshold}
+                          </s.CardProgressCount>
+                          <s.CardProgressBar $besideCount={!meta.currentLevel.achieved}>
                             <s.ProgressFill
                               style={{
                                 width: `${(Math.min(badgeCategory.current_value, meta.nextLevel.threshold) / meta.nextLevel.threshold) * 100}%`,
@@ -132,7 +142,6 @@ export default function Badges({ username }) {
                               $color={colors.bar}
                             />
                           </s.CardProgressBar>
-                          {badgeCategory.current_value} / {meta.nextLevel.threshold}
                         </s.CardProgress>
                       ) : (
                         <s.AchievedAtBox style={{ alignSelf: "flex-start" }}>

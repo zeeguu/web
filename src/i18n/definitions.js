@@ -711,6 +711,7 @@ let strings = new LocalizedStrings(
       couldNotLoadWordDetails: "Could not load word details. Please try again.",
       noBadgesForUser: "This user hasn't earned any badges yet.",
       badgeNewTag: "New",
+      badgeNext: "Next:",
 
       // Friends
       loadingFriends: "Loading friends...",
@@ -1907,6 +1908,7 @@ let strings = new LocalizedStrings(
       couldNotLoadWordDetails: "Kunne ikke indlæse orddetaljer. Prøv igen.",
       noBadgesForUser: "Denne bruger har endnu ikke optjent nogle badges.",
       badgeNewTag: "Ny",
+      badgeNext: "Næste:",
 
       // Friends
       loadingFriends: "Indlæser venner...",
