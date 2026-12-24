@@ -13,8 +13,9 @@ export const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
  *
  * The start position is read while rendering the reveal, when the DOM still
  * shows the exercise: one taken at mount is out of date once the learner has
- * typed or switched example. Reading it only then also avoids a forced `getBoundingClientRect` reflow on every parent re-render (e.g.
- * every keystroke into a cloze field).
+ * typed or switched example, and missing if the exercise was still loading.
+ * Reading it only then also avoids a forced `getBoundingClientRect` reflow
+ * on every parent re-render (e.g. every keystroke into a cloze field).
  */
 export function useFlipOnReveal(ref, isExerciseOver, { durationMs = REVEAL_DURATION_MS } = {}) {
   const lastRect = useRef(null);
