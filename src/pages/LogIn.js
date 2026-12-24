@@ -104,7 +104,8 @@ export default function LogIn({ handleSuccessfulLogIn }) {
           <ButtonContainer className={"padding-medium"}>
             <Button
               type={"submit"}
-              className={`full-width-btn${isLoggingIn ? " pressed loading" : ""}`}
+              className="full-width-btn"
+              $loading={isLoggingIn}
               onClick={handleLogIn}
               disabled={isLoggingIn}
             >

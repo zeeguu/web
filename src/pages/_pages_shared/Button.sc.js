@@ -1,4 +1,4 @@
-import styled, { keyframes } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import {
   blue600,
   blue700,
@@ -15,6 +15,28 @@ import {
 const gradientDance = keyframes`
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }
+`;
+
+const pressedStyles = css`
+  box-shadow: none;
+  transform: translateY(0.2em);
+  transition: all ease-in 0.08s;
+`;
+
+const loadingStyles = css`
+  cursor: progress;
+  background-image: linear-gradient(
+    100deg,
+    ${orange500} 30%,
+    ${orange300} 50%,
+    ${orange500} 70%
+  );
+  background-size: 200% 100%;
+  animation: ${gradientDance} 1.4s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const Button = styled.button`
@@ -74,27 +96,20 @@ const Button = styled.button`
 
   &:active,
   &.pressed {
-    box-shadow: none;
-    transform: translateY(0.2em);
-    transition: all ease-in 0.08s;
+    ${pressedStyles}
   }
 
   // in-flight request: a lighter band sweeps across the button
   &.loading {
-    cursor: progress;
-    background-image: linear-gradient(
-      100deg,
-      ${orange500} 30%,
-      ${orange300} 50%,
-      ${orange500} 70%
-    );
-    background-size: 200% 100%;
-    animation: ${gradientDance} 1.4s linear infinite;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
+    ${loadingStyles}
   }
+
+  ${({ $loading }) =>
+    $loading &&
+    css`
+      ${pressedStyles}
+      ${loadingStyles}
+    `}
 
   //span the full width of a parent
   &.full-width-btn {

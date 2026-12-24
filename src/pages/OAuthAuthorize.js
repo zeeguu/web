@@ -130,7 +130,8 @@ export default function OAuthAuthorize() {
             <ButtonContainer className={"padding-medium"}>
               <Button
                 type="button"
-                className={`full-width-btn${submitting === "allow" ? " pressed loading" : ""}`}
+                className="full-width-btn"
+                $loading={submitting === "allow"}
                 disabled={submitting !== null}
                 onClick={() => handleDecision("allow")}
               >
