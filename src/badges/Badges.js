@@ -69,6 +69,13 @@ export default function Badges({ username }) {
     }
   }, [api, username]);
 
+  // Of a friend we get only the levels earned, not how many there are
+  const levelText = (achievedCount, levelCount) => {
+    if (achievedCount === 0) return strings.badgeNotYet;
+    const level = `${strings.badgeLevel} ${achievedCount}`;
+    return username ? level : `${level} / ${levelCount}`;
+  };
+
   const percentOf = (value, threshold) => (Math.min(value, threshold) / threshold) * 100;
 
   const getIcon = (badge) => (badge.icon_name ? iconBasePath + badge.icon_name : defaultLogoPath);
@@ -109,7 +116,17 @@ export default function Badges({ username }) {
                 const colors = badgeColors(meta.currentLevel.icon_name);
 
                 return (
-                  <s.BadgeCard key={index} onClick={() => setSelectedBadgeCategory(badgeCategory)}>
+                  <s.BadgeCard
+                    key={index}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedBadgeCategory(badgeCategory)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault(); // Space would scroll the page
+                      setSelectedBadgeCategory(badgeCategory);
+                    }}
+                  >
                     {meta.hasNewBadge && <s.NewTag>{strings.badgeNewTag}</s.NewTag>}
                     <s.BadgePicture>
                       <s.BadgeIcon
@@ -139,9 +156,7 @@ export default function Badges({ username }) {
                           </s.LevelSquare>
                         ))}
                         <s.CardLevelCount>
-                          {meta.achievedCount > 0
-                            ? `${strings.badgeLevel} ${meta.achievedCount} / ${badgeCategory.badges.length}`
-                            : strings.badgeNotYet}
+                          {levelText(meta.achievedCount, badgeCategory.badges.length)}
                         </s.CardLevelCount>
                       </s.CardLevels>
                     </s.BadgeText>

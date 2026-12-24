@@ -90,12 +90,23 @@ const BADGES = [
   ]),
 ];
 
+// As the API sends a friend's: only the levels earned, and no progress
+const FRIEND_BADGES = BADGES.map(({ name, badges }) => ({ name, badges: badges.filter((b) => b.achieved) })).filter(
+  ({ badges }) => badges.length > 0,
+);
+
 export default {
   title: "Profile/Badges",
   component: Badges,
   decorators: [
     (Story) => (
-      <APIContext.Provider value={{ getMyBadges: (onSuccess) => onSuccess(BADGES), markAllBadgesSeen: () => {} }}>
+      <APIContext.Provider
+        value={{
+          getMyBadges: (onSuccess) => onSuccess(BADGES),
+          getFriendBadges: (username, onSuccess) => onSuccess(FRIEND_BADGES),
+          markAllBadgesSeen: () => {},
+        }}
+      >
         <Story />
       </APIContext.Provider>
     ),
@@ -103,6 +114,8 @@ export default {
 };
 
 export const Default = {};
+
+export const OfAFriend = { args: { username: "friend" } };
 
 // A badge tapped: all its levels
 export const Levels = {
