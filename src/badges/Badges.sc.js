@@ -100,10 +100,10 @@ export const CardProgress = styled.div`
   font-size: 0.8rem;
   color: var(--text-muted);
 
-  /* A long name wraps in its own column, the count stays beside it */
+  /* A long name wraps in its own column, the count beside it; where even its
+     longest word leaves no room, the count goes under it */
   span {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 min-content;
   }
 
   b {
