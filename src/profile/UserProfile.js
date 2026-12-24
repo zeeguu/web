@@ -10,6 +10,7 @@ import Friends from "../friends/Friends";
 import { FriendRequestContext } from "../contexts/FriendRequestContext";
 import Badges from "../badges/Badges";
 import * as s from "./UserProfile.sc";
+import { RaisedCard } from "../components/RaisedCard.sc";
 import { BadgeCounterContext } from "../contexts/BadgeCounterContext";
 import LoadingAnimation from "../components/LoadingAnimation";
 import CardPage from "../pages/_pages_shared/CardPage";
@@ -210,17 +211,17 @@ export default function UserProfile() {
 
     if (hasTabs && activeTab === PROFILE_TABS.FRIENDS) {
       return (
-        <s.TabCard>
+        <RaisedCard>
           <Friends friendUsername={friendUsername} navigationHandler={handleUserProfileNavigation} />
-        </s.TabCard>
+        </RaisedCard>
       );
     }
 
     if (hasTabs && activeTab === PROFILE_TABS.LEADERBOARDS) {
       return (
-        <s.TabCard>
+        <RaisedCard>
           <Leaderboards navigationHandler={handleUserProfileNavigation} isStudent={profileData?.is_student} />
-        </s.TabCard>
+        </RaisedCard>
       );
     }
 
@@ -237,9 +238,9 @@ export default function UserProfile() {
           isPendingFriendAction={isPendingFriendAction}
         />
         {isOwnProfile && (
-          <s.TabCard>
+          <RaisedCard>
             <ProfileActivity memberSince={profileData?.created_at} />
-          </s.TabCard>
+          </RaisedCard>
         )}
       </>
     );

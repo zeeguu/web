@@ -143,6 +143,14 @@
   --indigo-text: #4a3fa8;
   --indigo-tint: hsl(248 55% 55% / 12%);
 
+  /* A card raised off the page (RaisedCard: the profile's cards; the lesson
+     card in light): white with a warm shadow, a lighter one for small cards
+     in a grid. Dark: the plain card, as on --navy-lifted the activity
+     calendar's empty days (--calendar-0) disappear. */
+  --raised-card-bg: #ffffff;
+  --raised-card-shadow: 0 1px 3px rgb(80 55 0 / 10%), 0 6px 20px rgb(80 55 0 / 12%);
+  --raised-card-shadow-small: 0 1px 3px rgb(80 55 0 / 12%), 0 2px 8px rgb(80 55 0 / 8%);
+
   /* The Listen page's parts, by role, so their colours can be tuned
      together: lesson title, the Play button and its ▶, the player's
      progress bar and its track, the New pill, the quiet links under the
@@ -159,8 +167,8 @@
   --new-pill-text: var(--indigo-text);
   --new-pill-bg: var(--indigo-tint);
   --quiet-link-color: var(--text-secondary);
-  --lesson-card-bg: #ffffff;
-  --lesson-card-shadow: 0 1px 3px rgb(80 55 0 / 10%), 0 6px 20px rgb(80 55 0 / 12%);
+  --lesson-card-bg: var(--raised-card-bg);
+  --lesson-card-shadow: var(--raised-card-shadow);
   --settings-card-bg: var(--bg-primary);
   --settings-card-outline: var(--orange-200);
 
@@ -261,6 +269,9 @@
   --new-pill-text: var(--tinted-red-text);
   --new-pill-bg: hsl(352 70% 50% / 11%);
   --quiet-link-color: var(--text-secondary);
+  --raised-card-bg: var(--card-bg);
+  --raised-card-shadow: 0 1px 3px var(--shadow-color);
+  --raised-card-shadow-small: 0 1px 3px var(--shadow-color);
   --lesson-card-bg: var(--navy-lifted);
   --lesson-card-shadow: none;
   --settings-card-bg: var(--bg-primary);

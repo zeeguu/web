@@ -26,13 +26,6 @@ export const BackArrowSlot = styled.div`
   display: flex;
 `;
 
-export const TabCard = styled.div`
-  background: var(--card-bg);
-  border-radius: 8px;
-  box-shadow: 0 1px 3px var(--shadow-color);
-  padding: 1rem;
-`;
-
 export const LanguageOverflowBubble = styled.button`
   box-sizing: content-box;
   width: ${({ $size }) => $size ?? "1.75rem"};

@@ -1,56 +1,45 @@
 import styled from "styled-components";
 import { orange500, zeeguuOrange } from "../components/colors";
+import { RaisedCard } from "../components/RaisedCard.sc";
 
+// One badge a row on a phone, two on a desktop: narrower, the descriptions
+// ran to four or five lines
 export const BadgeContainer = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+`;
 
-  /* two across a phone */
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 0.75rem;
-  }
+// The picture on the left; what it is for and the way to the next on the right
+export const BadgeCard = styled(RaisedCard).attrs({ $small: true })`
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+`;
 
-  .card-bottom {
-    margin-top: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+export const BadgePicture = styled.div`
+  flex: none;
+  width: 6.5rem;
+  height: 6.5rem;
+
+  /* The smallest phones (320px): leaves room for a badge's longest word */
+  @media (max-width: 350px) {
+    width: 4.5rem;
+    height: 4.5rem;
   }
 `;
 
-export const BadgeCard = styled.div`
-  position: relative;
-  overflow: visible;
+export const BadgeText = styled.div`
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-
-  min-width: 140px;
-  padding: 1.2em;
-
-  background: var(--card-bg);
-  border-radius: 8px;
-
-  box-shadow: 0 1px 3px var(--shadow-color);
-  gap: 10px;
-  cursor: pointer;
-
-  @media (max-width: 768px) {
-    min-width: auto;
-    padding: 0.8em;
-    gap: 6px;
-
-    .icon-container {
-      margin-bottom: 0.25rem;
-    }
-
-    h3 {
-      font-size: 0.9rem;
-      margin: 3px 0;
-    }
-  }
+  gap: 0.35rem;
+  /* Clear of the New tag in the corner */
+  padding-top: ${({ $hasTag }) => ($hasTag ? "0.6rem" : 0)};
 `;
 
 export const IconContainer = styled.div`
@@ -80,15 +69,42 @@ export const BadgeIcon = styled.img`
   `}
 `;
 
+// Gold for a badge you have, as a prize; grey, as its picture, until then
 export const BadgeTitle = styled.div`
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+
+  @media (max-width: 350px) {
+    font-size: 1.1rem;
+  }
+
+  color: ${({ $achieved }) => ($achieved ? "var(--lesson-title-color)" : "var(--text-muted)")};
+`;
+
+export const CardDescription = styled.div`
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+`;
+
+// The bar, and how far along beside it
+export const CardProgress = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: bold;
-  margin: 6px 0;
-  color: var(--text-primary);
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+`;
+
+export const CardProgressBar = styled.div`
+  flex: 1;
+  height: 0.6rem;
+  background-color: var(--badge-progress-bg);
+  border-radius: 6px;
+  overflow: hidden;
 `;
 
 export const LevelTitle = styled.div`
@@ -178,7 +194,8 @@ export const NewTag = styled.div`
   font-size: 0.7rem;
   font-weight: 700;
 
-  border-radius: 0 8px 0 8px;
+  /* the card's own corner, top right */
+  border-radius: 0 12px 0 8px;
 `;
 
 export const LevelRow = styled.div`

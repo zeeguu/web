@@ -107,39 +107,34 @@ export default function Badges({ username }) {
                 return (
                   <s.BadgeCard key={index} onClick={() => setSelectedBadgeCategory(badgeCategory)}>
                     {meta.hasNewBadge && <s.NewTag>{strings.badgeNewTag}</s.NewTag>}
-                    <s.IconContainer>
+                    <s.BadgePicture>
                       <s.BadgeIcon
                         src={getIcon(meta.currentLevel)}
                         $achieved={meta.achievedCount > 0}
                         alt={badgeCategory.name}
                       />
-                    </s.IconContainer>
-                    <s.BadgeTitle>
-                      <div>{meta.currentLevel.name}</div>
-                    </s.BadgeTitle>
-                    <s.BadgeDescription>{meta.currentLevel.description}</s.BadgeDescription>
-                    {!meta.nextLevel.achieved ? (
-                      <div className="card-bottom">
-                        <s.ProgressWrapper>
-                          {meta.currentLevel.achieved ? <span>Next level:</span> : <span>Unlock:</span>}
-                          <s.ProgressBar>
+                    </s.BadgePicture>
+                    <s.BadgeText $hasTag={meta.hasNewBadge}>
+                      <s.BadgeTitle $achieved={meta.achievedCount > 0}>{meta.currentLevel.name}</s.BadgeTitle>
+                      <s.CardDescription>{meta.currentLevel.description}</s.CardDescription>
+                      {!meta.nextLevel.achieved ? (
+                        <s.CardProgress>
+                          <s.CardProgressBar>
                             <s.ProgressFill
                               style={{
                                 width: `${(Math.min(badgeCategory.current_value, meta.nextLevel.threshold) / meta.nextLevel.threshold) * 100}%`,
                               }}
                               $isCurrent={true}
                             />
-                          </s.ProgressBar>
-                          <s.ProgressText>
-                            {badgeCategory.current_value} / {meta.nextLevel.threshold}
-                          </s.ProgressText>
-                        </s.ProgressWrapper>
-                      </div>
-                    ) : (
-                      <s.AchievedAtBox>
-                        {formatDateTime(badgeCategory.badges[badgeCategory.badges.length - 1].achieved_at)}
-                      </s.AchievedAtBox>
-                    )}
+                          </s.CardProgressBar>
+                          {badgeCategory.current_value} / {meta.nextLevel.threshold}
+                        </s.CardProgress>
+                      ) : (
+                        <s.AchievedAtBox style={{ alignSelf: "flex-start" }}>
+                          {formatDateTime(badgeCategory.badges[badgeCategory.badges.length - 1].achieved_at)}
+                        </s.AchievedAtBox>
+                      )}
+                    </s.BadgeText>
                   </s.BadgeCard>
                 );
               })}
