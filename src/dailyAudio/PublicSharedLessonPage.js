@@ -38,6 +38,13 @@ const Card = styled.div`
   margin-bottom: 24px;
 `;
 
+// The lesson brings its own card (LessonPlayerCard)
+const LessonColumn = styled.div`
+  width: 100%;
+  max-width: 640px;
+  margin-bottom: 24px;
+`;
+
 const CTA = styled.div`
   width: 100%;
   max-width: 640px;
@@ -98,7 +105,7 @@ export default function PublicSharedLessonPage() {
     );
     body = (
       <>
-        <Card>
+        <LessonColumn>
           <LessonPlayerCard
             title={titleText}
             metadata={metadata}
@@ -109,7 +116,7 @@ export default function PublicSharedLessonPage() {
               artist: `${lessonLangName} Audio Lesson`,
             }}
           />
-        </Card>
+        </LessonColumn>
         <CTA>
           <h2>Want your own personalized {lessonLangName} lessons?</h2>
           <p>Install Zeeguu to generate audio lessons tailored to your level and the words you're learning.</p>

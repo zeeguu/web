@@ -619,7 +619,7 @@ export default function CustomAudioPlayer({
     <div
       style={{
         backgroundColor: "var(--lesson-card-bg)",
-        boxShadow: "inset 0 0 0 1px var(--card-outline)",
+        boxShadow: "var(--lesson-card-shadow)",
         borderRadius: "12px",
         padding: "20px",
         margin: "0 auto",
