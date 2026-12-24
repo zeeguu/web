@@ -10,6 +10,7 @@ import VerifyEmail from "./pages/onboarding/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
 import NoSidebarRouter from "./NoSidebarRouter";
 import LogIn from "./pages/LogIn";
+import OAuthAuthorize from "./pages/OAuthAuthorize";
 import CreateAccount from "./pages/onboarding/CreateAccount";
 import LanguagePreferences from "./pages/onboarding/LanguagePreferences";
 import LanguageVarietyPreferences from "./pages/onboarding/LanguageVarietyPreferences";
@@ -149,6 +150,8 @@ export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
         <Route path="/render" component={NoSidebarRouter} />
 
         <PrivateRoute path="/account_deletion" component={DeleteAccount} />
+
+        <PrivateRoute exact path="/oauth/authorize" component={OAuthAuthorize} />
 
         <PrivateRoute path="/verify_email" component={VerifyEmail} />
 

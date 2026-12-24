@@ -31,5 +31,6 @@ import "./badges";
 import "./friends";
 import "./leaderboards";
 import "./shortTexts";
+import "./oauth";
 
 export default Zeeguu_API;
