@@ -40,6 +40,9 @@ export default function Badges({ username }) {
       return {
         name: badge_category.name,
         current_value: badge_category.current_value,
+        // Of a friend we get only the levels earned, and how many there are.
+        // An API that does not send that yet: unknown, so no total is shown.
+        levelCount: badge_category.level_count ?? (username ? null : processedBadges.length),
         badges: processedBadges,
       };
     });
@@ -69,11 +72,10 @@ export default function Badges({ username }) {
     }
   }, [api, username]);
 
-  // Of a friend we get only the levels earned, not how many there are
   const levelText = (achievedCount, levelCount) => {
     if (achievedCount === 0) return strings.badgeNotYet;
     const level = `${strings.badgeLevel} ${achievedCount}`;
-    return username ? level : `${level} / ${levelCount}`;
+    return levelCount ? `${level} / ${levelCount}` : level;
   };
 
   const percentOf = (value, threshold) => (Math.min(value, threshold) / threshold) * 100;
@@ -155,9 +157,13 @@ export default function Badges({ username }) {
                             )}
                           </s.LevelSquare>
                         ))}
-                        <s.CardLevelCount>
-                          {levelText(meta.achievedCount, badgeCategory.badges.length)}
-                        </s.CardLevelCount>
+                        {Array.from(
+                          { length: Math.max(0, badgeCategory.levelCount - badgeCategory.badges.length) },
+                          (_, i) => (
+                            <s.LevelSquare key={`not-sent-${i}`} />
+                          ),
+                        )}
+                        <s.CardLevelCount>{levelText(meta.achievedCount, badgeCategory.levelCount)}</s.CardLevelCount>
                       </s.CardLevels>
                     </s.BadgeText>
                   </s.BadgeCard>
