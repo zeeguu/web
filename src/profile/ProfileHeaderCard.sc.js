@@ -1,13 +1,10 @@
 import styled from "styled-components";
 import { orange500, streakFireOrange } from "../components/colors";
+import { RaisedCard } from "../components/RaisedCard.sc";
 
-export const HeaderCard = styled.div`
+export const HeaderCard = styled(RaisedCard)`
   position: relative;
-  background: var(--card-bg);
-  border-radius: 8px;
-  padding: 1rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px var(--shadow-color);
   display: flex;
   align-items: center;
   gap: 2rem;

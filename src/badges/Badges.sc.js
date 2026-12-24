@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { orange500, zeeguuOrange } from "../components/colors";
+import { RaisedCard } from "../components/RaisedCard.sc";
 
 export const BadgeContainer = styled.div`
   display: grid;
@@ -20,7 +21,7 @@ export const BadgeContainer = styled.div`
   }
 `;
 
-export const BadgeCard = styled.div`
+export const BadgeCard = styled(RaisedCard).attrs({ $small: true })`
   position: relative;
   overflow: visible;
   display: flex;
@@ -30,10 +31,6 @@ export const BadgeCard = styled.div`
   min-width: 140px;
   padding: 1.2em;
 
-  background: var(--card-bg);
-  border-radius: 8px;
-
-  box-shadow: 0 1px 3px var(--shadow-color);
   gap: 10px;
   cursor: pointer;
 
@@ -178,7 +175,8 @@ export const NewTag = styled.div`
   font-size: 0.7rem;
   font-weight: 700;
 
-  border-radius: 0 8px 0 8px;
+  /* the card's own corner, top right */
+  border-radius: 0 12px 0 8px;
 `;
 
 export const LevelRow = styled.div`

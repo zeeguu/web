@@ -164,7 +164,7 @@ export default function FriendRow({
               sx={{
                 color: streakFireOrange,
                 fontSize: "1.4rem",
-                filter: "drop-shadow(2px 0 0 var(--card-bg)) drop-shadow(0 2px 0 var(--card-bg))",
+                filter: "drop-shadow(2px 0 0 var(--raised-card-bg)) drop-shadow(0 2px 0 var(--raised-card-bg))",
               }}
             />
             <LocalFireDepartmentIcon sx={{ color: streakFireOrange, fontSize: "1.4rem" }} />
