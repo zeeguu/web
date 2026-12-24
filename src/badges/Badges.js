@@ -123,31 +123,27 @@ export default function Badges({ username }) {
                         {meta.currentLevel.name}
                       </s.BadgeTitle>
                       <s.CardDescription>{meta.currentLevel.description}</s.CardDescription>
-                      {!meta.nextLevel.achieved ? (
-                        <s.CardProgress>
-                          {/* Earned: the bar is about the next level, so it says which.
-                              Not yet: the title is already what it leads to. */}
-                          {meta.currentLevel.achieved && (
-                            <span>
-                              {strings.badgeNext} <b>{meta.nextLevel.name}</b>
-                            </span>
-                          )}
-                          <s.CardProgressCount $besideBar={!meta.currentLevel.achieved}>
-                            {badgeCategory.current_value} / {meta.nextLevel.threshold}
-                          </s.CardProgressCount>
-                          <s.CardProgressBar $besideCount={!meta.currentLevel.achieved}>
-                            <s.ProgressFill
-                              $percent={percentOf(badgeCategory.current_value, meta.nextLevel.threshold)}
-                              $isCurrent={true}
-                              $color={colors.bar}
-                            />
-                          </s.CardProgressBar>
-                        </s.CardProgress>
-                      ) : (
-                        <s.AchievedAtBox style={{ alignSelf: "flex-start" }}>
-                          {formatDateTime(badgeCategory.badges[badgeCategory.badges.length - 1].achieved_at)}
-                        </s.AchievedAtBox>
-                      )}
+                      {/* Which levels are earned, and roughly how far the next one is.
+                          The numbers are a tap away, with the levels. */}
+                      <s.CardLevels>
+                        {badgeCategory.badges.map((badge, i) => (
+                          <s.LevelSquare key={i}>
+                            {badge.achieved && <s.LevelSquareFill $percent={100} $color={colors.bar} />}
+                            {!badge.achieved && badge === meta.nextLevel && (
+                              <s.LevelSquareFill
+                                $percent={percentOf(badgeCategory.current_value, badge.threshold)}
+                                $color={colors.bar}
+                                $isPartial
+                              />
+                            )}
+                          </s.LevelSquare>
+                        ))}
+                        <s.CardLevelCount>
+                          {meta.achievedCount > 0
+                            ? `${strings.badgeLevel} ${meta.achievedCount} / ${badgeCategory.badges.length}`
+                            : strings.badgeNotYet}
+                        </s.CardLevelCount>
+                      </s.CardLevels>
                     </s.BadgeText>
                   </s.BadgeCard>
                 );

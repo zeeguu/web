@@ -88,42 +88,36 @@ export const CardDescription = styled.div`
   color: var(--text-secondary);
 `;
 
-// What the bar leads to and how far along, over the bar; with nothing to
-// name, how far along goes beside it
-export const CardProgress = styled.div`
+// A square per level, then which level it is
+export const CardLevels = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  column-gap: 0.5rem;
-  row-gap: 0.25rem;
-  margin-top: 0.25rem;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+`;
+
+export const LevelSquare = styled.div`
+  flex: 0 1 1.25rem;
+  height: 0.75rem;
+  background-color: var(--badge-progress-bg);
+  border-radius: 4px;
+  overflow: hidden;
+`;
+
+// Paler while the level is still on its way
+export const LevelSquareFill = styled.div`
+  width: ${({ $percent }) => $percent}%;
+  height: 100%;
+  background-color: ${({ $color }) => $color};
+  opacity: ${({ $isPartial }) => ($isPartial ? 0.55 : 1)};
+`;
+
+export const CardLevelCount = styled.div`
+  margin-left: auto;
+  padding-left: 0.2rem;
+  white-space: nowrap;
   font-size: 0.8rem;
   color: var(--text-muted);
-
-  /* A long name wraps in its own column, the count beside it; where even its
-     longest word leaves no room, the count goes under it */
-  span {
-    flex: 1 1 min-content;
-  }
-
-  b {
-    color: var(--text-secondary);
-  }
-`;
-
-export const CardProgressCount = styled.div`
-  margin-left: auto;
-  white-space: nowrap;
-  order: ${({ $besideBar }) => ($besideBar ? 1 : 0)};
-`;
-
-export const CardProgressBar = styled.div`
-  flex: ${({ $besideCount }) => ($besideCount ? 1 : "0 0 100%")};
-  align-self: center;
-  height: 0.6rem;
-  background-color: var(--badge-progress-bg);
-  border-radius: 6px;
-  overflow: hidden;
 `;
 
 export const LevelTitle = styled.div`
