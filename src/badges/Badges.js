@@ -69,6 +69,13 @@ export default function Badges({ username }) {
     }
   }, [api, username]);
 
+  // Of a friend we get only the levels earned, not how many there are
+  const levelText = (achievedCount, levelCount) => {
+    if (achievedCount === 0) return strings.badgeNotYet;
+    const level = `${strings.badgeLevel} ${achievedCount}`;
+    return username ? level : `${level} / ${levelCount}`;
+  };
+
   const percentOf = (value, threshold) => (Math.min(value, threshold) / threshold) * 100;
 
   const getIcon = (badge) => (badge.icon_name ? iconBasePath + badge.icon_name : defaultLogoPath);
@@ -109,7 +116,17 @@ export default function Badges({ username }) {
                 const colors = badgeColors(meta.currentLevel.icon_name);
 
                 return (
-                  <s.BadgeCard key={index} onClick={() => setSelectedBadgeCategory(badgeCategory)}>
+                  <s.BadgeCard
+                    key={index}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedBadgeCategory(badgeCategory)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault(); // Space would scroll the page
+                      setSelectedBadgeCategory(badgeCategory);
+                    }}
+                  >
                     {meta.hasNewBadge && <s.NewTag>{strings.badgeNewTag}</s.NewTag>}
                     <s.BadgePicture>
                       <s.BadgeIcon
@@ -123,31 +140,25 @@ export default function Badges({ username }) {
                         {meta.currentLevel.name}
                       </s.BadgeTitle>
                       <s.CardDescription>{meta.currentLevel.description}</s.CardDescription>
-                      {!meta.nextLevel.achieved ? (
-                        <s.CardProgress>
-                          {/* Earned: the bar is about the next level, so it says which.
-                              Not yet: the title is already what it leads to. */}
-                          {meta.currentLevel.achieved && (
-                            <span>
-                              {strings.badgeNext} <b>{meta.nextLevel.name}</b>
-                            </span>
-                          )}
-                          <s.CardProgressCount $besideBar={!meta.currentLevel.achieved}>
-                            {badgeCategory.current_value} / {meta.nextLevel.threshold}
-                          </s.CardProgressCount>
-                          <s.CardProgressBar $besideCount={!meta.currentLevel.achieved}>
-                            <s.ProgressFill
-                              $percent={percentOf(badgeCategory.current_value, meta.nextLevel.threshold)}
-                              $isCurrent={true}
-                              $color={colors.bar}
-                            />
-                          </s.CardProgressBar>
-                        </s.CardProgress>
-                      ) : (
-                        <s.AchievedAtBox style={{ alignSelf: "flex-start" }}>
-                          {formatDateTime(badgeCategory.badges[badgeCategory.badges.length - 1].achieved_at)}
-                        </s.AchievedAtBox>
-                      )}
+                      {/* Which levels are earned, and roughly how far the next one is.
+                          The numbers are a tap away, with the levels. */}
+                      <s.CardLevels>
+                        {badgeCategory.badges.map((badge, i) => (
+                          <s.LevelSquare key={i}>
+                            {badge.achieved && <s.LevelSquareFill $percent={100} $color={colors.bar} />}
+                            {!badge.achieved && badge === meta.nextLevel && (
+                              <s.LevelSquareFill
+                                $percent={percentOf(badgeCategory.current_value, badge.threshold)}
+                                $color={colors.bar}
+                                $isPartial
+                              />
+                            )}
+                          </s.LevelSquare>
+                        ))}
+                        <s.CardLevelCount>
+                          {levelText(meta.achievedCount, badgeCategory.badges.length)}
+                        </s.CardLevelCount>
+                      </s.CardLevels>
                     </s.BadgeText>
                   </s.BadgeCard>
                 );
