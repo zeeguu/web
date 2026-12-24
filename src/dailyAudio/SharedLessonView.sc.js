@@ -14,6 +14,13 @@ export const LessonCardHeading = styled.div`
 
   h2 {
     margin-top: 0;
+    /* A long word wraps rather than push the close button off the card */
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    flex-shrink: 0;
   }
 `;
 

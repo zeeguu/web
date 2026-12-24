@@ -20,3 +20,8 @@ export default {
 export const SharedInTheApp = {
   args: { headerAction: <CloseIconButton onClick={fn()} ariaLabel="Close shared lesson" /> },
 };
+
+// A word wider than a phone's card wraps; the close button stays on it
+export const LongWord = {
+  args: { ...SharedInTheApp.args, title: "Die Krankenversicherungskartennummer" },
+};
