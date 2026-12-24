@@ -12,6 +12,14 @@ import Footer from "./_pages_shared/Footer.sc";
 import ButtonContainer from "./_pages_shared/ButtonContainer.sc";
 import Button from "./_pages_shared/Button.sc";
 import FullWidthErrorMsg from "../components/FullWidthErrorMsg.sc";
+import {
+  ConsentBody,
+  Prompt,
+  DomainBadge,
+  ScopeList,
+  StatusMessage,
+  SignedInNote,
+} from "./OAuthAuthorize.sc";
 
 const SCOPE_DESCRIPTIONS = {
   read: "Read your Zeeguu words due for practice",
@@ -104,48 +112,20 @@ export default function OAuthAuthorize() {
           </ButtonContainer>
         )}
 
-        {!info && !error && (
-          <p style={{ textAlign: "center", color: "var(--text-secondary)", padding: "1.5rem 0" }}>
-            Verifying app details...
-          </p>
-        )}
+        {!info && !error && <StatusMessage>Verifying app details...</StatusMessage>}
 
         {info && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <p style={{ fontSize: "1.05rem", lineHeight: 1.5, margin: 0 }}>
+          <ConsentBody>
+            <Prompt>
               <strong>{info.client_name}</strong>{" "}
-              <span
-                style={{
-                  fontFamily: "monospace",
-                  background: "var(--bg-secondary)",
-                  border: "1px solid var(--border-light)",
-                  padding: "2px 8px",
-                  borderRadius: "6px",
-                  fontSize: "0.95rem",
-                }}
-              >
-                {info.client_domain}
-              </span>{" "}
-              wants access to your Zeeguu account:
-            </p>
+              <DomainBadge>{info.client_domain}</DomainBadge> wants access to your Zeeguu account:
+            </Prompt>
 
-            <ul
-              style={{
-                background: "var(--bg-secondary)",
-                border: "1px solid var(--border-light)",
-                borderRadius: "10px",
-                padding: "0.9rem 1.25rem 0.9rem 2rem",
-                margin: 0,
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.5rem",
-                lineHeight: 1.45,
-              }}
-            >
+            <ScopeList>
               {info.scopes.map((scope) => (
                 <li key={scope}>{SCOPE_DESCRIPTIONS[scope] || scope}</li>
               ))}
-            </ul>
+            </ScopeList>
 
             <ButtonContainer className={"padding-medium"}>
               <Button
@@ -161,20 +141,19 @@ export default function OAuthAuthorize() {
                 className="full-width-btn grey"
                 disabled={submitting !== null}
                 onClick={() => handleDecision("deny")}
-                style={{ marginTop: "0.6rem" }}
               >
                 {submitting === "deny" ? "Cancelling..." : "Deny"}
               </Button>
             </ButtonContainer>
-          </div>
+          </ConsentBody>
         )}
       </Main>
 
       <Footer>
         {userDetails?.email && (
-          <p className="centered" style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+          <SignedInNote className="centered">
             Signed in as <strong>{userDetails.email}</strong>
-          </p>
+          </SignedInNote>
         )}
       </Footer>
     </CardPage>
