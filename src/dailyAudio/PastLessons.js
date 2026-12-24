@@ -381,6 +381,7 @@ function InlineLessonPlayer({ lesson, api, userDetails, onLessonCompleted, onPro
           maxWidth: "600px",
           margin: "0 auto",
           backgroundColor: "transparent",
+          boxShadow: "none",
           padding: 0,
         }}
         onPlay={() => {
