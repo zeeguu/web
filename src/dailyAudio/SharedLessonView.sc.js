@@ -7,6 +7,23 @@ export const LessonCard = styled.div`
   border: none;
 `;
 
+// The title and metadata on the player's card: the card pads the top, and
+// there is room before the controls
+export const LessonCardHeading = styled.div`
+  margin-bottom: 24px;
+
+  h2 {
+    margin-top: 0;
+    /* A long word wraps rather than push the close button off the card */
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    flex-shrink: 0;
+  }
+`;
+
 export const SubtleLessonCard = styled.div`
   padding: 10px 14px;
   border-radius: 14px;

@@ -10,7 +10,6 @@
   "src/components/CloseIconButton.js",
   "src/components/CollapsablePanel.js",
   "src/components/ColumnWidth.sc.js",
-  "src/components/CustomAudioPlayer.js",
   "src/components/DailyAudioNotificationDot.js",
   "src/components/DailyFeedbackBanner.js",
   "src/components/DevButton.js",

@@ -134,9 +134,10 @@
   --orange-bright-text: #c27c00;
   --orange-deep: #e07b00;
   /* The lesson card weighs more than the settings card under it: the
-     settings card sits on the page's colour with an outline, the lesson
-     card keeps its tint (a lifted navy in dark). A deeper tint (#fff4d6)
-     was tried for it, and read too dark on a phone (Dec 2026). */
+     settings card sits flat on the page's colour with an outline, the
+     lesson card is raised, white with a warm shadow (in dark, a lifted navy
+     and no shadow). Tried and dropped (Dec 2026): a deeper tint (#fff4d6),
+     too dark on a phone, and light blue, foreign on the warm page. */
   --navy-lifted: #2a2a4d;
   /* Indigo, the accent across from the amber: text 6.6:1 on its tint */
   --indigo-text: #4a3fa8;
@@ -145,21 +146,21 @@
   /* The Listen page's parts, by role, so their colours can be tuned
      together: lesson title, the Play button and its ▶, the player's
      progress bar and its track, the New pill, the quiet links under the
-     page, and an outline around its cards (none: transparent). Light:
+     page, and the lesson card's ground and shadow. Light:
      the title the brightest amber at large text's 3:1 (the brand orange
      was 1.7:1). Both: the Play button a deep orange, its white ▶ at
      3:1 (on the brand orange, 1.7:1); the bar brand orange at 70% on a
-     faint orange track. The pill indigo, across from the amber. */
+     faint orange track (light: a step stronger, to show on white). The pill indigo, across from the amber. */
   --lesson-title-color: var(--orange-bright-text);
   --play-button-color: var(--orange-deep);
   --play-icon-color: #ffffff;
   --player-progress-color: var(--orange-400-strong);
-  --player-track-color: var(--orange-400-faint);
+  --player-track-color: var(--orange-200);
   --new-pill-text: var(--indigo-text);
   --new-pill-bg: var(--indigo-tint);
   --quiet-link-color: var(--text-secondary);
-  --card-outline: var(--orange-200);
-  --lesson-card-bg: var(--orange-100);
+  --lesson-card-bg: #ffffff;
+  --lesson-card-shadow: 0 1px 3px rgb(80 55 0 / 10%), 0 6px 20px rgb(80 55 0 / 12%);
   --settings-card-bg: var(--bg-primary);
   --settings-card-outline: var(--orange-200);
 
@@ -260,8 +261,8 @@
   --new-pill-text: var(--tinted-red-text);
   --new-pill-bg: hsl(352 70% 50% / 11%);
   --quiet-link-color: var(--text-secondary);
-  --card-outline: transparent;
   --lesson-card-bg: var(--navy-lifted);
+  --lesson-card-shadow: none;
   --settings-card-bg: var(--bg-primary);
   --settings-card-outline: var(--border-light);
 
