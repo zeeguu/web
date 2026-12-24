@@ -69,6 +69,8 @@ export default function Badges({ username }) {
     }
   }, [api, username]);
 
+  const percentOf = (value, threshold) => (Math.min(value, threshold) / threshold) * 100;
+
   const getIcon = (badge) => (badge.icon_name ? iconBasePath + badge.icon_name : defaultLogoPath);
 
   const formatDateTime = (iso) =>
@@ -135,9 +137,7 @@ export default function Badges({ username }) {
                           </s.CardProgressCount>
                           <s.CardProgressBar $besideCount={!meta.currentLevel.achieved}>
                             <s.ProgressFill
-                              style={{
-                                width: `${(Math.min(badgeCategory.current_value, meta.nextLevel.threshold) / meta.nextLevel.threshold) * 100}%`,
-                              }}
+                              $percent={percentOf(badgeCategory.current_value, meta.nextLevel.threshold)}
                               $isCurrent={true}
                               $color={colors.bar}
                             />
@@ -185,9 +185,7 @@ export default function Badges({ username }) {
                       <s.ProgressWrapper>
                         <s.ProgressBar>
                           <s.ProgressFill
-                            style={{
-                              width: `${(Math.min(selectedBadgeCategory.current_value, badge.threshold) / badge.threshold) * 100}%`,
-                            }}
+                            $percent={percentOf(selectedBadgeCategory.current_value, badge.threshold)}
                             $isCurrent={badge === meta.nextLevel}
                             $color={badgeColors(badge.icon_name).bar}
                           />

@@ -184,9 +184,15 @@ export const ProgressBar = styled.div`
   overflow: hidden;
 `;
 
+// As wide as its track and cut off at $percent, so that its color deepens
+// towards the goal and is full only there: how strong it is says how close
 export const ProgressFill = styled.div`
   height: 100%;
-  background-color: ${({ $isCurrent, $color }) => ($isCurrent ? $color : "var(--text-primary)")};
+  clip-path: inset(0 ${({ $percent }) => 100 - $percent}% 0 0);
+  background: ${({ $isCurrent, $color }) =>
+    $isCurrent
+      ? `linear-gradient(to right, color-mix(in srgb, ${$color} 40%, transparent), ${$color})`
+      : "var(--text-primary)"};
 `;
 
 export const ProgressText = styled.div`
