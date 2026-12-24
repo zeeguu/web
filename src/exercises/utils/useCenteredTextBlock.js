@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { centeringOffset } from "./centeringOffset";
+import { REVEAL_DURATION_MS, REVEAL_EASING } from "./useFlipOnReveal";
 
 // Right edge of everything laid out in the paragraph, relative to `left`.
 // Margins count: the cloze slot has one that belongs to its width.
@@ -24,15 +25,37 @@ function rightEdges(paragraph, left) {
  * Moves the box (`left`) rather than narrowing it, so it can never change
  * where the lines break. The element must be position: relative. `transform`
  * is left alone because useFlipOnReveal animates it; call this hook before
- * that one, so it measures the final position.
+ * that one, so it measures the position the glide starts from.
+ *
+ * With `glide` (once the answer is shown) the text moves to its new place
+ * together with the reveal. Without it, the text is simply placed there.
  */
-export function useCenteredTextBlock(ref) {
+export function useCenteredTextBlock(ref, { glide = false } = {}) {
+  const offset = useRef(null);
+  const animation = useRef(null);
+  const glideRef = useRef(glide);
+  glideRef.current = glide;
+
   const center = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     const { left, width } = el.getBoundingClientRect();
     const edges = [...el.querySelectorAll(".textParagraph")].flatMap((p) => rightEdges(p, left));
-    el.style.left = `${centeringOffset(width, edges)}px`;
+    const newOffset = centeringOffset(width, edges);
+    if (newOffset === offset.current) return;
+
+    // Mid-glide this is where the text is right now, so a second change
+    // (the translation arrives a render after the answer) carries on from it.
+    const from = getComputedStyle(el).left;
+    const isFirst = offset.current === null;
+    offset.current = newOffset;
+    animation.current?.cancel();
+    el.style.left = `${newOffset}px`;
+    if (isFirst || !glideRef.current) return;
+    animation.current = el.animate?.([{ left: from }, { left: `${newOffset}px` }], {
+      duration: REVEAL_DURATION_MS,
+      easing: REVEAL_EASING,
+    });
   }, [ref]);
 
   useLayoutEffect(center);

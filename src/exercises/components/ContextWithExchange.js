@@ -24,7 +24,7 @@ export default function ContextWithExchange({
   setTranslatedWords,
 }) {
   const contextRef = useRef(null);
-  useCenteredTextBlock(contextRef);
+  useCenteredTextBlock(contextRef, { glide: isExerciseOver });
   useFlipOnReveal(contextRef, isExerciseOver);
 
   // Highlight only what the bookmark covers. Tokenizer-detected MWE
@@ -45,7 +45,7 @@ export default function ContextWithExchange({
       >
         <div
           className="contextExample"
-          style={{ display: "inline-block", position: "relative", textAlign: "left" }}
+          style={{ position: "relative", textAlign: "left" }}
           ref={contextRef}
         >
           <ClozeTranslatableText

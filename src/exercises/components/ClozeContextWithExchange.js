@@ -60,7 +60,7 @@ export default function ClozeContextWithExchange({
   const [isKeyboardCollapsed, setIsKeyboardCollapsed] = useState(getInitialKeyboardCollapsed);
   const clozeInputRef = useRef(null);
   const contextRef = useRef(null);
-  useCenteredTextBlock(contextRef);
+  useCenteredTextBlock(contextRef, { glide: isExerciseOver });
   useFlipOnReveal(contextRef, isExerciseOver);
 
   const answerLanguageCode = exerciseBookmark?.from_lang;
@@ -82,7 +82,7 @@ export default function ClozeContextWithExchange({
       >
         <div
           className="contextExample"
-          style={{ display: "inline-block", position: "relative", textAlign: "left" }}
+          style={{ position: "relative", textAlign: "left" }}
           ref={contextRef}
         >
           <ClozeTranslatableText
