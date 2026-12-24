@@ -69,6 +69,9 @@ const Exercise = styled.div`
     font-weight: 500;
     line-height: 1.4em;
     min-height: 4.5em; /* Prevent layout jump when example length changes */
+    /* Lines of similar length, no lone last word; useCenteredTextBlock then
+       centers them as a block. */
+    text-wrap: balance;
   }
 
   /* Click-word exercises require larger tap targets — bumping line-height
@@ -141,8 +144,8 @@ const Exercise = styled.div`
   @media screen and (max-width: 768px) {
     .contextExample {
       margin-top: 0.5em;
-      margin-left: 0.5em;
-      margin-right: 0.5em;
+      margin-left: 1rem;
+      margin-right: 1rem;
       font-size: 1.2em;
     }
 

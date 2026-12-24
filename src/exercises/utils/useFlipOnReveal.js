@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
-const DEFAULT_DURATION_MS = 320;
+export const REVEAL_DURATION_MS = 320;
+export const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /**
  * FLIP animation for the moment an exercise transitions to its reveal
@@ -10,24 +11,24 @@ const DEFAULT_DURATION_MS = 320;
  * different nodes, render both (one hidden) so the ref points at the
  * same element throughout.
  *
- * Effect deps are `[isExerciseOver]` so the layout effect only runs at
- * the two moments that matter (mount and the reveal flip), avoiding a
- * forced `getBoundingClientRect` reflow on every parent re-render (e.g.
- * every keystroke into a cloze field).
+ * The start position is read while rendering the reveal, when the DOM still
+ * shows the exercise: one taken at mount is out of date once the learner has
+ * typed or switched example, and missing if the exercise was still loading.
+ * Reading it only then also avoids a forced `getBoundingClientRect` reflow
+ * on every parent re-render (e.g. every keystroke into a cloze field).
  */
-export function useFlipOnReveal(ref, isExerciseOver, { durationMs = DEFAULT_DURATION_MS } = {}) {
+export function useFlipOnReveal(ref, isExerciseOver, { durationMs = REVEAL_DURATION_MS } = {}) {
   const lastRect = useRef(null);
+  const wasOver = useRef(isExerciseOver);
+
+  if (isExerciseOver && !wasOver.current && ref.current && !lastRect.current) {
+    lastRect.current = ref.current.getBoundingClientRect();
+  }
 
   useLayoutEffect(() => {
+    wasOver.current = isExerciseOver;
     const el = ref.current;
-    if (!el) return;
-
-    if (!isExerciseOver) {
-      lastRect.current = el.getBoundingClientRect();
-      return;
-    }
-
-    if (!lastRect.current) return;
+    if (!el || !isExerciseOver || !lastRect.current) return;
 
     const newRect = el.getBoundingClientRect();
     const dx = lastRect.current.left - newRect.left;
@@ -42,7 +43,7 @@ export function useFlipOnReveal(ref, isExerciseOver, { durationMs = DEFAULT_DURA
     // and the end-state into one paint and skips the transition.
     // eslint-disable-next-line no-unused-expressions
     el.offsetWidth;
-    el.style.transition = `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    el.style.transition = `transform ${durationMs}ms ${REVEAL_EASING}`;
     el.style.transform = "translate(0, 0)";
 
     const onEnd = () => {

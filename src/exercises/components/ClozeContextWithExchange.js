@@ -2,6 +2,7 @@ import { useContext, useState, useRef, useMemo } from "react";
 import { ClozeTranslatableText } from "./ClozeTranslatableText.js";
 import ClozeInputField from "./ClozeInputField.js";
 import ContextNavigationControls from "./ContextNavigationControls.js";
+import { useCenteredTextBlock } from "../utils/useCenteredTextBlock.js";
 import { useFlipOnReveal } from "../utils/useFlipOnReveal.js";
 import VirtualKeyboard from "../../components/VirtualKeyboard/VirtualKeyboard.js";
 import SpecialCharacterBar, { hasSpecialCharacters } from "../../components/VirtualKeyboard/SpecialCharacterBar.js";
@@ -59,6 +60,7 @@ export default function ClozeContextWithExchange({
   const [isKeyboardCollapsed, setIsKeyboardCollapsed] = useState(getInitialKeyboardCollapsed);
   const clozeInputRef = useRef(null);
   const contextRef = useRef(null);
+  useCenteredTextBlock(contextRef, { glide: isExerciseOver });
   useFlipOnReveal(contextRef, isExerciseOver);
 
   const answerLanguageCode = exerciseBookmark?.from_lang;
@@ -80,7 +82,7 @@ export default function ClozeContextWithExchange({
       >
         <div
           className="contextExample"
-          style={{ display: "inline-block", position: "relative", textAlign: "left" }}
+          style={{ position: "relative", textAlign: "left" }}
           ref={contextRef}
         >
           <ClozeTranslatableText
