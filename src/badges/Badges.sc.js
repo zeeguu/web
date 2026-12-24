@@ -185,14 +185,17 @@ export const ProgressBar = styled.div`
 `;
 
 // As wide as its track and cut off at $percent, so that its color deepens
-// towards the goal and is full only there: how strong it is says how close
+// towards the goal and is full only there: how strong it is says how close.
+// A mask, not color-mix(): that needs iOS 16.2, and without it the bar would
+// be empty; without the mask it is only in full color.
+const DEEPENING = "linear-gradient(to right, rgb(0 0 0 / 40%), rgb(0 0 0))";
+
 export const ProgressFill = styled.div`
   height: 100%;
   clip-path: inset(0 ${({ $percent }) => 100 - $percent}% 0 0);
-  background: ${({ $isCurrent, $color }) =>
-    $isCurrent
-      ? `linear-gradient(to right, color-mix(in srgb, ${$color} 40%, transparent), ${$color})`
-      : "var(--text-primary)"};
+  background-color: ${({ $isCurrent, $color }) => ($isCurrent ? $color : "var(--text-primary)")};
+  -webkit-mask-image: ${({ $isCurrent }) => ($isCurrent ? DEEPENING : "none")};
+  mask-image: ${({ $isCurrent }) => ($isCurrent ? DEEPENING : "none")};
 `;
 
 export const ProgressText = styled.div`
