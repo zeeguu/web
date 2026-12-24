@@ -24,6 +24,12 @@ export const BadgePicture = styled.div`
   flex: none;
   width: 6.5rem;
   height: 6.5rem;
+
+  /* The smallest phones (320px): leaves room for a badge's longest word */
+  @media (max-width: 350px) {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
 `;
 
 export const BadgeText = styled.div`
@@ -69,6 +75,11 @@ export const BadgeTitle = styled.div`
   font-weight: 800;
   line-height: 1.15;
   overflow-wrap: anywhere;
+
+  @media (max-width: 350px) {
+    font-size: 1.1rem;
+  }
+
   color: ${({ $achieved }) => ($achieved ? "var(--lesson-title-color)" : "var(--text-muted)")};
 `;
 
