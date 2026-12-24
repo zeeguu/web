@@ -90,10 +90,13 @@ const BADGES = [
   ]),
 ];
 
-// As the API sends a friend's: only the levels earned, and no progress
-const FRIEND_BADGES = BADGES.map(({ name, badges }) => ({ name, badges: badges.filter((b) => b.achieved) })).filter(
-  ({ badges }) => badges.length > 0,
-);
+// As the API sends a friend's: only the levels earned, how many there are, and
+// no progress
+const FRIEND_BADGES = BADGES.map(({ name, badges }) => ({
+  name,
+  badges: badges.filter((b) => b.achieved),
+  level_count: badges.length,
+})).filter(({ badges }) => badges.length > 0);
 
 export default {
   title: "Profile/Badges",
