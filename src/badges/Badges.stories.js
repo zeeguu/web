@@ -45,6 +45,38 @@ const BADGES = [
       level("Fluent Listener", "150 lessons deep. You hear meaning where others hear noise.", "completed-audio-lessons", 150, true),
     ],
   },
+  {
+    name: "Translated words",
+    current_value: 1310,
+    badges: [
+      level("Lexicon Navigator", "1000 words in. At this point, you're arguing with the dictionary.", "translated-words", 1000, true),
+      level("Dictionary", "Translate 2500 words", "translated-words", 2500, false),
+    ],
+  },
+  {
+    name: "Exercises",
+    current_value: 120,
+    badges: [
+      level("Quiz Taker", "100 exercises solved", "correct-exercises", 100, true),
+      level("Quiz Master", "Solve 250 exercises", "correct-exercises", 250, false),
+    ],
+  },
+  {
+    name: "Friends",
+    current_value: 3,
+    badges: [
+      level("Good Company", "Your first friend", "friends", 1, true),
+      level("Herd", "Have 5 friends", "friends", 5, false),
+    ],
+  },
+  // No color of its own yet: gold
+  {
+    name: "New kind",
+    current_value: 2,
+    badges: [level("Something New", "A badge without a picture", "", 1, true), level("Newer", "Later", "", 4, false)].map(
+      (each) => ({ ...each, icon_name: null }),
+    ),
+  },
   // None yet
   {
     name: "Streak",

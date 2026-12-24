@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { orange500, zeeguuOrange } from "../components/colors";
+import { orange500 } from "../components/colors";
 import { RaisedCard } from "../components/RaisedCard.sc";
 
 // One badge a row on a phone, two on a desktop: narrower, the descriptions
@@ -69,7 +69,7 @@ export const BadgeIcon = styled.img`
   `}
 `;
 
-// Gold for a badge you have, as a prize; grey, as its picture, until then
+// The badge's color ($color) once you have it; grey, as its picture, until then
 export const BadgeTitle = styled.div`
   font-size: 1.3rem;
   font-weight: 800;
@@ -80,7 +80,7 @@ export const BadgeTitle = styled.div`
     font-size: 1.1rem;
   }
 
-  color: ${({ $achieved }) => ($achieved ? "var(--lesson-title-color)" : "var(--text-muted)")};
+  color: ${({ $achieved, $color }) => ($achieved ? $color : "var(--text-muted)")};
 `;
 
 export const CardDescription = styled.div`
@@ -167,7 +167,7 @@ export const ProgressBar = styled.div`
 
 export const ProgressFill = styled.div`
   height: 100%;
-  background-color: ${({ $isCurrent }) => ($isCurrent ? zeeguuOrange : "var(--text-primary)")};
+  background-color: ${({ $isCurrent, $color }) => ($isCurrent ? $color : "var(--text-primary)")};
 `;
 
 export const ProgressText = styled.div`

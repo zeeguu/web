@@ -96,6 +96,27 @@
 
   --badge-progress-bg: #e5e5e5;
 
+  /* A color per badge (badgeColors.js), after the activity it is about, as in
+     the activity chart: blues for reading and translating, greens for
+     exercises and the words learned there, purple for listening, the flame's
+     orange for streaks, pink for friends. The bar is its elephant's color, a
+     step stronger; the title darker, 4.5:1 or more on the white card, and in
+     dark the elephant's own. */
+  --badge-read-articles-title: #2467b5;
+  --badge-read-articles-bar: #64b5f6;
+  --badge-translated-words-title: #0e7c90;
+  --badge-translated-words-bar: #35bcd0;
+  --badge-correct-exercises-title: #567a12;
+  --badge-correct-exercises-bar: #8db53f;
+  --badge-learned-words-title: #14785a;
+  --badge-learned-words-bar: #3db88b;
+  --badge-completed-audio-lessons-title: #6a4fd0;
+  --badge-completed-audio-lessons-bar: #9583f5;
+  --badge-streak-days-title: #b06000;
+  --badge-streak-days-bar: #ffad33;
+  --badge-friends-title: #bf3576;
+  --badge-friends-bar: #f27baa;
+
   /* Dark ink on the brand orange: white on #ffbb54 is 1.68:1, far below AA.
      Neutral rather than brown -- #3d2800 clears more (8.31:1 vs 7.51:1) but
      reads muddy on a saturated fill at pill size. #333333 is --text-primary,
@@ -295,6 +316,14 @@
   --row-active-bg: rgba(255, 255, 255, 0.04);
 
   --badge-progress-bg: #3a3a55;
+
+  --badge-read-articles-title: #a9d0ff;
+  --badge-translated-words-title: #86ddeb;
+  --badge-correct-exercises-title: #adce6d;
+  --badge-learned-words-title: #7fd6b4;
+  --badge-completed-audio-lessons-title: #ad9fff;
+  --badge-streak-days-title: #ffad33;
+  --badge-friends-title: #ffa6c9;
 
   color-scheme: dark;
 }

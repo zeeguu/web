@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { APIContext } from "../contexts/APIContext";
 import strings from "../i18n/definitions";
 import * as s from "./Badges.sc.js";
+import { badgeColors } from "./badgeColors";
 import Modal from "../components/modal_shared/Modal";
 import Header from "../components/modal_shared/Header.sc";
 import Main from "../components/modal_shared/Main.sc";
@@ -103,6 +104,7 @@ export default function Badges({ username }) {
             <s.BadgeContainer>
               {badgeCategories.map((badgeCategory, index) => {
                 const meta = getBadgeCategoryMeta(badgeCategory);
+                const colors = badgeColors(meta.currentLevel.icon_name);
 
                 return (
                   <s.BadgeCard key={index} onClick={() => setSelectedBadgeCategory(badgeCategory)}>
@@ -115,7 +117,9 @@ export default function Badges({ username }) {
                       />
                     </s.BadgePicture>
                     <s.BadgeText $hasTag={meta.hasNewBadge}>
-                      <s.BadgeTitle $achieved={meta.achievedCount > 0}>{meta.currentLevel.name}</s.BadgeTitle>
+                      <s.BadgeTitle $achieved={meta.achievedCount > 0} $color={colors.title}>
+                        {meta.currentLevel.name}
+                      </s.BadgeTitle>
                       <s.CardDescription>{meta.currentLevel.description}</s.CardDescription>
                       {!meta.nextLevel.achieved ? (
                         <s.CardProgress>
@@ -125,6 +129,7 @@ export default function Badges({ username }) {
                                 width: `${(Math.min(badgeCategory.current_value, meta.nextLevel.threshold) / meta.nextLevel.threshold) * 100}%`,
                               }}
                               $isCurrent={true}
+                              $color={colors.bar}
                             />
                           </s.CardProgressBar>
                           {badgeCategory.current_value} / {meta.nextLevel.threshold}
@@ -175,6 +180,7 @@ export default function Badges({ username }) {
                               width: `${(Math.min(selectedBadgeCategory.current_value, badge.threshold) / badge.threshold) * 100}%`,
                             }}
                             $isCurrent={badge === meta.nextLevel}
+                            $color={badgeColors(badge.icon_name).bar}
                           />
                         </s.ProgressBar>
                         <s.ProgressText>
