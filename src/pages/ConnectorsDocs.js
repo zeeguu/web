@@ -4,9 +4,11 @@ export default function ConnectorsDocs() {
       <h1>Zeeguu AI Connector (MCP)</h1>
 
       <p>
-        Connect your <a href="https://zeeguu.org">Zeeguu</a> language-learning account to Claude
-        (and other MCP-compatible AI assistants) so your personal vocabulary and spaced-repetition
-        schedule stay in sync wherever you practice.
+        <a href="https://zeeguu.org">Zeeguu</a> is primarily designed for reading, listening, and
+        spaced-repetition vocabulary practice. When you also want to practice dialogues or spoken
+        conversations, Zeeguu lets you connect your account to AI assistants like Claude (and other
+        MCP-compatible tools) so your personal vocabulary and practice schedule travel with you and
+        stay in sync.
       </p>
 
       <h2>How to Connect</h2>
