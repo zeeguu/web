@@ -1,13 +1,14 @@
+import { HeroIllustration, InfoPageContainer } from "./InfoPage.sc";
+
 export default function ConnectorsDocs() {
   return (
-    <div style={{ maxWidth: "680px", margin: "40px auto", padding: "0 20px", lineHeight: 1.6 }}>
-      <div style={{ textAlign: "center", marginBottom: "24px" }}>
+    <InfoPageContainer>
+      <HeroIllustration>
         <img
           src="/static/images/elephants/elephant-connector-amber.png"
           alt="Zeeguu elephant connecting two puzzle pieces"
-          style={{ maxWidth: "300px", width: "100%", height: "auto" }}
         />
-      </div>
+      </HeroIllustration>
 
       <h1>Zeeguu AI Connector (MCP)</h1>
 
@@ -94,6 +95,6 @@ export default function ConnectorsDocs() {
         your data. For questions or support, email{" "}
         <a href="mailto:zeeguu.team@gmail.com">zeeguu.team@gmail.com</a>.
       </p>
-    </div>
+    </InfoPageContainer>
   );
 }

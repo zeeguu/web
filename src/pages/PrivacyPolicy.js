@@ -1,11 +1,19 @@
 import PrivacyNotice from "./onboarding/PrivacyNotice";
+import { HeroIllustration, InfoPageContainer } from "./InfoPage.sc";
 
 export default function PrivacyPolicy() {
   return (
-    <div style={{ maxWidth: "600px", margin: "40px auto", padding: "0 20px" }}>
+    <InfoPageContainer>
+      <HeroIllustration>
+        <img
+          src="/static/images/elephants/elephant-privacy-amber.png"
+          alt="Zeeguu elephant holding a protective privacy shield"
+        />
+      </HeroIllustration>
+
       <PrivacyNotice />
 
-      <h3>Connected AI Apps (MCP / OAuth)</h3>
+      <h2>Connected AI Apps (MCP / OAuth)</h2>
       <p>
         If you choose to connect your Zeeguu account to an external AI assistant (such as Claude)
         via OAuth, you explicitly approve the permissions on a consent screen before any data is
@@ -19,6 +27,6 @@ export default function PrivacyPolicy() {
         can be revoked at any time by disconnecting the app in your AI client or changing your
         Zeeguu password. See <a href="/connectors">zeeguu.org/connectors</a> for details.
       </p>
-    </div>
+    </InfoPageContainer>
   );
 }
