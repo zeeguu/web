@@ -19,6 +19,7 @@ import InviteCode from "./pages/onboarding/InviteCode";
 import ArticlesRouter from "./articles/_ArticlesRouter";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import ConnectorsDocs from "./pages/ConnectorsDocs";
 import HowToDeleteAccount from "./pages/HowToDeleteAccount";
 import ExercisesRouter from "./exercises/ExercisesRouter";
 import WordsRouter from "./words/_WordsRouter";
@@ -146,6 +147,7 @@ export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
         <Route path="/install_extension" component={InstallExtension} />
         <Route path="/reset_pass" component={ResetPassword} />
         <Route path="/privacy" component={PrivacyPolicy} />
+        <Route path="/connectors" component={ConnectorsDocs} />
         <Route path="/howto/delete_account" component={HowToDeleteAccount} />
         <Route path="/render" component={NoSidebarRouter} />
 
