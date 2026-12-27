@@ -1,5 +1,8 @@
-import { fn, userEvent, within } from "storybook/test";
+import { useState } from "react";
+import { fireEvent, fn, userEvent, within } from "storybook/test";
 import { Link } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { SubtleTextButton } from "./LessonView.sc";
 import { UserContext } from "../contexts/UserContext";
 import TodayEpisodeCard from "./TodayEpisodeCard";
@@ -63,6 +66,34 @@ export const New = {};
 export const Finished = {
   args: {
     lessonData: { ...lesson, is_completed: true, listened_count: 1, next_lesson_date: null },
+  },
+};
+
+// Just listened to the end, for the fifth time: confetti, and the toast saying
+// what it is for, until the confetti has fallen
+function LessonWithToasts(args) {
+  const [lessonData, setLessonData] = useState(args.lessonData);
+  return (
+    <>
+      <ToastContainer
+        position="top-center"
+        autoClose={2000}
+        hideProgressBar
+        theme={document.documentElement.getAttribute("data-theme")}
+      />
+      <TodayEpisodeCard {...args} lessonData={lessonData} setLessonData={setLessonData} />
+    </>
+  );
+}
+
+export const JustFinished = {
+  args: {
+    api: { ...api, updateLessonState: (_id, _action, _position, onSaved) => onSaved?.() },
+    lessonData: { ...lesson, is_completed: true, listened_count: 4 },
+  },
+  render: (args) => <LessonWithToasts {...args} />,
+  play: async ({ canvasElement }) => {
+    await fireEvent.ended(canvasElement.querySelector("audio"));
   },
 };
 
