@@ -115,7 +115,7 @@ let strings = new LocalizedStrings(
       couldNotOpenText: "This text is not in your list anymore.",
       shareText: "Share this text",
       shareTextWhoCanRead:
-        "Anyone with the link can read the text. If you remove it from your history, the link stops working.",
+        "Anyone with the link can read the text, and chats show it as a preview. If you remove it from your history, the link stops working.",
       shareLink: "Share link",
       sharedText: "A shared text",
       sharedTextTitle: "A text in {0}",
@@ -1162,7 +1162,7 @@ let strings = new LocalizedStrings(
       couldNotOpenText: "Denne tekst er ikke længere på din liste.",
       shareText: "Del denne tekst",
       shareTextWhoCanRead:
-        "Alle med linket kan læse teksten. Hvis du fjerner den fra din historik, holder linket op med at virke.",
+        "Alle med linket kan læse teksten, og chats viser den som forhåndsvisning. Hvis du fjerner den fra din historik, holder linket op med at virke.",
       shareLink: "Del link",
       sharedText: "En delt tekst",
       sharedTextTitle: "En tekst på {0}",
