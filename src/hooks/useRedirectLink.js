@@ -1,21 +1,15 @@
-import { useState, useEffect } from "react";
 import redirect from "../utils/routing/routing";
 import LocalStorage from "../assorted/LocalStorage";
 
 /* This custom hook is meant to be used for redirecting
 on pages that should support redirect links */
 export default function useRedirectLink() {
-  const [existingRedirectLink, setExistingRedirectLink] = useState(null);
-
-  //check for existing redirect links
-  useEffect(() => {
-    const queryParameters = new URLSearchParams(window.location.search);
-    setExistingRedirectLink(queryParameters.get("redirectLink"));
-  }, []);
-
   function handleRedirectLinkOrGoTo(linkToRedirect) {
-    if (existingRedirectLink) {
-      redirect(existingRedirectLink);
+    // Read now, not when the app started: "Log in" on a shared article or text
+    // adds the link without a page load.
+    const redirectLink = new URLSearchParams(window.location.search).get("redirectLink");
+    if (redirectLink) {
+      redirect(redirectLink);
     } else {
       // Check if there's a previously visited page to return to
       const lastVisitedPage = LocalStorage.getLastVisitedPage();
