@@ -9,6 +9,7 @@ import { SpeechContext } from "../contexts/SpeechContext";
 import InteractiveText from "../reader/InteractiveText";
 import { TranslatableText } from "../reader/TranslatableText";
 import { MainText } from "../reader/ArticleReader.sc";
+import ShareText from "./ShareText";
 import BackArrow from "../pages/Settings/SharedComponents/BackArrow";
 import { PaddedNarrowColumn } from "../components/ColumnWidth.sc";
 import LoadingAnimation from "../components/LoadingAnimation";
@@ -40,6 +41,12 @@ const TextHeader = styled.div`
   gap: 0.75rem;
   margin: 1rem 0 0.5rem;
   color: var(--text-secondary);
+`;
+
+const TextTools = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 `;
 
 // The way to correct the guessed language, rarely needed: a small gray link
@@ -180,24 +187,27 @@ export default function TextReader() {
   const header = (
     <TextHeader>
       <BackArrow redirectLink={backTo} />
-      {shortText && learnableLanguages && (
-        <NotThisLanguage
-          aria-label={strings.languageOfThisText}
-          value=""
-          onChange={(e) => e.target.value && readAs(e.target.value)}
-        >
-          <option value="" disabled hidden>
-            {strings.formatString(strings.notThisLanguage, languageName(shortText.language))}
-          </option>
-          {learnableLanguages
-            .filter((language) => language.code !== shortText.language)
-            .map((language) => (
-              <option key={language.code} value={language.code}>
-                {languageName(language.code)}
-              </option>
-            ))}
-        </NotThisLanguage>
-      )}
+      <TextTools>
+        {shortText && learnableLanguages && (
+          <NotThisLanguage
+            aria-label={strings.languageOfThisText}
+            value=""
+            onChange={(e) => e.target.value && readAs(e.target.value)}
+          >
+            <option value="" disabled hidden>
+              {strings.formatString(strings.notThisLanguage, languageName(shortText.language))}
+            </option>
+            {learnableLanguages
+              .filter((language) => language.code !== shortText.language)
+              .map((language) => (
+                <option key={language.code} value={language.code}>
+                  {languageName(language.code)}
+                </option>
+              ))}
+          </NotThisLanguage>
+        )}
+        {shortText && <ShareText textId={shortText.id} language={shortText.language} />}
+      </TextTools>
     </TextHeader>
   );
 

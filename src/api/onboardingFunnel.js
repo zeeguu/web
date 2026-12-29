@@ -18,6 +18,7 @@ const ENTRY_POINTS = {
   landing_viewed: "landing",
   welcome_viewed: "app",
   shared_article_viewed: "shared_article",
+  shared_text_viewed: "shared_text",
 };
 
 const PLATFORM = getPlatform();

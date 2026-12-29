@@ -56,6 +56,7 @@ import ExercisesForArticle from "./exercises/ExercisesForArticle";
 import { WEB_READER } from "./reader/ArticleReader";
 import VideoPlayer from "./videos/VideoPlayer";
 import DailyAudioRouter from "./dailyAudio/_DailyAudioRouter";
+import TextLinkRouteEntry from "./texts/TextLinkRouteEntry";
 import SharedLessonRouteEntry from "./dailyAudio/SharedLessonRouteEntry";
 import AikiPage from "./aiki/AikiPage";
 import ReadArticleRouteEntry, {
@@ -189,6 +190,7 @@ export default function MainAppRouter({ hasExtension, handleSuccessfulLogIn }) {
             share target (manifest.json, ?text= and ?url=). */}
         <PrivateRouteWithLayout exact path="/texts" component={TextIntake} />
         <PrivateRouteWithLayout path="/texts/read" component={TextReader} />
+        <Route path="/text/:code" component={TextLinkRouteEntry} />
         <ReadArticleRouteEntry path="/read/article" />
         {/* Must follow /read/article, which it would otherwise swallow, and
             precede /read/:code, which would swallow it. */}
