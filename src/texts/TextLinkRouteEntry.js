@@ -6,38 +6,44 @@ import { UserContext } from "../contexts/UserContext";
 import ErrorDialog from "../components/ErrorDialog";
 import LoadingAnimation from "../components/LoadingAnimation";
 import PublicSharedArticlePage from "../reader/publicArticle/PublicSharedArticlePage";
+import { PrivateRouteWithLayout } from "../PrivateRouteWithLayout";
 import strings from "../i18n/definitions";
 
 // /text/<code>: a short text a learner shared. Without an account: the public
 // page. Logged in: the text joins the reader's own list and opens in the text
 // reader, so the words they tap are theirs.
 export default function TextLinkRouteEntry() {
-  const api = useContext(APIContext);
   const { session } = useContext(UserContext);
   const { code } = useParams();
+  if (!session) return <PublicSharedArticlePage link={code} view="text" />;
+  // The private route: it sends an account whose email isn't confirmed to do that first
+  return <PrivateRouteWithLayout path="/text/:code" component={KeepAndOpenText} />;
+}
+
+function KeepAndOpenText() {
+  const api = useContext(APIContext);
+  const { code } = useParams();
   const [textId, setTextId] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!session) return; // the public page resolves the link itself
     let current = true;
     setTextId(null);
-    setFailed(false);
+    setError(null);
     api
       .addShortTextFromLink(code)
       .then((id) => current && setTextId(id))
-      .catch(() => current && setFailed(true));
+      .catch((e) => current && setError(e.status === 404 ? strings.sharedTextGone : strings.couldNotReadText));
     return () => {
       current = false;
     };
-  }, [api, session, code]);
+  }, [api, code]);
 
-  if (!session) return <PublicSharedArticlePage link={code} view="text" />;
-  if (failed) {
+  if (error) {
     return (
       <ErrorDialog
         title={strings.couldNotOpenSharedText}
-        message={strings.sharedTextGone}
+        message={error}
         onBack={() => window.location.replace("/")}
         backLabel={strings.goToZeeguu}
       />

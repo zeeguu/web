@@ -165,6 +165,17 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
   const isNativeApp = Capacitor.isNativePlatform();
   useFunnelStep(isText ? "shared_text" : isSummary ? "shared_summary" : "shared_article");
 
+  // A short text can be a private message: not for search engines, wherever
+  // its link ends up.
+  useEffect(() => {
+    if (!isText) return;
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.appendChild(robots);
+    return () => robots.remove();
+  }, [isText]);
+
   const [article, setArticle] = useState(null);
   const [error, setError] = useState(null);
   const [wall, setWall] = useState(null); // null | "limit" | "rate"
@@ -205,7 +216,14 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
         targetRef.current = remembered;
         setTarget(remembered);
       },
-      () => setError(isText ? strings.sharedTextGone : "This article isn't available."),
+      (e) =>
+        setError(
+          !isText
+            ? "This article isn't available."
+            : e?.status === 404
+            ? strings.sharedTextGone
+            : strings.couldNotReadText,
+        ),
     );
     setRemaining(meterRef.current.remaining());
   }, [api, link, view, level]);
@@ -315,7 +333,9 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
     onCancelled();
   }
 
-  const here = window.location.pathname + window.location.search;
+  // A text's link has nothing after the path; what is there (?source=deeplink,
+  // ?fbclid=) was added on the way.
+  const here = window.location.pathname + (isText ? "" : window.location.search);
 
   function signUp() {
     api.funnelEvent("shared_article_signup_clicked", { language: article?.language });
