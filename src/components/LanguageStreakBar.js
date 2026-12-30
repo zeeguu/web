@@ -10,6 +10,7 @@ import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import CircularProgress from "@mui/material/CircularProgress";
 import styled, { keyframes } from "styled-components";
 import { playStreakChime } from "../utils/chimes";
+import { ANNOUNCED, SEARED, hasCelebrated, noteCelebrated } from "../utils/streakCelebrations";
 import { noteStreaks } from "../reminder/useStudyReminder";
 import useReminderOffer from "../reminder/useReminderOffer";
 import { isCountingDown, showsStreakCount, streakCountdownHint, studiedPercent } from "../utils/streakCountdown";
@@ -22,8 +23,9 @@ const BAR_GAP_PX = 6;
 const AVATAR_PX = 50; // the top bar's right end: the avatar and its padding
 // A switch waits for the server to save it; only a slow one shows a spinner.
 const SPINNER_DELAY_MS = 300;
-// The bar slides back in for this long (TopBarContainer's transition).
-const BAR_REVEAL_MS = 300;
+// The toast has just come up under the bar, or the bar is sliding back in
+// (300ms): time for the eye to get there before the medal is seared.
+const SETTLE_MS = 700;
 const PULSE_MS = 500;
 
 // A language whose goal was just met: its medal waits until the bar is on
@@ -87,8 +89,8 @@ const LanguageItem = styled.button`
 `;
 
 const Flag = styled.img`
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.15rem;
+  height: 1.15rem;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--streak-banner-border);
@@ -99,8 +101,8 @@ const FlagSpinner = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.15rem;
+  height: 1.15rem;
 `;
 
 const spinnerSx = { color: "var(--streak-banner-text)" };
@@ -111,27 +113,6 @@ const StreakNumber = styled.span`
   color: ${({ $practiced }) => ($practiced ? "var(--streak-banner-text)" : "var(--text-faint, #999)")};
   animation: ${({ $justPracticed }) => ($justPracticed ? pulse : "none")} ${PULSE_MS}ms ease-out;
 `;
-
-function StreakFlame({ lang, percent, medalPhase, animating, showStreakCount, onLanded, onSeared }) {
-  const practiced = lang.practiced_today;
-  const waiting = practiced && medalPhase === WAITING;
-  return (
-    <>
-      <StreakMedal
-        percent={waiting ? 100 : percent}
-        done={practiced && !waiting}
-        searing={practiced && medalPhase === SEARING}
-        onLanded={onLanded}
-        onSeared={onSeared}
-      />
-      {showStreakCount && (
-        <StreakNumber $practiced={practiced} $justPracticed={animating}>
-          {lang.daily_streak}
-        </StreakNumber>
-      )}
-    </>
-  );
-}
 
 // A tap on a language in the bar: on the current one (whose flame carries the
 // ring toward today's goal) it opens the languages, on another it switches.
@@ -188,6 +169,9 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
   const [pulsing, setPulsing] = useState(null);
   // What to do as a language's medal lands and once it is still.
   const celebrationsRef = useRef({});
+  // The day each language's celebration was started for, so the next poll does
+  // not start it again.
+  const startedRef = useRef({});
   const appVisible = useAppVisible();
   const onScreen = appVisible && !hidden;
   const onScreenRef = useRef(onScreen);
@@ -217,12 +201,12 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
     return () => window.removeEventListener("resize", updateSlots);
   }, [updateSlots]);
 
-  // Back on screen: sear the medals that waited, once the bar has slid in.
+  // On screen: sear the medals that waited.
   useEffect(() => {
     if (!onScreen || !Object.values(medalPhases).includes(WAITING)) return;
     const timer = setTimeout(
       () => setMedalPhases((phases) => Object.fromEntries(Object.keys(phases).map((code) => [code, SEARING]))),
-      BAR_REVEAL_MS,
+      SETTLE_MS,
     );
     return () => clearTimeout(timer);
   }, [onScreen, medalPhases]);
@@ -230,6 +214,7 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
   function handleLanded(code) {
     setPulsing(code);
     setTimeout(() => setPulsing(null), PULSE_MS + 100);
+    noteCelebrated(SEARED, languageStreaks.find((l) => l.code === code));
     celebrationsRef.current[code]?.onLanded();
   }
 
@@ -239,39 +224,38 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
     delete celebrationsRef.current[code];
   }
 
-  // Leaving mid-searing: the goal was still reached, so say so.
-  useEffect(
-    () => () => {
-      Object.values(celebrationsRef.current).forEach(({ onSeared }) => onSeared());
-      celebrationsRef.current = {};
-    },
-    [],
-  );
-
   useEffect(() => {
-    // The toast and the reminder offer cover the bar, so they come after the
-    // medal. With the bar off screen nothing is there to wait for: they (and
-    // the chime) mark the moment, and the medal is seared silently later.
-    function celebrate(reached) {
-      const lang = reached[0];
-      const announce = () => {
-        const message = showCountRef.current ? `🔥 ${lang.daily_streak} day streak!` : "🔥 Today's goal reached!";
-        toast(message, { autoClose: 3000 });
-        offerRef.current(lang.daily_streak);
-      };
+    // Each language is celebrated once a day. The goal is not always met in
+    // front of this bar (another page, a reload, another device), so what was
+    // already celebrated is remembered, and the rest is caught up on here.
+    //
+    // The toast comes first: it sits just under the bar and draws the eye to
+    // the medal, which is then seared, with the chime. The reminder offer
+    // covers everything, so it comes last. With the bar off screen there is no
+    // medal to wait for: all come at once, and it is seared silently later.
+    function celebrate(lang) {
+      startedRef.current[lang.code] = lang.last_practiced_date;
+      setMedalPhases((phases) => ({ ...phases, [lang.code]: WAITING }));
+      if (hasCelebrated(ANNOUNCED, lang)) return;
+
+      noteCelebrated(ANNOUNCED, lang);
+      toast(showCountRef.current ? `🔥 ${lang.daily_streak} day streak!` : "🔥 Today's goal reached!", {
+        autoClose: 4000,
+      });
+      const offerReminder = () => offerRef.current(lang.daily_streak);
       // Only the current language is sure to have a place in the bar.
-      const seen = onScreenRef.current && lang.code === userDetails.learned_language;
-      if (seen) {
-        celebrationsRef.current[lang.code] = { onLanded: playStreakChime, onSeared: announce };
+      if (onScreenRef.current && lang.code === userDetails.learned_language) {
+        celebrationsRef.current[lang.code] = { onLanded: playStreakChime, onSeared: offerReminder };
       } else {
         playStreakChime();
-        announce();
+        offerReminder();
       }
-      const phase = seen ? SEARING : WAITING;
-      setMedalPhases((phases) => ({ ...phases, ...Object.fromEntries(reached.map((l) => [l.code, phase])) }));
     }
 
+    let pollingRate = null;
     function setPollingRate(ms) {
+      if (ms === pollingRate) return;
+      pollingRate = ms;
       clearInterval(intervalRef.current);
       intervalRef.current = setInterval(fetchStreaks, ms);
     }
@@ -281,18 +265,25 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
         if (!data) return;
         noteStreaks(data);
         const prev = prevPracticedRef.current;
-        const reached = data.filter((lang) => lang.practiced_today && prev[lang.code] === false);
+        const toCelebrate = data.filter(
+          (lang) =>
+            lang.practiced_today &&
+            // Other languages only when seen to change: opening the app should
+            // not set off one for each language studied elsewhere.
+            (lang.code === userDetails.learned_language || prev[lang.code] === false) &&
+            (!(lang.code in startedRef.current) || startedRef.current[lang.code] !== lang.last_practiced_date) &&
+            !hasCelebrated(SEARED, lang),
+        );
 
         const currentPracticed = {};
         data.forEach((lang) => { currentPracticed[lang.code] = lang.practiced_today; });
         prevPracticedRef.current = currentPracticed;
 
-        if (reached.length > 0) celebrate(reached);
+        toCelebrate.forEach(celebrate);
 
         const current = data.find((l) => l.code === userDetails.learned_language);
-        if (current?.practiced_today) {
-          setPollingRate(POLL_SLOW_MS);
-        }
+        // Fast again when a new day starts with the app still open
+        setPollingRate(current?.practiced_today ? POLL_SLOW_MS : POLL_FAST_MS);
 
         setLanguageStreaks(data);
         if (onMultipleLanguages) {
@@ -301,8 +292,8 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
       });
     }
 
-    fetchStreaks();
     setPollingRate(POLL_FAST_MS);
+    fetchStreaks();
 
     return () => clearInterval(intervalRef.current);
   }, [api, userDetails.learned_language]);
@@ -350,6 +341,10 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
           const title = countingDown
             ? `${lang.language}: ${streakCountdownHint(lang.ms_to_streak, lang.daily_streak)}`
             : lang.language;
+          const percent = countingDown ? studiedPercent(lang.ms_to_streak, userPreferences?.daily_goal_minutes) : null;
+          const practiced = Boolean(lang.practiced_today);
+          const waiting = practiced && medalPhases[lang.code] === WAITING;
+          const hasStreak = lang.daily_streak >= 1 || isActive;
           return (
             <LanguageItem
               key={lang.code}
@@ -361,26 +356,26 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
                 boxShadow: isActive && visible.length > 1 ? `inset 0 0 0 1.5px ${lightPurple}` : "none",
               }}
             >
-              {showSpinner && lang.code === switchingTo ? (
-                <FlagSpinner role="status" aria-label={`Switching to ${lang.language}`}>
-                  <CircularProgress size="1rem" thickness={5} sx={spinnerSx} />
-                </FlagSpinner>
-              ) : (
-                <Flag
-                  src={`/static/flags-new/${lang.code}.svg`}
-                  alt={lang.language}
-                />
-              )}
-              {(lang.daily_streak >= 1 || isActive) && (
-                <StreakFlame
-                  lang={lang}
-                  percent={countingDown ? studiedPercent(lang.ms_to_streak, userPreferences?.daily_goal_minutes) : null}
-                  medalPhase={medalPhases[lang.code]}
-                  animating={pulsing === lang.code}
-                  showStreakCount={showStreakCount}
-                  onLanded={() => handleLanded(lang.code)}
-                  onSeared={() => handleSeared(lang.code)}
-                />
+              <StreakMedal
+                percent={waiting ? 100 : percent}
+                done={practiced && !waiting}
+                searing={practiced && medalPhases[lang.code] === SEARING}
+                showFlame={hasStreak}
+                onLanded={() => handleLanded(lang.code)}
+                onSeared={() => handleSeared(lang.code)}
+              >
+                {showSpinner && lang.code === switchingTo ? (
+                  <FlagSpinner role="status" aria-label={`Switching to ${lang.language}`}>
+                    <CircularProgress size="1rem" thickness={5} sx={spinnerSx} />
+                  </FlagSpinner>
+                ) : (
+                  <Flag src={`/static/flags-new/${lang.code}.svg`} alt={lang.language} />
+                )}
+              </StreakMedal>
+              {hasStreak && showStreakCount && (
+                <StreakNumber $practiced={practiced} $justPracticed={pulsing === lang.code}>
+                  {lang.daily_streak}
+                </StreakNumber>
               )}
             </LanguageItem>
           );

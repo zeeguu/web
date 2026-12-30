@@ -5,10 +5,13 @@ import { StyledButton } from "./allButtons.sc";
 import { TopBarContainer } from "./Banners.sc";
 import StreakMedal from "./StreakMedal";
 
+const flagStyle = { width: "1.15rem", height: "1.15rem", borderRadius: "50%", objectFit: "cover" };
+const flag = <img src="/static/flags-new/da.svg" alt="Danish" style={flagStyle} />;
+
 export default {
   title: "Streak/StreakMedal",
   component: StreakMedal,
-  args: { onLanded: fn(), onSeared: fn() },
+  args: { children: flag, onLanded: fn(), onSeared: fn() },
   // On the top bar's own background, where it lives
   decorators: [
     (Story) => (
@@ -40,7 +43,8 @@ function ReplayableMedals({ onLanded, onSeared }) {
   const medal = { percent: 96, searing: phase === "searing", done: phase === "done" };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "3rem", padding: "2rem", flexWrap: "wrap" }}>
-      <StreakMedal
+      <div style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
+        <StreakMedal
         {...medal}
         onLanded={() => {
           playStreakChime();
@@ -50,9 +54,12 @@ function ReplayableMedals({ onLanded, onSeared }) {
           setPhase("done");
           onSeared();
         }}
-      />
-      <div style={{ zoom: 5 }}>
-        <StreakMedal {...medal} />
+      >
+        {flag}
+      </StreakMedal>
+      </div>
+      <div style={{ zoom: 4, display: "flex", alignItems: "center", gap: "0.25rem" }}>
+        <StreakMedal {...medal}>{flag}</StreakMedal>
       </div>
       <StyledButton $primary onClick={replay}>
         Reach the goal
@@ -61,5 +68,5 @@ function ReplayableMedals({ onLanded, onSeared }) {
   );
 }
 
-// The searing, with the chime: at its real size, and five times larger
+// The searing, with the chime: at its real size, and four times larger
 export const GoalReached = { render: (args) => <ReplayableMedals {...args} /> };

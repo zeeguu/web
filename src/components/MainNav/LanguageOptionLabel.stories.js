@@ -15,7 +15,7 @@ export default {
   ],
 };
 
-// Today's goal is met: the medal
+// Today's goal is met: the flame is lit
 export const DoneToday = { args: { practiced: true } };
 
 // The current language, with study left today

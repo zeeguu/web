@@ -115,20 +115,21 @@ describe("LanguageStreakBar with the streak count hidden", () => {
 });
 
 /**
- * The toast covers the bar on a phone, so it waits for the medal when the bar
- * can be seen; when it cannot, the medal waits for the bar instead.
+ * The toast draws the eye to the bar, then the medal is seared there; while the
+ * bar is out of sight the medal waits for it.
  */
 describe("LanguageStreakBar when the daily goal is reached", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.clearAllMocks();
+    localStorage.clear();
   });
   afterEach(() => vi.useRealTimers());
 
   const rings = () => screen.queryAllByRole("progressbar").length;
 
-  function renderAndReachGoal(hidden) {
-    let practiced = false;
+  function renderAndReachGoal(hidden, { alreadyReached = false } = {}) {
+    let practiced = alreadyReached;
     const api = {
       logUserActivity: () => {},
       getAllLanguageStreaks: (cb) =>
@@ -139,6 +140,7 @@ describe("LanguageStreakBar when the daily goal is reached", () => {
             daily_streak: 6,
             practiced_today: practiced,
             ms_to_streak: practiced ? 0 : 10_000,
+            last_practiced_date: practiced ? "2026-12-30" : "2026-12-29",
           },
         ]),
     };
@@ -154,28 +156,21 @@ describe("LanguageStreakBar when the daily goal is reached", () => {
     );
     const { rerender, unmount } = render(bar(hidden));
     practiced = true;
-    act(() => vi.advanceTimersByTime(5_000));
+    if (!alreadyReached) act(() => vi.advanceTimersByTime(5_000));
     return { setHidden: (isHidden) => rerender(bar(isHidden)), unmount };
   }
 
-  it("sears the medal first, then shows the toast", () => {
+  it("shows the toast, then sears the medal with the chime", () => {
     renderAndReachGoal(false);
-    expect(toast).not.toHaveBeenCalled();
-    expect(playStreakChime).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(800));
-    expect(playStreakChime).toHaveBeenCalledTimes(1);
-    expect(toast).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1000));
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(rings()).toBe(0);
-  });
+    expect(playStreakChime).not.toHaveBeenCalled();
+    expect(rings()).toBe(2);
 
-  it("still shows the toast when the page is left mid-searing", () => {
-    const { unmount } = renderAndReachGoal(false);
-    act(() => vi.advanceTimersByTime(200));
-    unmount();
+    act(() => vi.advanceTimersByTime(700));
+    act(() => vi.advanceTimersByTime(900));
+    expect(playStreakChime).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(rings()).toBe(0);
     expect(toast).toHaveBeenCalledTimes(1);
   });
 
@@ -187,7 +182,38 @@ describe("LanguageStreakBar when the daily goal is reached", () => {
     expect(rings()).toBe(2);
 
     setHidden(false);
-    act(() => vi.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(700));
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(rings()).toBe(0);
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(playStreakChime).toHaveBeenCalledTimes(1);
+  });
+
+  it("catches up when the goal was reached out of its sight, once", () => {
+    const { unmount } = renderAndReachGoal(false, { alreadyReached: true });
+    expect(rings()).toBe(2);
+    act(() => vi.advanceTimersByTime(700));
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(rings()).toBe(0);
+    expect(playStreakChime).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(120_000));
+    expect(toast).toHaveBeenCalledTimes(1);
+    unmount();
+
+    renderAndReachGoal(false, { alreadyReached: true });
+    expect(rings()).toBe(0);
+    act(() => vi.advanceTimersByTime(5_000));
+    expect(toast).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not repeat the toast when only the medal was missed", () => {
+    renderAndReachGoal(true).unmount();
+    expect(toast).toHaveBeenCalledTimes(1);
+
+    renderAndReachGoal(false, { alreadyReached: true });
+    expect(rings()).toBe(2);
+    act(() => vi.advanceTimersByTime(700));
     act(() => vi.advanceTimersByTime(2_000));
     expect(rings()).toBe(0);
     expect(toast).toHaveBeenCalledTimes(1);

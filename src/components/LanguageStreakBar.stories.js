@@ -9,6 +9,7 @@ import { TopBarContainer } from "./Banners.sc";
 import LanguageStreakBar from "./LanguageStreakBar";
 
 const danish = { code: "da", language: "Danish", daily_streak: 6, practiced_today: false, ms_to_streak: 45_000 };
+// No date: nothing is remembered between stories, so each can be replayed
 const doneToday = { practiced_today: true, ms_to_streak: 0 };
 
 function BarWithFakeApi({ streaks, showStreakCount = "true", onOpenModal }) {
@@ -53,8 +54,8 @@ export default {
   render: (args) => <BarWithFakeApi {...args} />,
 };
 
-// Studying toward today's goal. The button plays the whole moment: the medal
-// is seared, and the toast follows
+// Studying toward today's goal. The button plays the whole moment: the toast,
+// then the medal is seared
 export const InProgress = {};
 
 // Done for the day
