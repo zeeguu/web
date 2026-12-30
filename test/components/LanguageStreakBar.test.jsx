@@ -1,10 +1,15 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, act, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import LanguageStreakBar from "../../src/components/LanguageStreakBar";
 import { APIContext } from "../../src/contexts/APIContext";
 import { UserContext } from "../../src/contexts/UserContext";
+import { playStreakChime } from "../../src/utils/chimes";
+import { toast } from "react-toastify";
+
+vi.mock("../../src/utils/chimes", () => ({ playStreakChime: vi.fn() }));
+vi.mock("react-toastify", () => ({ toast: vi.fn() }));
 
 /**
  * A language switch is applied only once the server has saved it, so the bar
@@ -106,5 +111,79 @@ describe("LanguageStreakBar with the streak count hidden", () => {
     renderBar({ daily_goal_minutes: "10", show_streak_count: "false" });
     expect(screen.queryByText("7")).toBeNull();
     expect(screen.getByAltText("Danish")).toBeTruthy();
+  });
+});
+
+/**
+ * The toast covers the bar on a phone, so it waits for the medal when the bar
+ * can be seen; when it cannot, the medal waits for the bar instead.
+ */
+describe("LanguageStreakBar when the daily goal is reached", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const rings = () => screen.queryAllByRole("progressbar").length;
+
+  function renderAndReachGoal(hidden) {
+    let practiced = false;
+    const api = {
+      logUserActivity: () => {},
+      getAllLanguageStreaks: (cb) =>
+        cb([
+          {
+            code: "da",
+            language: "Danish",
+            daily_streak: 6,
+            practiced_today: practiced,
+            ms_to_streak: practiced ? 0 : 10_000,
+          },
+        ]),
+    };
+    const user = { userDetails: { learned_language: "da" }, userPreferences: { daily_goal_minutes: "5" } };
+    const bar = (isHidden) => (
+      <MemoryRouter>
+        <APIContext.Provider value={api}>
+          <UserContext.Provider value={user}>
+            <LanguageStreakBar hidden={isHidden} />
+          </UserContext.Provider>
+        </APIContext.Provider>
+      </MemoryRouter>
+    );
+    const { rerender } = render(bar(hidden));
+    practiced = true;
+    act(() => vi.advanceTimersByTime(5_000));
+    return { setHidden: (isHidden) => rerender(bar(isHidden)) };
+  }
+
+  it("sears the medal first, then shows the toast", () => {
+    renderAndReachGoal(false);
+    expect(toast).not.toHaveBeenCalled();
+    expect(playStreakChime).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(800));
+    expect(playStreakChime).toHaveBeenCalledTimes(1);
+    expect(toast).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(1000));
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(rings()).toBe(0);
+  });
+
+  it("announces at once while the bar is hidden, and sears silently when it is back", () => {
+    const { setHidden } = renderAndReachGoal(true);
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(playStreakChime).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(rings()).toBe(2);
+
+    setHidden(false);
+    act(() => vi.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(rings()).toBe(0);
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(playStreakChime).toHaveBeenCalledTimes(1);
   });
 });
