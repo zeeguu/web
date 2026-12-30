@@ -3,6 +3,7 @@ import { APIContext } from "../contexts/APIContext";
 import strings from "../i18n/definitions";
 import * as s from "./Badges.sc.js";
 import { badgeColors } from "./badgeColors";
+import { badgeLabel } from "./badgeLabel";
 import Modal from "../components/modal_shared/Modal";
 import Header from "../components/modal_shared/Header.sc";
 import Main from "../components/modal_shared/Main.sc";
@@ -131,13 +132,10 @@ export default function Badges({ username }) {
                   >
                     {meta.hasNewBadge && <s.NewTag>{strings.badgeNewTag}</s.NewTag>}
                     <s.BadgePicture>
-                      <s.BadgeIcon
-                        src={getIcon(meta.currentLevel)}
-                        $achieved={meta.achievedCount > 0}
-                        alt={badgeCategory.name}
-                      />
+                      <s.BadgeIcon src={getIcon(meta.currentLevel)} $achieved={meta.achievedCount > 0} alt="" />
                     </s.BadgePicture>
                     <s.BadgeText $hasTag={meta.hasNewBadge}>
+                      <s.BadgeLabel>{badgeLabel(meta.currentLevel.icon_name, badgeCategory.name)}</s.BadgeLabel>
                       <s.BadgeTitle $achieved={meta.achievedCount > 0} $color={colors.title}>
                         {meta.currentLevel.name}
                       </s.BadgeTitle>
@@ -188,6 +186,7 @@ export default function Badges({ username }) {
                     $achieved={!!meta.highestAchieved}
                   />
                 </s.IconContainer>
+                <s.PopUpLabel>{badgeLabel(meta.currentLevel.icon_name, selectedBadgeCategory.name)}</s.PopUpLabel>
               </Header>
 
               <Main style={{ gap: "0" }}>

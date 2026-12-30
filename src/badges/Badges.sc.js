@@ -69,6 +69,20 @@ export const BadgeIcon = styled.img`
   `}
 `;
 
+// What the badge counts, over its name
+export const BadgeLabel = styled.div`
+  margin-bottom: -0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+`;
+
+export const PopUpLabel = styled(BadgeLabel)`
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+`;
+
 // The badge's color ($color) once you have it; grey, as its picture, until then
 export const BadgeTitle = styled.div`
   font-size: 1.3rem;
