@@ -18,7 +18,8 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2000,  // Show for 2 seconds
+      // Only a safety net: useHideSplashScreen.js hides it once the app is ready
+      launchShowDuration: 4000,
       backgroundColor: "#ffffff", // Background color
       androidScaleType: "CENTER_CROP",
       showSpinner: false,  // Show loading spinner

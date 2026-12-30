@@ -38,6 +38,7 @@ import SessionStorage from "./assorted/SessionStorage";
 import useRedirectLink from "./hooks/useRedirectLink";
 import useLocationTracker from "./hooks/useLocationTracker";
 import usePendingShare from "./hooks/usePendingShare";
+import useHideSplashScreen from "./hooks/useHideSplashScreen";
 import useDeepLinkHandler from "./hooks/useDeepLinkHandler";
 import useMoreTranslationsOnboarding from "./hooks/useMoreTranslationsOnboarding";
 import useOnboardingModal from "./hooks/useOnboardingModal";
@@ -99,6 +100,8 @@ function App() {
   const [userPreferences, setUserPreferences] = useState();
   const [sessionInitialized, setSessionInitialized] = useState(false);
   const [serverError, setServerError] = useState(false);
+  const isStarting = !sessionInitialized || userDetails === undefined;
+  useHideSplashScreen(serverError || !isStarting);
 
   const [isExtensionAvailable] = useExtensionCommunication();
   const [zeeguuSpeech, setZeeguuSpeech] = useState(false);
@@ -445,7 +448,7 @@ function App() {
   }
 
   // Wait for session initialization and user details loading
-  if (!sessionInitialized || userDetails === undefined) {
+  if (isStarting) {
     // Wrap in ConnectivityProvider so this startup loader is offline-aware.
     // Outside it, useIsOffline() falls back to the context default (online), so
     // the spinner would keep spinning on an offline launch instead of yielding
