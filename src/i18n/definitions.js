@@ -729,6 +729,13 @@ let strings = new LocalizedStrings(
       badgeNewTag: "New",
       badgeLevel: "Level",
       badgeNotYet: "Not yet",
+      badgeWordsLearned: "Words learned",
+      badgeWordsTranslated: "Words translated",
+      badgeArticlesRead: "Articles read",
+      badgeAudioLessons: "Audio lessons",
+      badgePractice: "Practice",
+      badgeFriends: "Friends",
+      badgeStreak: "Streak",
 
       // Friends
       loadingFriends: "Loading friends...",
@@ -1939,6 +1946,13 @@ let strings = new LocalizedStrings(
       badgeNewTag: "Ny",
       badgeLevel: "Niveau",
       badgeNotYet: "Ikke endnu",
+      badgeWordsLearned: "Lærte ord",
+      badgeWordsTranslated: "Oversatte ord",
+      badgeArticlesRead: "Læste artikler",
+      badgeAudioLessons: "Lydlektioner",
+      badgePractice: "Øvelse",
+      badgeFriends: "Venner",
+      badgeStreak: "Streak",
 
       // Friends
       loadingFriends: "Indlæser venner...",
