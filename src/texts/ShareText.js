@@ -63,6 +63,7 @@ export default function ShareText({ textId, language }) {
       onCopied: () => toast.success(strings.linkCopied),
       promptText: strings.copyThisLink,
     });
+    setOpen(false);
   }
 
   return (
