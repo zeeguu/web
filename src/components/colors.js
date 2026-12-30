@@ -74,6 +74,8 @@ let alertGreen = "#4caf50"; //careful when changing this color. It is defined to
 let matchGreen = "#B3F78F";
 let successGreen = "#28a745";
 let streakFireOrange = "#ff9800";
+let streakEmber = "#e65100"; // the darker sparks, which show on the cream bar
+let streakGlow = "#fff3c4"; // white-hot, while the medal is being seared
 let translationHover = "#2f76ac";
 let lightOrange = "#ffe5b9";
 let brown = "#A46A00";
@@ -176,6 +178,8 @@ export {
   setColors,
   lightPurple,
   streakFireOrange,
+  streakEmber,
+  streakGlow,
   activityReading,
   activityExercise,
   activityBrowsing,

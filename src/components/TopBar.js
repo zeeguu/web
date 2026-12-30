@@ -76,7 +76,11 @@ export default function TopBar() {
             <s.FlagImage src={`/static/flags-new/${userDetails?.learned_language}.svg`} alt="" />
           </s.FlagButton>
         )}
-        <LanguageStreakBar onMultipleLanguages={setHasStreakBar} onOpenModal={openLanguageModal} />
+        <LanguageStreakBar
+          onMultipleLanguages={setHasStreakBar}
+          onOpenModal={openLanguageModal}
+          hidden={scrollDirection === "down"}
+        />
         {/* Next to the streak, which also counts learning time; the auto
             margin keeps it there instead of centered between the groups.
             The Aiki page shows it under its own title instead. */}

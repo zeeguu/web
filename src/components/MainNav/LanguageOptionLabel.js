@@ -1,11 +1,8 @@
-import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
 import styled from "styled-components";
 import { streakFireOrange } from "../colors.js";
+import StreakMedal from "../StreakMedal.js";
 import { CEFR_LEVELS } from "../../assorted/cefrLevels.js";
 import { isCountingDown, streakCountdownHint } from "../../utils/streakCountdown.js";
-
-const fireIconSx = { color: streakFireOrange, fontSize: "0.9rem" };
-const fireIconGraySx = { color: "var(--text-faint, #999)", fontSize: "0.9rem" };
 
 const StreakBadge = styled.span`
   display: flex;
@@ -86,7 +83,7 @@ export default function LanguageOptionLabel({
           {languageName}
           {streak >= 1 && (
             <StreakBadge $practiced={practiced}>
-              <LocalFireDepartmentIcon sx={practiced ? fireIconSx : fireIconGraySx} />
+              <StreakMedal done={practiced} />
               {showStreakCount && streak}
             </StreakBadge>
           )}

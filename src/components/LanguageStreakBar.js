@@ -3,8 +3,9 @@ import { toast } from "react-toastify";
 import { APIContext } from "../contexts/APIContext";
 import { UserContext } from "../contexts/UserContext";
 import useGuardedLanguageSwitch from "../hooks/useGuardedLanguageSwitch";
-import { streakFireOrange, lightPurple } from "./colors";
-import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
+import useAppVisible from "../hooks/useAppVisible";
+import { lightPurple } from "./colors";
+import StreakMedal from "./StreakMedal";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import CircularProgress from "@mui/material/CircularProgress";
 import styled, { keyframes } from "styled-components";
@@ -15,11 +16,20 @@ import { isCountingDown, showsStreakCount, streakCountdownHint, studiedPercent }
 
 const POLL_FAST_MS = 5_000;
 const POLL_SLOW_MS = 60_000;
-const ITEM_WIDTH_PX = 75; // approximate width of one language item
+const ITEM_WIDTH_PX = 84; // approximate width of one language item, three-digit streak included
 const MORE_BUTTON_PX = 30;
 const BAR_GAP_PX = 6;
+const AVATAR_PX = 50; // the top bar's right end: the avatar and its padding
 // A switch waits for the server to save it; only a slow one shows a spinner.
 const SPINNER_DELAY_MS = 300;
+// The bar slides back in for this long (TopBarContainer's transition).
+const BAR_REVEAL_MS = 300;
+const PULSE_MS = 500;
+
+// A language whose goal was just met: its medal waits until the bar is on
+// screen, and is then seared, once.
+const WAITING = "waiting";
+const SEARING = "searing";
 
 const pulse = keyframes`
   0% { transform: scale(1); }
@@ -99,42 +109,21 @@ const StreakNumber = styled.span`
   font-weight: 700;
   font-size: 0.85rem;
   color: ${({ $practiced }) => ($practiced ? "var(--streak-banner-text)" : "var(--text-faint, #999)")};
-  animation: ${({ $justPracticed }) => ($justPracticed ? pulse : "none")} 0.5s ease-out;
+  animation: ${({ $justPracticed }) => ($justPracticed ? pulse : "none")} ${PULSE_MS}ms ease-out;
 `;
 
-const fireIconSx = { color: streakFireOrange, fontSize: "0.9rem" };
-const fireIconGraySx = { color: "var(--text-faint, #999)", fontSize: "0.9rem" };
-
-// The flame inside a ring that fills as today's study time adds up toward the
-// daily goal.
-const FlameRing = styled.span`
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
-`;
-
-const ringSx = { position: "absolute", inset: 0, color: streakFireOrange };
-const ringTrackSx = { ...ringSx, color: "var(--streak-banner-border)" };
-
-function StreakFlame({ lang, goalMinutes, countingDown, animating, showStreakCount }) {
+function StreakFlame({ lang, percent, medalPhase, animating, showStreakCount, onLanded, onSeared }) {
   const practiced = lang.practiced_today;
-  const icon = <LocalFireDepartmentIcon sx={practiced ? fireIconSx : fireIconGraySx} />;
-  const percent = studiedPercent(lang.ms_to_streak, goalMinutes);
-  const flame = countingDown ? (
-    <FlameRing>
-      <CircularProgress variant="determinate" value={100} size="1.3rem" thickness={3} sx={ringTrackSx} />
-      <CircularProgress variant="determinate" value={percent} size="1.3rem" thickness={3} sx={ringSx} />
-      {icon}
-    </FlameRing>
-  ) : (
-    icon
-  );
+  const waiting = practiced && medalPhase === WAITING;
   return (
     <>
-      {flame}
+      <StreakMedal
+        percent={waiting ? 100 : percent}
+        done={practiced && !waiting}
+        searing={practiced && medalPhase === SEARING}
+        onLanded={onLanded}
+        onSeared={onSeared}
+      />
       {showStreakCount && (
         <StreakNumber $practiced={practiced} $justPracticed={animating}>
           {lang.daily_streak}
@@ -165,7 +154,7 @@ function logStreakBarTap(api, lang, isCurrent) {
 
 function computeMaxSlots(wrapperEl) {
   if (!wrapperEl) return 4;
-  const available = wrapperEl.parentElement.clientWidth - wrapperEl.offsetLeft - MORE_BUTTON_PX;
+  const available = wrapperEl.parentElement.clientWidth - wrapperEl.offsetLeft - MORE_BUTTON_PX - AVATAR_PX;
   return Math.max(2, Math.min(4, Math.floor(available / (ITEM_WIDTH_PX + BAR_GAP_PX))));
 }
 
@@ -189,12 +178,20 @@ function pickVisible(allLangs, currentCode, maxSlots) {
   return top;
 }
 
-export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal }) {
+// `hidden`: the bar is scrolled out of view.
+export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hidden = false }) {
   const api = useContext(APIContext);
   const { userDetails, userPreferences } = useContext(UserContext);
   const { requestSwitch, confirmModal, willConfirm } = useGuardedLanguageSwitch();
   const [languageStreaks, setLanguageStreaks] = useState([]);
-  const [justPracticed, setJustPracticed] = useState({});
+  const [medalPhases, setMedalPhases] = useState({});
+  const [pulsing, setPulsing] = useState(null);
+  // What to do as a language's medal lands and once it is still.
+  const celebrationsRef = useRef({});
+  const appVisible = useAppVisible();
+  const onScreen = appVisible && !hidden;
+  const onScreenRef = useRef(onScreen);
+  onScreenRef.current = onScreen;
   const [switchingTo, setSwitchingTo] = useState(null);
   const [showSpinner, setShowSpinner] = useState(false);
   const [maxSlots, setMaxSlots] = useState(4);
@@ -220,7 +217,60 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal }) 
     return () => window.removeEventListener("resize", updateSlots);
   }, [updateSlots]);
 
+  // Back on screen: sear the medals that waited, once the bar has slid in.
   useEffect(() => {
+    if (!onScreen || !Object.values(medalPhases).includes(WAITING)) return;
+    const timer = setTimeout(
+      () => setMedalPhases((phases) => Object.fromEntries(Object.keys(phases).map((code) => [code, SEARING]))),
+      BAR_REVEAL_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [onScreen, medalPhases]);
+
+  function handleLanded(code) {
+    setPulsing(code);
+    setTimeout(() => setPulsing(null), PULSE_MS + 100);
+    celebrationsRef.current[code]?.onLanded();
+  }
+
+  function handleSeared(code) {
+    setMedalPhases(({ [code]: _seared, ...others }) => others);
+    celebrationsRef.current[code]?.onSeared();
+    delete celebrationsRef.current[code];
+  }
+
+  // Leaving mid-searing: the goal was still reached, so say so.
+  useEffect(
+    () => () => {
+      Object.values(celebrationsRef.current).forEach(({ onSeared }) => onSeared());
+      celebrationsRef.current = {};
+    },
+    [],
+  );
+
+  useEffect(() => {
+    // The toast and the reminder offer cover the bar, so they come after the
+    // medal. With the bar off screen nothing is there to wait for: they (and
+    // the chime) mark the moment, and the medal is seared silently later.
+    function celebrate(reached) {
+      const lang = reached[0];
+      const announce = () => {
+        const message = showCountRef.current ? `🔥 ${lang.daily_streak} day streak!` : "🔥 Today's goal reached!";
+        toast(message, { autoClose: 3000 });
+        offerRef.current(lang.daily_streak);
+      };
+      // Only the current language is sure to have a place in the bar.
+      const seen = onScreenRef.current && lang.code === userDetails.learned_language;
+      if (seen) {
+        celebrationsRef.current[lang.code] = { onLanded: playStreakChime, onSeared: announce };
+      } else {
+        playStreakChime();
+        announce();
+      }
+      const phase = seen ? SEARING : WAITING;
+      setMedalPhases((phases) => ({ ...phases, ...Object.fromEntries(reached.map((l) => [l.code, phase])) }));
+    }
+
     function setPollingRate(ms) {
       clearInterval(intervalRef.current);
       intervalRef.current = setInterval(fetchStreaks, ms);
@@ -230,29 +280,14 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal }) 
       api.getAllLanguageStreaks((data) => {
         if (!data) return;
         noteStreaks(data);
-        const newJustPracticed = {};
         const prev = prevPracticedRef.current;
-        data.forEach((lang) => {
-          if (lang.practiced_today && prev[lang.code] === false) {
-            newJustPracticed[lang.code] = true;
-          }
-        });
+        const reached = data.filter((lang) => lang.practiced_today && prev[lang.code] === false);
 
         const currentPracticed = {};
         data.forEach((lang) => { currentPracticed[lang.code] = lang.practiced_today; });
         prevPracticedRef.current = currentPracticed;
 
-        if (Object.keys(newJustPracticed).length > 0) {
-          setJustPracticed(newJustPracticed);
-          setTimeout(() => setJustPracticed({}), 600);
-          playStreakChime();
-          const lang = data.find((l) => newJustPracticed[l.code]);
-          if (lang) {
-            const message = showCountRef.current ? `🔥 ${lang.daily_streak} day streak!` : "🔥 Today's goal reached!";
-            toast(message, { autoClose: 3000 });
-            offerRef.current(lang.daily_streak);
-          }
-        }
+        if (reached.length > 0) celebrate(reached);
 
         const current = data.find((l) => l.code === userDetails.learned_language);
         if (current?.practiced_today) {
@@ -315,7 +350,6 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal }) 
           const title = countingDown
             ? `${lang.language}: ${streakCountdownHint(lang.ms_to_streak, lang.daily_streak)}`
             : lang.language;
-          const animating = justPracticed[lang.code];
           return (
             <LanguageItem
               key={lang.code}
@@ -340,10 +374,12 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal }) 
               {(lang.daily_streak >= 1 || isActive) && (
                 <StreakFlame
                   lang={lang}
-                  goalMinutes={userPreferences?.daily_goal_minutes}
-                  countingDown={countingDown}
-                  animating={animating}
+                  percent={countingDown ? studiedPercent(lang.ms_to_streak, userPreferences?.daily_goal_minutes) : null}
+                  medalPhase={medalPhases[lang.code]}
+                  animating={pulsing === lang.code}
                   showStreakCount={showStreakCount}
+                  onLanded={() => handleLanded(lang.code)}
+                  onSeared={() => handleSeared(lang.code)}
                 />
               )}
             </LanguageItem>
