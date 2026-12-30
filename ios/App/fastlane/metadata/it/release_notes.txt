@@ -1,6 +1,9 @@
-Guarda il tuo anno di studio sul tuo profilo.
+Una seconda possibilità per le parole che hai sbagliato.
 
-- Il tuo profilo ora mostra un calendario delle attività: ogni giorno in cui ti sei esercitato nell'ultimo anno, nel colore del tuo avatar, con evidenziati i giorni in cui hai raggiunto l'obiettivo giornaliero. Sotto, il tuo tempo per settimana.
-- Orientarsi nel profilo è più facile: le schede sono in alto, e puoi scorrere tra panoramica, badge, amici e classifica.
-- Esercizi: dopo aver risposto, tocca "I know it" per non esercitarti più su una parola che conosci già. "Not worth learning" ora si trova dietro la bandierina, con gli altri motivi per scartare una parola.
-- Una schermata degli esercizi più tranquilla: meno pulsanti, e icone allineate.
+- Esercizi: una parola che sbagli ritorna un po' più tardi nella stessa sessione. Alla fine puoi esercitarti ancora una volta su tutte le parole sbagliate.
+- Condividi un testo che hai aggiunto: tocca il pulsante di condivisione e invia il link. Chi lo apre può leggere il testo e toccare le parole per tradurle, anche senza un account.
+- Il tuo obiettivo giornaliero ora è un anello intorno alla bandiera in alto. Quando raggiungi l'obiettivo, l'anello si chiude e la fiamma si accende.
+- I badge sono più facili da capire: ognuno mostra che cosa conta, quanti livelli hai e qual è il prossimo.
+- L'app si avvia più velocemente.
+- Le frasi degli esercizi sono più facili da leggere, e toccando una parola di un'espressione ora senti l'intera espressione.
+- Un nuovo aspetto per il profilo e le lezioni audio.

@@ -1,6 +1,9 @@
-Sieh dir dein Lernjahr in deinem Profil an.
+Eine zweite Chance für die Wörter, die du nicht wusstest.
 
-- Dein Profil zeigt jetzt einen Aktivitätskalender: jeden Tag, an dem du im letzten Jahr geübt hast, in der Farbe deines Avatars, mit Markierung der Tage, an denen du dein Tagesziel erreicht hast. Darunter siehst du deine Zeit pro Woche.
-- Im Profil findest du dich leichter zurecht: Die Tabs sind oben, und du kannst zwischen Übersicht, Abzeichen, Freunden und Rangliste wischen.
-- Übungen: Tippe nach dem Antworten auf "I know it", um ein Wort, das du schon kennst, nicht mehr zu üben. "Not worth learning" findest du jetzt hinter der Flagge, bei den anderen Gründen, ein Wort wegzulassen.
-- Ein ruhigerer Übungsbildschirm: weniger Knöpfe, und Symbole, die auf einer Linie stehen.
+- Übungen: Ein Wort, das du falsch beantwortest, kommt etwas später in derselben Sitzung noch einmal. Am Ende kannst du alle Wörter, die du nicht wusstest, noch einmal üben.
+- Teile einen Text, den du hinzugefügt hast: Tippe auf den Teilen-Knopf und verschicke den Link. Wer ihn öffnet, kann den Text lesen und Wörter antippen, um sie zu übersetzen, auch ohne Konto.
+- Dein Tagesziel ist jetzt ein Ring um die Flagge oben. Wenn du das Ziel erreichst, schließt sich der Ring und die Flamme geht an.
+- Abzeichen sind leichter zu verstehen: Jedes zeigt, was es zählt, wie viele Stufen du hast und welche als Nächstes kommt.
+- Die App startet schneller.
+- Die Sätze in den Übungen sind leichter zu lesen, und wenn du ein Wort eines Ausdrucks antippst, wird jetzt der ganze Ausdruck vorgelesen.
+- Ein neues Aussehen für das Profil und die Audiolektionen.

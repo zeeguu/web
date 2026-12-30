@@ -1,6 +1,9 @@
-Se dit læringsår på din profil.
+En ny chance med de ord, du ikke fik rigtigt.
 
-- Din profil viser nu en aktivitetskalender: hver dag, du har øvet dig det seneste år, i din avatars farve, med markering af de dage, hvor du nåede dit daglige mål. Under den ser du din tid pr. uge.
-- Det er lettere at finde rundt på profilen: fanerne er øverst, og du kan stryge mellem Overblik, Badges, Venner og Rangliste.
-- Øvelser: tryk på Jeg kan det, når du har svaret, for at holde op med at øve et ord, du allerede kan. Ikke værd at lære ligger nu bag flaget sammen med de andre grunde til at droppe et ord.
-- En roligere øvelsesskærm: færre knapper og ikoner, der står på linje.
+- Øvelser: et ord, du svarer forkert på, kommer igen lidt senere i samme session. Til sidst kan du øve alle de ord, du ikke fik rigtigt, en gang til.
+- Del en tekst, du har tilføjet: tryk på deleknappen, og send linket. Alle, der åbner det, kan læse teksten og trykke på ord for at få en oversættelse, også uden en konto.
+- Dit daglige mål er nu en ring rundt om flaget øverst. Når du når målet, lukker ringen sig, og flammen tændes.
+- Badges er lettere at forstå: hvert badge viser, hvad det tæller, hvor mange niveauer du har, og hvilket der er det næste.
+- Appen starter hurtigere.
+- Sætningerne i øvelserne er lettere at læse, og når du trykker på et ord i et udtryk, bliver hele udtrykket nu læst op.
+- Nyt udseende til profilen og lydlektionerne.

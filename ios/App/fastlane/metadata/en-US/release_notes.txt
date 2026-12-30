@@ -1,6 +1,9 @@
-See your year of learning on your profile.
+A second chance at the words you miss.
 
-- Your profile now shows an activity calendar: every day you practiced in the last year, in your avatar's color, with the days you reached your daily goal marked. Under it, your time per week.
-- The profile is easier to get around: the tabs are at the top, and you can swipe between Overview, Badges, Friends and Ranking.
-- Exercises: tap I know it after answering to stop practicing a word you already know. Not worth learning is now behind the flag, with the other reasons to drop a word.
-- A calmer exercise screen: fewer buttons, and icons that line up.
+- Exercises: a word you get wrong comes back a little later in the same session. At the end, you can practice all the words you missed once more.
+- Share a text you added: tap the share button and send the link. Anyone who opens it can read the text and tap words for a translation, even without an account.
+- Your daily goal is now a ring around the flag at the top. When you reach the goal, the ring closes and the flame lights up.
+- Badges are easier to read: each says what it counts, how many levels you have, and which one comes next.
+- The app starts faster.
+- Exercise sentences are easier to read, and tapping one word of an expression now says the whole expression.
+- A new look for the profile and for audio lessons.
