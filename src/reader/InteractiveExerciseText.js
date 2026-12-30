@@ -18,6 +18,20 @@ export default class InteractiveExerciseText extends InteractiveText {
     this.expectedSolution = expectedSolution;
     this.expectedPosition = expectedPosition;
     this.onSolutionFound = onSolutionFound;
+    // The word whose click was accepted as the solution.
+    this.solutionWord = null;
+  }
+
+  acceptSolutionWord(word) {
+    this.solutionWord = word;
+    this.onSolutionFound(word);
+  }
+
+  // Clicking one word of a multi-word solution ("cambio" in "en cambio")
+  // reveals all of it, so say all of it, not only the clicked word.
+  pronounce(word, callback, precomputedMweText = null) {
+    const textToSpeak = word === this.solutionWord ? this.expectedSolution : precomputedMweText;
+    super.pronounce(word, callback, textToSpeak);
   }
 
   // Track a clicked word for exercises
@@ -82,7 +96,7 @@ export default class InteractiveExerciseText extends InteractiveText {
             console.log("✓ CLICK DETECTION: Using bookmark position - correct solution word clicked!");
             console.log(`  Position: sent_i=${adjustedSentIndex}, token_i=${word.token.token_i} (range: ${targetTokenIndex}-${expectedEndToken-1})`);
             console.log(`  Clicked word "${clickedWord}" is part of multi-word solution "${this.expectedSolution}"`);
-            this.onSolutionFound(word);
+            this.acceptSolutionWord(word);
             return;
           }
 
@@ -113,7 +127,7 @@ export default class InteractiveExerciseText extends InteractiveText {
             if (clickedWordMatchesFirstPhrase) {
               console.log("✓ CLICK DETECTION: Fallback - accepting word as part of first phrase occurrence");
               console.log(`  Clicked word position: sent_i=${adjustedSentIndex}, token_i=${word.token.token_i}`);
-              this.onSolutionFound(word);
+              this.acceptSolutionWord(word);
             } else {
               console.log("✗ CLICK DETECTION: Fallback - clicked word is not part of first phrase occurrence");
               console.log(`  Clicked: sent_i=${adjustedSentIndex}, token_i=${word.token.token_i}`);
@@ -125,7 +139,7 @@ export default class InteractiveExerciseText extends InteractiveText {
           console.log("⚠ CLICK DETECTION: No valid position data - using word-based matching");
           console.log(`  Clicked word "${clickedWord}" matches solution word`);
           console.log(`  This is likely a user-uploaded word without proper position anchoring`);
-          this.onSolutionFound(word);
+          this.acceptSolutionWord(word);
         }
       }
     }
