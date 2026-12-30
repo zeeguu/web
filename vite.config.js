@@ -2,6 +2,7 @@ import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import path from 'path';
+import fs from 'fs';
 
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -21,7 +22,45 @@ export default defineConfig(({ mode }) => ({
         plugins: ['babel-plugin-styled-components'],
       },
     }),
-    svgr()
+    svgr(),
+    // Mirror nginx's `try_files $uri $uri/ /index.html` for static pages under
+    // public/ (e.g. /privacy -> /privacy/, /connectors -> /connectors/) so they
+    // don't fall through to the SPA index.html in local dev/preview.
+    {
+      name: 'redirect-public-subdirs',
+      configureServer(server) {
+        const publicDir = path.resolve(__dirname, 'public');
+        server.middlewares.use((req, res, next) => {
+          const url = req.url?.split('?')[0];
+          if (url && !url.startsWith('//') && !url.endsWith('/') && !path.extname(url)) {
+            const indexPath = path.resolve(publicDir, url.replace(/^\/+/, ''), 'index.html');
+            if (indexPath.startsWith(publicDir + path.sep) && fs.existsSync(indexPath)) {
+              const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+              res.writeHead(301, { Location: `${url}/${query}` });
+              res.end();
+              return;
+            }
+          }
+          next();
+        });
+      },
+      configurePreviewServer(server) {
+        const buildDir = path.resolve(__dirname, 'build');
+        server.middlewares.use((req, res, next) => {
+          const url = req.url?.split('?')[0];
+          if (url && !url.startsWith('//') && !url.endsWith('/') && !path.extname(url)) {
+            const indexPath = path.resolve(buildDir, url.replace(/^\/+/, ''), 'index.html');
+            if (indexPath.startsWith(buildDir + path.sep) && fs.existsSync(indexPath)) {
+              const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+              res.writeHead(301, { Location: `${url}/${query}` });
+              res.end();
+              return;
+            }
+          }
+          next();
+        });
+      },
+    }
   ],
 
   optimizeDeps: {
