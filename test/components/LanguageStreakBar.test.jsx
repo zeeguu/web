@@ -152,10 +152,10 @@ describe("LanguageStreakBar when the daily goal is reached", () => {
         </APIContext.Provider>
       </MemoryRouter>
     );
-    const { rerender } = render(bar(hidden));
+    const { rerender, unmount } = render(bar(hidden));
     practiced = true;
     act(() => vi.advanceTimersByTime(5_000));
-    return { setHidden: (isHidden) => rerender(bar(isHidden)) };
+    return { setHidden: (isHidden) => rerender(bar(isHidden)), unmount };
   }
 
   it("sears the medal first, then shows the toast", () => {
@@ -170,6 +170,13 @@ describe("LanguageStreakBar when the daily goal is reached", () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(toast).toHaveBeenCalledTimes(1);
     expect(rings()).toBe(0);
+  });
+
+  it("still shows the toast when the page is left mid-searing", () => {
+    const { unmount } = renderAndReachGoal(false);
+    act(() => vi.advanceTimersByTime(200));
+    unmount();
+    expect(toast).toHaveBeenCalledTimes(1);
   });
 
   it("announces at once while the bar is hidden, and sears silently when it is back", () => {

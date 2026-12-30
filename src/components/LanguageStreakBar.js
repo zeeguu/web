@@ -239,6 +239,15 @@ export default function LanguageStreakBar({ onMultipleLanguages, onOpenModal, hi
     delete celebrationsRef.current[code];
   }
 
+  // Leaving mid-searing: the goal was still reached, so say so.
+  useEffect(
+    () => () => {
+      Object.values(celebrationsRef.current).forEach(({ onSeared }) => onSeared());
+      celebrationsRef.current = {};
+    },
+    [],
+  );
+
   useEffect(() => {
     // The toast and the reminder offer cover the bar, so they come after the
     // medal. With the bar off screen nothing is there to wait for: they (and
