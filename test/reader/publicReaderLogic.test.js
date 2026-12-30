@@ -92,6 +92,12 @@ describe("consumePendingSharedArticle after signing up from a summary", () => {
     expect(consumePendingSharedArticle(storage)).toBe("/read/aB3dE5gH7j/summary?level=A2");
   });
 
+  it("returns to a shared text", () => {
+    const storage = memoryStorage();
+    rememberPendingSharedArticle(storage, "/text/aB3dE5gH7j");
+    expect(consumePendingSharedArticle(storage)).toBe("/text/aB3dE5gH7j");
+  });
+
   it("still refuses anything else", () => {
     const storage = memoryStorage();
     rememberPendingSharedArticle(storage, "/read/aB3dE5gH7j/summary?next=//evil.example");

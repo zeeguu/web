@@ -29,7 +29,7 @@ export default function SelectInterests({ hasExtension }) {
     const next = getLinkToNextPage();
     api.funnelEvent("onboarding_completed", {
       topics: (allTopics || []).filter((topic) => isSubscribed(topic)).length,
-      next: next.startsWith("/read") ? "shared_article" : next,
+      next: next.startsWith("/read") ? "shared_article" : next.startsWith("/text/") ? "shared_text" : next,
     });
     history.push(next);
   }

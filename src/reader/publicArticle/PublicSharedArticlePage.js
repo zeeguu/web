@@ -13,7 +13,8 @@ import ChoiceModal from "../../components/modal_shared/ChoiceModal";
 import Button from "../../pages/_pages_shared/Button.sc";
 import { zeeguuOrange } from "../../components/colors";
 import LocalStorage from "../../assorted/LocalStorage";
-import { languageName } from "../../utils/misc/languageCodeToName";
+import { knownLanguageName, languageName } from "../../utils/misc/languageCodeToName";
+import strings from "../../i18n/definitions";
 import { setTitle } from "../../assorted/setTitle";
 import { TranslatableText } from "../TranslatableText";
 import PublicInteractiveText from "../PublicInteractiveText";
@@ -144,10 +145,14 @@ const LevelPills = styled.div`
 // view="summary": the article's AI summary instead of its text, at `level`,
 // (/read/<code>/summary). The way out to the full article is the Source link
 // at the top: opening it isn't what the page is for.
-// Pills switch between the levels the summary is stored at; the one chosen is
+// view="text": a short text a learner shared (/text/<code>), under a title
+// that only says its language; it has none of its own.
+//
+// Summary: pills switch between the levels the summary is stored at; the one chosen is
 // the level suggested at sign-up.
 export default function PublicSharedArticlePage({ link, view = "article", level = null }) {
   const isSummary = view === "summary";
+  const isText = view === "text";
   const api = useContext(APIContext);
   // A visitor can have the words translated into any native language the API
   // offers. Read through a ref at tap time, like the target, because the list
@@ -158,7 +163,18 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
   targetCodesRef.current = targetLanguages.map((l) => l.code);
   const history = useHistory();
   const isNativeApp = Capacitor.isNativePlatform();
-  useFunnelStep(isSummary ? "shared_summary" : "shared_article");
+  useFunnelStep(isText ? "shared_text" : isSummary ? "shared_summary" : "shared_article");
+
+  // A short text can be a private message: not for search engines, wherever
+  // its link ends up.
+  useEffect(() => {
+    if (!isText) return;
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.appendChild(robots);
+    return () => robots.remove();
+  }, [isText]);
 
   const [article, setArticle] = useState(null);
   const [error, setError] = useState(null);
@@ -178,17 +194,18 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
   // arrives, so switching levels doesn't flash the loading screen.
   useEffect(() => {
     setArticle(null);
-  }, [link, isSummary]);
+  }, [link, view]);
 
   useEffect(() => {
     setError(null);
-    const load = isSummary
+    const load = isText
+      ? (onLoaded, onError) => api.getPublicShortText(link, onLoaded, onError)
+      : isSummary
       ? (onLoaded, onError) => api.getPublicArticleSummary(link, level, onLoaded, onError)
       : (onLoaded, onError) => api.getPublicArticle(link, onLoaded, onError);
     load(
       (data) => {
         setArticle(data);
-        setTitle(data.title);
         let stored = null;
         try {
           stored = window.localStorage.getItem(TARGET_KEY);
@@ -199,10 +216,29 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
         targetRef.current = remembered;
         setTarget(remembered);
       },
-      () => setError("This article isn't available."),
+      (e) =>
+        setError(
+          !isText
+            ? "This article isn't available."
+            : e?.status === 404
+            ? strings.sharedTextGone
+            : strings.couldNotReadText,
+        ),
     );
     setRemaining(meterRef.current.remaining());
-  }, [api, link, isSummary, level]);
+  }, [api, link, view, level]);
+
+  // A short text is titled at render, not when it loads: on a first visit the
+  // names of the languages can arrive after the text.
+  const textLanguage = isText && knownLanguageName(article?.language);
+  const title = !isText
+    ? article?.title
+    : textLanguage
+    ? strings.formatString(strings.sharedTextTitle, textLanguage)
+    : strings.sharedText;
+  useEffect(() => {
+    if (article) setTitle(title);
+  }, [article, title]);
 
   // The target is read through a ref at tap time, so choosing or changing it
   // doesn't rebuild the text and throw away the translations already shown.
@@ -235,6 +271,18 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
       sourceId: article.source_id,
       zeeguuSpeech: { language: article.language },
     };
+    if (isText) {
+      return {
+        interactiveFragments: [
+          new PublicInteractiveText({
+            ...common,
+            part: article.part,
+            tokenizedParagraphs: article.tokenized_paragraphs,
+            translateAt: (toLang, position) => api.publicTranslateWordInText(link, toLang, position),
+          }),
+        ],
+      };
+    }
     if (isSummary) {
       const summaryText = (tokens, part) =>
         tokens && new PublicInteractiveText({ ...common, part, tokenizedParagraphs: tokens });
@@ -259,7 +307,7 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
           }),
       ),
     };
-  }, [api, article, link, isSummary]);
+  }, [api, article, link, view]);
 
   function changeTarget(code) {
     try {
@@ -285,7 +333,9 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
     onCancelled();
   }
 
-  const here = window.location.pathname + window.location.search;
+  // A text's link has nothing after the path; what is there (?source=deeplink,
+  // ?fbclid=) was added on the way.
+  const here = window.location.pathname + (isText ? "" : window.location.search);
 
   function signUp() {
     api.funnelEvent("shared_article_signup_clicked", { language: article?.language });
@@ -318,7 +368,7 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
       <KioskLayout>
         {topBar}
         <ErrorCard>
-          <h2>Could not open this article</h2>
+          <h2>{isText ? strings.couldNotOpenSharedText : "Could not open this article"}</h2>
           <p>{error}</p>
           <Button onClick={() => history.push("/")}>Discover Zeeguu</Button>
         </ErrorCard>
@@ -408,7 +458,7 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
     ) : (
       plain
     );
-  const titleText = translatable(interactiveTitle, article.title);
+  const titleText = translatable(interactiveTitle, title);
   const bodyText = isSummary
     ? translatable(interactiveFragments[0], article.summary)
     : interactiveFragments.map((interactiveText, index) => translatable(interactiveText, null, index));
@@ -469,9 +519,11 @@ export default function PublicSharedArticlePage({ link, view = "article", level 
       <s.ArticleReader>
         <div id="text">
           <h1>{titleText}</h1>
-          <s.ArticleInfoContainer>
-            <ArticleStatInfo articleInfo={article} />
-          </s.ArticleInfoContainer>
+          {!isText && (
+            <s.ArticleInfoContainer>
+              <ArticleStatInfo articleInfo={article} />
+            </s.ArticleInfoContainer>
+          )}
 
           {article.img_url && (
             <s.ArticleImgContainer>

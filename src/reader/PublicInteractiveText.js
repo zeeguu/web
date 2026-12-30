@@ -13,12 +13,15 @@ import InteractiveText from "./InteractiveText";
 // askTarget(onChosen, onCancelled): the visitor hasn't picked a translation
 // language yet; the page asks, then the tap resumes.
 // part: how /public_translate addresses this text, when it is not the article's
-// title or a fragment (the summary page's texts; the API names them).
+// title or a fragment (the summary page's texts, a short text; the API names them).
+// translateAt(toLang, position) -> promise: where to translate, when it is not
+// an article's word.
 export default class PublicInteractiveText extends InteractiveText {
-  constructor({ link, getTargetLanguage, askTarget, meter, part, ...rest }) {
+  constructor({ link, getTargetLanguage, askTarget, meter, part, translateAt, ...rest }) {
     super({ ...rest, source: "public_article" });
     this.link = link;
     this.part = part;
+    this.translateAt = translateAt ?? ((toLang, position) => this.api.publicTranslateWord(link, toLang, position));
     this.getTargetLanguage = getTargetLanguage;
     this.askTarget = askTarget;
     this.meter = meter;
@@ -69,8 +72,7 @@ export default class PublicInteractiveText extends InteractiveText {
     // it does on a failure. A late answer is still shown.
     const deadline = translationDeadline(onSuccess);
 
-    this.api
-      .publicTranslateWord(this.link, this.getTargetLanguage(), position)
+    this.translateAt(this.getTargetLanguage(), position)
       .then((data) => {
         word.updateTranslation(data.translation, data.source, null, null, false, null);
         word.isTranslationVisible = true;
