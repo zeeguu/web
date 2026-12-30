@@ -65,6 +65,22 @@ describe("sessionDetails", () => {
     });
     expect(details.slice(1)).toEqual(["4 words", "75% correct", "via Claude"]);
   });
+
+  it("counts distinct words in the exercise header when a word is attempted more than once", () => {
+    const details = sessionDetails({
+      session_type: "exercise",
+      start_time: "2026-12-30T09:27:54Z",
+      word_count: 3,
+      accuracy: 0,
+      client_name: "Claude",
+      words: [
+        { origin: "går det mod", translation: "we're heading toward", correct: false },
+        { origin: "behøver du ikke", translation: "you don't need to", correct: false },
+        { origin: "behøver du ikke", translation: "you don't need to", correct: false },
+      ],
+    });
+    expect(details.slice(1)).toEqual(["2 words", "0% correct", "via Claude"]);
+  });
 });
 
 describe("rows", () => {

@@ -40,11 +40,20 @@ export function sessionDetails(session) {
       if (session.reading_completion > 0) details.push(`read ${Math.round(session.reading_completion * 100)}%`);
       details.push(lookedUp(session.word_count));
       break;
-    case "exercise":
-      details.push(`${session.word_count} ${session.word_count === 1 ? "word" : "words"}`);
+    case "exercise": {
+      // Match the deduplicated word list rendered below the header (a retried
+      // word appears once with multiple ✓/✗ marks, so count distinct words).
+      const distinctWords = session.words?.length
+        ? (() => {
+            const { neededHelp, right } = groupExerciseWords(session.words);
+            return neededHelp.length + right.length;
+          })()
+        : session.word_count;
+      details.push(`${distinctWords} ${distinctWords === 1 ? "word" : "words"}`);
       details.push(`${session.accuracy}% correct`);
       if (session.client_name) details.push(`via ${session.client_name}`);
       break;
+    }
     case "audio":
       details.push(session.completed ? `${session.word_count} words` : "not finished");
       break;
