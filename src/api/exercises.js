@@ -100,6 +100,7 @@ Zeeguu_API.prototype.uploadExerciseFinalizedData = function (
   exerciseSessionId,
   other_feedback,
   wrong_answers,
+  is_retry = false,
 ) {
   let payload = {
     outcome: exercise_outcome,
@@ -111,6 +112,7 @@ Zeeguu_API.prototype.uploadExerciseFinalizedData = function (
   };
   // What was typed or picked in each wrong attempt, in order
   if (wrong_answers?.length) payload.wrong_answers = JSON.stringify(wrong_answers);
+  if (is_retry) payload.is_retry = "true";
   this._post(`report_exercise_outcome`, qs.stringify(payload));
 };
 

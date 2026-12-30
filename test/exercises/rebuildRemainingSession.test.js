@@ -88,4 +88,32 @@ describe("Rebuilding the rest of a session after the practice style changes", ()
     const a0 = assignBookmarksToA0Exercises(words.slice(0, 4));
     expect(wordsStillToCome(a0, -1).map((w) => w.id)).toEqual([1, 2, 3, 4]);
   });
+
+  it("preserves isRetry and retryCount on queued retry cards when the practice style changes", () => {
+    const base = allFamilies(words.slice(0, 4));
+    const retryCard = { ...base[0], testedCount: 1, isRetry: true, retryCount: 1 };
+    const withRetry = [base[0], base[1], retryCard, ...base.slice(2)];
+
+    const rebuilt = rebuildRemainingSession(withRetry, 0, typedFlashcardsOnly);
+
+    const retries = rebuilt.slice(1).filter((ex) => ex.isRetry);
+    expect(retries).toHaveLength(1);
+    expect(retries[0].bookmarks[0].id).toBe(base[0].bookmarks[0].id);
+    expect(retries[0].retryCount).toBe(1);
+    expect([RecallMeaning, RecallWord]).toContain(retries[0].type);
+  });
+
+  it("keeps every tested bookmark when rebuilding a multi-word drill Match via buildRetry", () => {
+    const four = words.slice(0, 4);
+    const current = { type: RecallMeaning, bookmarks: [four[0]], testedCount: 1, isRetry: true, isDrill: true, retryCount: 0 };
+    const matchCard = { type: RecallMeaning, bookmarks: four.slice(1), testedCount: 3, isRetry: true, isDrill: true, retryCount: 0 };
+
+    const rebuilt = rebuildRemainingSession([current, matchCard], 0, typedFlashcardsOnly, {
+      buildRetry: (bs) => typedFlashcardsOnly(bs),
+    });
+
+    expect(rebuilt).toHaveLength(4);
+    expect(testedIds(rebuilt).sort((a, b) => a - b)).toEqual([1, 2, 3, 4]);
+    expect(rebuilt.every((ex) => ex.isRetry && ex.isDrill)).toBe(true);
+  });
 });
