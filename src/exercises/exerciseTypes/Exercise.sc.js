@@ -763,6 +763,22 @@ let WordLearnedLine = styled.div`
   font-weight: 600;
 `;
 
+// Shown in TopProgressSlot when a missed word comes back for a quick retry or
+// during a post-session missed-word drill (SRS is not updated on retries).
+let QuickRetryPill = styled.div`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--orange-400-strong);
+  background-color: var(--orange-400-faint);
+  color: var(--orange-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+`;
+
 // Small gray icons in the exercise card's top corners, out of the way of the
 // exercise and of Next: the practice-style gear on the right (the default),
 // the Report flag on the left ($left).
@@ -854,6 +870,7 @@ export {
   CenteredRevealedSlot,
   TopProgressSlot,
   WordLearnedLine,
+  QuickRetryPill,
 };
 
 export default StyledButton;

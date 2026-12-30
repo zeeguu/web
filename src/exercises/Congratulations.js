@@ -1,3 +1,4 @@
+import ReplayIcon from "@mui/icons-material/Replay";
 import Word from "../words/Word";
 import * as s from "../reader/ArticleReader.sc";
 import { YellowMessageBox } from "../components/TopMessage.sc";
@@ -12,6 +13,7 @@ import {
   CongratulationsContainer,
   GoodJobTitle,
   ProgressionButtonsRow,
+  DrillActionRow,
 } from "./Congratulations.sc";
 import { removeArrayDuplicates } from "../utils/basic/arrays";
 import { LoadingAnimation } from "../components/LoadingAnimation.sc";
@@ -42,6 +44,7 @@ export default function Congratulations({
     totalPracticedBookmarksInSession = 0,
     correctBookmarks = [],
     incorrectBookmarks = [],
+    distractorPool = [],
     exerciseSessionTimer = 0,
     articleURL,
     articleTitle,
@@ -74,6 +77,23 @@ export default function Congratulations({
   function deleteBookmark(bookmark) {
     setCorrectBookmarksToDisplay(correctBookmarksToDisplay.filter((e) => e.id !== bookmark.id));
     setIncorrectBookmarksToDisplay(incorrectBookmarksToDisplay.filter((e) => e.id !== bookmark.id));
+  }
+
+  function practiceMissedWords() {
+    if (incorrectBookmarksToDisplay.length === 0) return;
+    api.logUserActivity(api.KEEP_EXERCISING, articleID || "", "missed_words_drill", source);
+    const pool =
+      distractorPool.length > 0
+        ? distractorPool
+        : [...incorrectBookmarksToDisplay, ...correctBookmarksToDisplay];
+    history.push("/practice", {
+      drillBookmarks: incorrectBookmarksToDisplay,
+      distractorPool: pool,
+      articleID,
+      articleURL,
+      articleTitle,
+      source,
+    });
   }
 
   useEffect(() => {
@@ -144,7 +164,7 @@ export default function Congratulations({
           </p>
         </SummaryTextWrapper>
 
-        <ExerciseProgressSummary /> 
+        <ExerciseProgressSummary />
           {incorrectBookmarksToDisplay.length > 0 && (
             <WordList>
               <b>{strings.wordsIncorrect}</b>
@@ -153,6 +173,14 @@ export default function Congratulations({
               <Word key={each.id} bookmark={each} notifyDelete={deleteBookmark} source={source} isOnCongratulationsPage={true} />
               </s.ContentOnRow>
               ))}
+              <DrillActionRow>
+                <StyledButton $primary onClick={practiceMissedWords}>
+                  <ReplayIcon fontSize="small" />
+                  {incorrectBookmarksToDisplay.length === 1
+                    ? strings.practiceMissedWordSingular
+                    : strings.formatString(strings.practiceMissedWords, incorrectBookmarksToDisplay.length)}
+                </StyledButton>
+              </DrillActionRow>
             </WordList>
           )}
         

@@ -32,3 +32,11 @@ export const WordLearned = {
     progressBar: <WordProgressBar bookmark={bookmark} message="C" />,
   },
 };
+
+// A missed word coming back a few cards later for an in-session retry.
+export const QuickRetry = {
+  args: {
+    exerciseType: "TranslateL2toL1",
+    retryLabel: "Quick retry",
+  },
+};

@@ -42,6 +42,7 @@ export default function NextNavigation({
   isReported,
   interactiveText,
   linksUnderInput,
+  isRetry = false,
 }) {
   const messageForAPI = isEmptyDictionary(bookmarkMessagesToAPI) ? "" : bookmarkMessagesToAPI[exerciseBookmark.id];
   const api = useContext(APIContext);
@@ -69,6 +70,7 @@ export default function NextNavigation({
   // if one is about actual answer correctness and the other is about correct answer being on screen, this should be clearer
   const isUserAndAnswerCorrect = userIsCorrect && isCorrect;
   const bookmarkLearned =
+    !isRetry &&
     isCorrect &&
     isWordLearned({
       message: messageForAPI,

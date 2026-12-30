@@ -91,6 +91,23 @@ const ProgressionButtonsRow = styled.div`
   }
 `;
 
+const DrillActionRow = styled.div`
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 1em;
+
+  & > button {
+    gap: 0.45em;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+`;
+
 export {
   CenteredColumn,
   CenteredRow,
@@ -100,4 +117,5 @@ export {
   CongratulationsContainer,
   GoodJobTitle,
   ProgressionButtonsRow,
+  DrillActionRow,
 };

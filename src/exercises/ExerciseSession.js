@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import TopWordProgress, { learnedByThisAnswer } from "./components/TopWordProgress";
 import LearnedWordCard from "./components/LearnedWordCard";
-import { useHistory } from "react-router-dom";
+import { useHistory, useLocation } from "react-router-dom";
 import ExerciseSessionProgressBar from "./ExerciseSessionProgressBar";
 import * as s from "./Exercises.sc";
 import LoadingAnimation from "../components/LoadingAnimation";
@@ -19,6 +19,12 @@ import {
   sprinkleRecallTests,
 } from "./assignBookmarksToExercises";
 import { rebuildRemainingSession } from "./rebuildRemainingSession";
+import {
+  buildMissedWordDrillSession,
+  enqueueRetryExercise,
+  removeQueuedRetriesForBookmark,
+} from "./retryQueue";
+import strings from "../i18n/definitions";
 import PracticeStyleGear from "./components/PracticeStyleGear";
 import NextNavigation from "./exerciseTypes/NextNavigation";
 import { SpeechContext } from "../contexts/SpeechContext";
@@ -59,6 +65,11 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   isA0Ref.current = isA0Learner(userDetails);
   const { setContextualInfo } = useFeedbackContext();
   const history = useHistory();
+  const location = useLocation();
+  const drillBookmarks = location.state?.drillBookmarks;
+  const drillDistractorPool = location.state?.distractorPool || [];
+  const isDrillSession = Array.isArray(drillBookmarks) && drillBookmarks.length > 0;
+  const effectiveArticleID = articleID || location.state?.articleID;
   const isSoftKeyboardOpen = useSoftKeyboardOpen();
   useUndoKeyboardScroll(isSoftKeyboardOpen);
 
@@ -86,6 +97,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   const [correctBookmarks, setCorrectBookmarks] = useState([]);
   const [incorrectBookmarks, setIncorrectBookmarks] = useState([]);
   const [fullExerciseProgression, setFullExerciseProgression] = useState();
+  const fullExerciseProgressionRef = useShadowRef(fullExerciseProgression);
 
   const [currentExerciseType, setCurrentExerciseType] = useState(null);
 
@@ -214,7 +226,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       isExerciseOverRef.current ||
       Object.keys(exerciseMessageForAPIRef.current).length > 0;
     if (!hasStarted) {
-      initializeExercisesForBookmarks(fetched.bookmarks, fetched.gen);
+      initializeExercisesForBookmarks(fetched.bookmarks, fetched.gen, { isDrill: fetched.isDrill });
       return;
     }
     // Changed from the gear mid-session: the exercises so far stay, and the
@@ -247,16 +259,16 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionConfigKey]);
 
-  function initializeExercisesForBookmarks(bookmarks, gen) {
+  function initializeExercisesForBookmarks(bookmarks, gen, { isDrill = false } = {}) {
     if (gen !== initGenRef.current) return; // stale: a newer init has superseded this one
-    fetchedRef.current = { bookmarks, gen, configKey: sessionConfigKeyRef.current };
+    fetchedRef.current = { bookmarks, gen, configKey: sessionConfigKeyRef.current, isDrill };
     if (bookmarks.length === 0) {
       setIsOutOfWordsToday(true);
       setIsSessionLoading(false); // No exercises to load
       return;
     }
 
-    const exerciseSession = buildSession(bookmarks);
+    const exerciseSession = isDrill ? buildDrillSession(bookmarks) : buildSession(bookmarks);
     if (exerciseSession.length === 0) {
       setIsOutOfWordsToday(true);
       setIsSessionLoading(false);
@@ -271,6 +283,17 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
 
     // Session is now created by useExerciseSession hook when fullExerciseProgression is set
     setIsSessionLoading(false);
+  }
+
+  function buildDrillSession(bookmarks) {
+    return buildMissedWordDrillSession(bookmarks, {
+      distractorPool: drillDistractorPool,
+      buildSession: (bs) =>
+        isA0Ref.current ? buildForCurrentPreferences(bs, A0_GRID) : buildForCurrentPreferences(bs),
+      isA0: isA0Ref.current,
+      audioEnabled: SessionStorage.isAudioExercisesEnabled(),
+      grid: gridFromPreferences(userPreferencesRef.current),
+    });
   }
 
   // A0: no sentence to read before answering, whatever the practice style
@@ -312,13 +335,19 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     // Asked for alongside the bookmarks, so it only adds to the wait if it is
     // the slower of the two.
     const disabledTypes = fetchDisabledExerciseTypes(api);
-    const buildSession = (bookmarks) =>
+    const buildSessionFor = (bookmarks, options) =>
       disabledTypes.then((types) => {
         disabledTypesRef.current = types;
-        initializeExercisesForBookmarks(bookmarks, gen);
+        initializeExercisesForBookmarks(bookmarks, gen, options);
       });
 
-    if (articleID) {
+    if (isDrillSession) {
+      hideExerciseCounter();
+      if (location.state?.articleTitle) setArticleTitle(location.state.articleTitle);
+      if (location.state?.articleURL) setArticleURL(location.state.articleURL);
+      setTitle("Zeeguu: Missed Words Drill");
+      buildSessionFor(drillBookmarks, { isDrill: true });
+    } else if (articleID) {
       // Fetch article info and words in parallel for faster loading
       const articleInfoPromise = new Promise((resolve) => {
         api.getArticleInfo(articleID, resolve);
@@ -333,10 +362,10 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
         setArticleTitle(articleInfo.title);
         setArticleURL(articleInfo.url);
         setTitle('Exercises for "' + articleInfo.title + '"');
-        buildSession(bookmarks);
+        buildSessionFor(bookmarks);
       });
     } else {
-      api.getBookmarksRecommendedForPractice(buildSession);
+      api.getBookmarksRecommendedForPractice((bookmarks) => buildSessionFor(bookmarks));
       setTitle("Zeeguu: Vocabulary Exercises (𝄂𝄂—𝄂𝄂)", "");
     }
   }
@@ -399,6 +428,23 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     return <LoadingAnimation />;
   }
 
+  const currentExercise = fullExerciseProgression[currentIndex];
+  const isCurrentRetry = Boolean(currentExercise?.isRetry);
+  const isCurrentDrill = Boolean(currentExercise?.isDrill);
+
+  function queueRetryForBookmark(bookmark) {
+    if (!bookmark) return;
+    setFullExerciseProgression((prev) =>
+      enqueueRetryExercise(prev, currentIndexRef.current, bookmark, {
+        buildSingleWord: (bs) => buildForCurrentPreferences(bs),
+        isA0: isA0Ref.current,
+        audioEnabled: SessionStorage.isAudioExercisesEnabled(),
+        distractorPool: [...(fetchedRef.current?.bookmarks || []), ...drillDistractorPool],
+        grid: gridFromPreferences(userPreferencesRef.current),
+      }),
+    );
+  }
+
   function moveToNextExercise() {
     // Dismiss keyboard before changing exercises to prevent iOS viewport shift bug
     if (document.activeElement) {
@@ -413,27 +459,30 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     setIsCorrect(null);
     setShowFeedbackButtons(false);
     setIsReported(false); // Reset report state for new exercise
-    const newIndex = currentIndex + 1;
+    const progression = fullExerciseProgressionRef.current || fullExerciseProgression;
+    const newIndex = currentIndexRef.current + 1;
 
-    if (newIndex === fullExerciseProgression.length) {
+    if (newIndex >= progression.length) {
       // Navigate to the summary page with session data
       api.getCountOfBookmarksRecommendedForPractice((bookmarkCount) => {
         history.push("/practice/summary", {
-          articleID,
+          articleID: effectiveArticleID,
           isOutOfWordsToday: bookmarkCount === 0,
           totalPracticedBookmarksInSession: totalPracticedBookmarksInSession,
           correctBookmarks: correctBookmarks,
           incorrectBookmarks: incorrectBookmarks,
+          distractorPool: [...(fetchedRef.current?.bookmarks || []), ...drillDistractorPool],
+          isDrillSession,
           exerciseSessionTimer: sessionDuration,
           articleURL,
           articleTitle,
-          source,
+          source: source || location.state?.source,
         });
       });
       return;
     }
-    setCurrentBookmarksToStudy(fullExerciseProgression[newIndex].bookmarks);
-    let nextBookmarkToStudy = fullExerciseProgression[newIndex].bookmarks[0];
+    setCurrentBookmarksToStudy(progression[newIndex].bookmarks);
+    let nextBookmarkToStudy = progression[newIndex].bookmarks[0];
     setSelectedExerciseBookmark(nextBookmarkToStudy);
     setCurrentIndex(newIndex);
   }
@@ -441,12 +490,12 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   let correctBookmarksCopy = [...correctBookmarks];
 
   function correctAnswerNotification(currentBookmark, endExercise = true, outcome = CORRECT) {
-    if (!incorrectBookmarks.includes(currentBookmark)) {
-      setTotalPracticedBookmarksInSession(totalPracticedBookmarksInSession + 1);
+    if (!incorrectBookmarks.some((b) => b.id === currentBookmark.id)) {
+      setTotalPracticedBookmarksInSession((prev) => prev + 1);
       let correctBookmarksIds = correctBookmarksCopy.map((b) => b.id);
 
       if (!correctBookmarksIds.includes(currentBookmark.id)) {
-        if (hasExerciseNotification) {
+        if (!isCurrentRetry && hasExerciseNotification) {
           decrementExerciseCounter();
         }
       }
@@ -467,8 +516,8 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
   function updateAPIWithIncorrectAnswer(currentBookmark, wrongAnswer, endExercise = false) {
     let incorrectBookmarksIds = incorrectBookmarksCopy.map((b) => b.id);
     if (!incorrectBookmarksIds.includes(currentBookmark.id)) {
-      setTotalPracticedBookmarksInSession(totalPracticedBookmarksInSession + 1);
-      if (currentBookmark["cooling_interval"] > 1) {
+      setTotalPracticedBookmarksInSession((prev) => prev + 1);
+      if (!isCurrentRetry && currentBookmark["cooling_interval"] > 1) {
         if (hasExerciseNotification) {
           decrementExerciseCounter();
         }
@@ -477,6 +526,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     incorrectBookmarksCopy.push(currentBookmark);
     setIncorrectBookmarks(incorrectBookmarksCopy);
     teeBookmarkToDrillCache(currentBookmark);
+    queueRetryForBookmark(currentBookmark);
     if (endExercise) updateAPIWithExerciseComplete(WRONG, currentBookmark, true, wrongAnswer);
     else handleUserAttempt(WRONG, currentBookmark, wrongAnswer);
   }
@@ -515,6 +565,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       getExerciseSessionId(),
       undefined,
       bookmark ? wrongAnswersRef.current[bookmark.id] : undefined,
+      isCurrentRetry,
     );
   }
 
@@ -525,6 +576,10 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
 
   function onWordRemovedFromExercises(reason, word_id) {
     setIsExerciseOver(true);
+
+    setFullExerciseProgression((prev) =>
+      removeQueuedRetriesForBookmark(prev, currentIndexRef.current, { userWordId: word_id }),
+    );
 
     if (hasExerciseNotification) {
       decrementExerciseCounter();
@@ -583,22 +638,31 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     setLinksUnderInput,
   };
 
-  const wordLearned = learnedByThisAnswer({
-    exerciseType: currentExerciseType,
-    bookmark: selectedExerciseBookmark,
-    message: currentMessageToAPI,
-    isCorrect,
-    isExerciseOver,
-  });
+  const wordLearned =
+    !isCurrentRetry &&
+    learnedByThisAnswer({
+      exerciseType: currentExerciseType,
+      bookmark: selectedExerciseBookmark,
+      message: currentMessageToAPI,
+      isCorrect,
+      isExerciseOver,
+    });
 
-  const wordProgressBar = isExerciseOver ? (
-    <WordProgressBar
-      bookmark={selectedExerciseBookmark}
-      message={currentMessageToAPI}
-      isGreyedOutBar={selectedExerciseBookmark === undefined}
-      canLearn={canLearnWithThisExercise(selectedExerciseBookmark, currentExerciseType)}
-    />
-  ) : null;
+  const retryLabel = isCurrentRetry
+    ? isCurrentDrill && (currentExercise?.retryCount || 0) === 0
+      ? strings.missedWordDrillBadge
+      : strings.quickRetryBadge
+    : null;
+
+  const wordProgressBar =
+    isExerciseOver && !isCurrentRetry ? (
+      <WordProgressBar
+        bookmark={selectedExerciseBookmark}
+        message={currentMessageToAPI}
+        isGreyedOutBar={selectedExerciseBookmark === undefined}
+        canLearn={canLearnWithThisExercise(selectedExerciseBookmark, currentExerciseType)}
+      />
+    ) : null;
 
   return (
     <NarrowColumn>
@@ -646,6 +710,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             exerciseType={currentExerciseType}
             progressBar={wordProgressBar}
             learned={wordLearned}
+            retryLabel={retryLabel}
           />
           {wordLearned && <LearnedWordCard bookmark={selectedExerciseBookmark} />}
           <ExerciseLinksContext.Provider value={exerciseLinks}>
@@ -704,6 +769,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             isReported={isReported}
             interactiveText={currentInteractiveText}
             linksUnderInput={linksUnderInput}
+            isRetry={isCurrentRetry}
           />
           )}
         </s.ExForm>
@@ -720,6 +786,10 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
           setReportDialogOpen(false);
           if (reported) {
             setIsReported(true);
+            const reportedBookmarkId = selectedExerciseBookmark?.id || currentBookmarksToStudy?.[0]?.id;
+            setFullExerciseProgression((prev) =>
+              removeQueuedRetriesForBookmark(prev, currentIndexRef.current, { bookmarkId: reportedBookmarkId }),
+            );
             // Reporting removes the word from scheduling, so the
             // pending-exercise counter has to come down too — matches
             // the cleanup that runs on "I know this word" via

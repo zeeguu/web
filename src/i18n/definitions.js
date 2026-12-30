@@ -687,6 +687,10 @@ let strings = new LocalizedStrings(
       goToReading: "Go to Reading",
       backToWords: "Back to Words",
       keepExercising: "Keep Practicing",
+      practiceMissedWords: "Practice {0} missed words",
+      practiceMissedWordSingular: "Practice 1 missed word",
+      quickRetryBadge: "Quick retry",
+      missedWordDrillBadge: "Missed word drill",
       startLearningNewWords: "Start Learning New Words",
       goToExercises: "Exercises",
 
