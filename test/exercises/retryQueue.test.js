@@ -5,6 +5,7 @@ import {
   enqueueRetryExercise,
   removeQueuedRetriesForBookmark,
   buildMissedWordDrillSession,
+  rebuildRetryExercise,
 } from "../../src/exercises/retryQueue";
 import { buildExerciseSession } from "../../src/exercises/assignBookmarksToExercises";
 import { EXTENDED_SEQUENCE_NO_AUDIO } from "../../src/exercises/exerciseSequenceTypes";
@@ -208,5 +209,57 @@ describe("buildMissedWordDrillSession", () => {
       grid: { ...DEFAULT_GRID, tap: false },
     });
     expect(drillTypeOnly[0].type).toBe(RecallMeaning);
+  });
+});
+
+describe("rebuildRetryExercise", () => {
+  it("converts an A0 ListenChooseMeaning retry to ReadChooseMeaning when audio is turned off", () => {
+    const pool = [word(1, 1), word(2, 1), word(3, 1)];
+    const audioRetry = {
+      type: ListenChooseMeaning,
+      exerciseType: EXERCISE_TYPES.listenChooseMeaning,
+      bookmarks: pool,
+      testedCount: 1,
+      isRetry: true,
+      retryCount: 1,
+    };
+
+    const rebuilt = rebuildRetryExercise([pool[0]], audioRetry, {
+      isA0: true,
+      audioEnabled: false,
+      distractorPool: pool,
+    });
+
+    expect(rebuilt).toHaveLength(1);
+    expect(rebuilt[0].type).toBe(ReadChooseMeaning);
+    expect(rebuilt[0].bookmarks[0].id).toBe(1);
+    expect(rebuilt[0].isRetry).toBe(true);
+    expect(rebuilt[0].retryCount).toBe(1);
+  });
+
+  it("preserves all 3 words of a Match inside a drill when Practice Style switches off Match", () => {
+    const three = [word(1, 2), word(2, 2), word(3, 2)];
+    const matchDrill = {
+      type: Match,
+      exerciseType: EXERCISE_TYPES.match,
+      bookmarks: three,
+      testedCount: 3,
+      isRetry: true,
+      isDrill: true,
+      retryCount: 0,
+    };
+
+    const rebuilt = rebuildRetryExercise(three, matchDrill, {
+      buildSession: (bs) =>
+        buildExerciseSession(bs, {
+          baseSequence: EXTENDED_SEQUENCE_NO_AUDIO,
+          grid: { ...DEFAULT_GRID, sentences: false, tap: false },
+        }),
+      grid: { ...DEFAULT_GRID, sentences: false, tap: false },
+    });
+
+    expect(rebuilt).toHaveLength(3);
+    expect(rebuilt.map((ex) => ex.bookmarks[0].id).sort((a, b) => a - b)).toEqual([1, 2, 3]);
+    expect(rebuilt.every((ex) => ex.isRetry && ex.isDrill && ex.retryCount === 0)).toBe(true);
   });
 });

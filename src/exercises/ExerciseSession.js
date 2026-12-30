@@ -22,6 +22,7 @@ import { rebuildRemainingSession } from "./rebuildRemainingSession";
 import {
   buildMissedWordDrillSession,
   enqueueRetryExercise,
+  rebuildRetryExercise,
   removeQueuedRetriesForBookmark,
 } from "./retryQueue";
 import strings from "../i18n/definitions";
@@ -247,8 +248,18 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       Boolean(current?.exerciseType) &&
       !currentAnswered &&
       !fitsGrid(current.exerciseType, gridFromPreferences(userPreferencesRef.current));
-    const rebuilt = rebuildRemainingSession(fullExerciseProgression, index, buildSession, {
+    const sessionBuilder = fetched.isDrill ? buildDrillSession : buildSession;
+    const rebuilt = rebuildRemainingSession(fullExerciseProgression, index, sessionBuilder, {
       replaceCurrent,
+      buildRetry: (bookmarks, retryExercise) =>
+        rebuildRetryExercise(bookmarks, retryExercise, {
+          buildSession: (bs) =>
+            isA0Ref.current ? buildForCurrentPreferences(bs, A0_GRID) : buildForCurrentPreferences(bs),
+          isA0: isA0Ref.current,
+          audioEnabled: SessionStorage.isAudioExercisesEnabled(),
+          distractorPool: [...(fetched.bookmarks || []), ...drillDistractorPool],
+          grid: gridFromPreferences(userPreferencesRef.current),
+        }),
     });
     setFullExerciseProgression(rebuilt);
     if (rebuilt[index] !== current) {
@@ -574,6 +585,14 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
     moveToNextExercise();
   }
 
+  function shouldDecrementCounterOnRemoval(bookmark) {
+    if (!hasExerciseNotification || isDrillSession) return false;
+    // On a quick retry, a word with cooling_interval > 1 already decremented
+    // the pending-exercises badge when it was initially missed.
+    if (isCurrentRetry && bookmark?.cooling_interval > 1) return false;
+    return true;
+  }
+
   function onWordRemovedFromExercises(reason, word_id) {
     setIsExerciseOver(true);
 
@@ -581,7 +600,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
       removeQueuedRetriesForBookmark(prev, currentIndexRef.current, { userWordId: word_id }),
     );
 
-    if (hasExerciseNotification) {
+    if (shouldDecrementCounterOnRemoval(selectedExerciseBookmark)) {
       decrementExerciseCounter();
     }
 
@@ -794,7 +813,7 @@ export default function ExerciseSession({ articleID, backButtonAction, toSchedul
             // pending-exercise counter has to come down too — matches
             // the cleanup that runs on "I know this word" via
             // onWordRemovedFromExercises.
-            if (hasExerciseNotification) decrementExerciseCounter();
+            if (shouldDecrementCounterOnRemoval(selectedExerciseBookmark)) decrementExerciseCounter();
           }
         }}
         onSkip={moveToNextExercise}

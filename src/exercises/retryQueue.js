@@ -196,3 +196,56 @@ export function buildMissedWordDrillSession(
     retryCount: 0,
   }));
 }
+
+// Rebuilds a queued retry or drill exercise under updated mid-session settings
+// (e.g. Practice Style changed or "No audio now"), preserving all tested words
+// (including 3-word Matches inside a drill) and switching A0 audio retries to
+// written cards when audio is turned off.
+export function rebuildRetryExercise(
+  bookmarks,
+  retryExercise,
+  { buildSession, isA0 = false, audioEnabled = true, distractorPool = [], grid } = {},
+) {
+  const targets = dedupeById(bookmarks);
+  if (targets.length === 0) return [];
+
+  if (retryExercise?.isDrill && (retryExercise.retryCount || 0) === 0) {
+    return buildMissedWordDrillSession(targets, {
+      distractorPool,
+      buildSession,
+      isA0,
+      audioEnabled,
+      grid,
+    });
+  }
+
+  const meta = {
+    isRetry: true,
+    retryCount: retryExercise?.retryCount || 1,
+    ...(retryExercise?.isDrill ? { isDrill: true } : {}),
+  };
+
+  return targets
+    .map((bookmark) => {
+      if (isA0) {
+        const level = bookmark.level || 1;
+        if (level >= 3 && buildSession) {
+          const [built] = buildSession([bookmark]) || [];
+          if (built) return { ...built, testedCount: 1, ...meta };
+        }
+        const fallback = buildSingleWordFallback(bookmark, {
+          isA0: true,
+          audioEnabled: level <= 1 && audioEnabled,
+          distractorPool,
+          grid,
+        });
+        return fallback ? { ...fallback, ...meta } : null;
+      }
+
+      const built = buildSession?.([bookmark]) || [];
+      const single = built.find((ex) => isSingleWordExerciseFor(ex, bookmark));
+      const chosen = single || buildSingleWordFallback(bookmark, { isA0: false, grid });
+      return chosen ? { ...chosen, testedCount: 1, ...meta } : null;
+    })
+    .filter(Boolean);
+}

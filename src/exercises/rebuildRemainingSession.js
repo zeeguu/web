@@ -23,18 +23,33 @@ function retryMetadata(exercise) {
   return meta;
 }
 
-function rebuildSingleRetry(retryExercise, buildSession) {
+function rebuildSingleRetry(retryExercise, buildSession, buildRetry) {
   const meta = retryMetadata(retryExercise);
-  const bookmark = retryExercise.bookmarks?.[0];
-  if (!bookmark) return retryExercise;
-  const rebuilt = buildSession([bookmark]) || [];
-  if (rebuilt.length === 1 && rebuilt[0].bookmarks?.[0]?.id === bookmark.id) {
-    return { ...rebuilt[0], ...meta };
+  const testedCount = retryExercise.testedCount ?? retryExercise.bookmarks?.length ?? 0;
+  const bookmarks = (retryExercise.bookmarks || []).slice(0, testedCount);
+  if (bookmarks.length === 0) return [retryExercise];
+
+  if (buildRetry) {
+    const rebuilt = buildRetry(bookmarks, retryExercise) || [];
+    if (rebuilt.length > 0) {
+      return rebuilt.map((ex) => ({ ...ex, ...meta }));
+    }
+    return [retryExercise];
   }
-  return retryExercise;
+
+  const rebuilt = buildSession(bookmarks) || [];
+  if (rebuilt.length > 0) {
+    return rebuilt.map((ex) => ({ ...ex, ...meta }));
+  }
+  return [retryExercise];
 }
 
-export function rebuildRemainingSession(progression, currentIndex, buildSession, { replaceCurrent = false } = {}) {
+export function rebuildRemainingSession(
+  progression,
+  currentIndex,
+  buildSession,
+  { replaceCurrent = false, buildRetry } = {},
+) {
   const current = progression[currentIndex];
   const currentMeta = retryMetadata(current);
 
@@ -47,7 +62,7 @@ export function rebuildRemainingSession(progression, currentIndex, buildSession,
       // Should none of its words find an exercise, the one on screen stays.
       if (rebuilt.length > currentIndex) return rebuilt;
     } else {
-      const rebuiltTail = rebuildTailWithRetries(tail, buildSession);
+      const rebuiltTail = rebuildTailWithRetries(tail, buildSession, buildRetry);
       if (rebuiltTail.length > 0) {
         if (currentMeta && !rebuiltTail[0].isRetry) {
           rebuiltTail[0] = { ...rebuiltTail[0], ...currentMeta };
@@ -67,10 +82,10 @@ export function rebuildRemainingSession(progression, currentIndex, buildSession,
     return [...kept, ...buildSession(words)];
   }
 
-  return [...kept, ...rebuildTailWithRetries(tail, buildSession)];
+  return [...kept, ...rebuildTailWithRetries(tail, buildSession, buildRetry)];
 }
 
-function rebuildTailWithRetries(tail, buildSession) {
+function rebuildTailWithRetries(tail, buildSession, buildRetry) {
   const normalWords = [];
   const retrySlots = [];
   tail.forEach((ex, offset) => {
@@ -83,10 +98,12 @@ function rebuildTailWithRetries(tail, buildSession) {
   });
 
   const result = normalWords.length > 0 ? [...buildSession(normalWords)] : [];
+  let extraInserted = 0;
   for (const { offset, exercise } of retrySlots) {
-    const rebuiltRetry = rebuildSingleRetry(exercise, buildSession);
-    const insertAt = Math.min(offset, result.length);
-    result.splice(insertAt, 0, rebuiltRetry);
+    const rebuiltRetries = rebuildSingleRetry(exercise, buildSession, buildRetry);
+    const insertAt = Math.min(offset + extraInserted, result.length);
+    result.splice(insertAt, 0, ...rebuiltRetries);
+    extraInserted += rebuiltRetries.length - 1;
   }
   return result;
 }

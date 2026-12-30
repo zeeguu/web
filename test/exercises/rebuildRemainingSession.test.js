@@ -102,4 +102,18 @@ describe("Rebuilding the rest of a session after the practice style changes", ()
     expect(retries[0].retryCount).toBe(1);
     expect([RecallMeaning, RecallWord]).toContain(retries[0].type);
   });
+
+  it("keeps every tested bookmark when rebuilding a multi-word drill Match via buildRetry", () => {
+    const four = words.slice(0, 4);
+    const current = { type: RecallMeaning, bookmarks: [four[0]], testedCount: 1, isRetry: true, isDrill: true, retryCount: 0 };
+    const matchCard = { type: RecallMeaning, bookmarks: four.slice(1), testedCount: 3, isRetry: true, isDrill: true, retryCount: 0 };
+
+    const rebuilt = rebuildRemainingSession([current, matchCard], 0, typedFlashcardsOnly, {
+      buildRetry: (bs) => typedFlashcardsOnly(bs),
+    });
+
+    expect(rebuilt).toHaveLength(4);
+    expect(testedIds(rebuilt).sort((a, b) => a - b)).toEqual([1, 2, 3, 4]);
+    expect(rebuilt.every((ex) => ex.isRetry && ex.isDrill)).toBe(true);
+  });
 });
