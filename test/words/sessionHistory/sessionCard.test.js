@@ -54,6 +54,17 @@ describe("sessionDetails", () => {
     });
     expect(details.slice(1)).toEqual(["15 words", "60% correct"]);
   });
+
+  it("notes the external client on MCP exercise sessions", () => {
+    const details = sessionDetails({
+      session_type: "exercise",
+      start_time: "2026-10-08T07:37:00Z",
+      word_count: 4,
+      accuracy: 75,
+      client_name: "Claude",
+    });
+    expect(details.slice(1)).toEqual(["4 words", "75% correct", "via Claude"]);
+  });
 });
 
 describe("rows", () => {

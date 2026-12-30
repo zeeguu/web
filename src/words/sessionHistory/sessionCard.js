@@ -43,6 +43,7 @@ export function sessionDetails(session) {
     case "exercise":
       details.push(`${session.word_count} ${session.word_count === 1 ? "word" : "words"}`);
       details.push(`${session.accuracy}% correct`);
+      if (session.client_name) details.push(`via ${session.client_name}`);
       break;
     case "audio":
       details.push(session.completed ? `${session.word_count} words` : "not finished");
