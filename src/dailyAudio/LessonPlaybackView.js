@@ -46,7 +46,7 @@ export default function LessonPlaybackView({
   // Confetti when the learner reaches the end, once, not on every visit to a
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
   // page above the feedback questions. A toast says what it is for.
-  const { celebrating, celebrate, endCelebration } = useLessonCelebration();
+  const { confettiSource, celebrate, endCelebration } = useLessonCelebration();
   const resumeAt =
     lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
 
@@ -139,11 +139,14 @@ export default function LessonPlaybackView({
         </CustomAudioPlayer>
         {dialogue.content}
 
-        {celebrating && (
+        {confettiSource && (
           <Confetti
             width={window.innerWidth}
             height={window.innerHeight}
             recycle={false}
+            confettiSource={confettiSource}
+            // Straight down: by default pieces first shoot up, over the toast
+            initialVelocityY={0}
             style={{ position: "fixed", top: 0, left: 0, zIndex: 1000, pointerEvents: "none" }}
             onConfettiComplete={endCelebration}
           />

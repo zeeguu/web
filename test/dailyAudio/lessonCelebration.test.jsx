@@ -6,12 +6,12 @@ import useLessonCelebration from "../../src/dailyAudio/useLessonCelebration";
 import { lessonCompletedMessage } from "../../src/dailyAudio/audioUtils";
 
 function Lesson() {
-  const { celebrating, celebrate, endCelebration } = useLessonCelebration();
+  const { confettiSource, celebrate, endCelebration } = useLessonCelebration();
   return (
     <>
       <button onClick={() => celebrate(5)}>finish lesson</button>
       <button onClick={endCelebration}>confetti fallen</button>
-      {celebrating && <div>confetti</div>}
+      {confettiSource && <div>confetti</div>}
     </>
   );
 }
