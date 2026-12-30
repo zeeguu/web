@@ -1,8 +1,11 @@
 import UIKit
 import Capacitor
 
-/// Capacitor 7 has no scene support of its own (that came in 8.5), so this
-/// creates the window and passes links on to Capacitor's app-delegate proxy.
+/// Creates the window, keeps shares for the web app, and passes all other links
+/// on to Capacitor's SceneDelegateProxy.
+///
+/// The proxy's own scene(_:willConnectTo:) is deliberately not called: it would
+/// announce shares as links too, and useDeepLinkHandler.js would try to open them.
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
@@ -11,22 +14,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = CAPBridgeViewController()
+        let bridgeViewController = CAPBridgeViewController()
+        window.rootViewController = bridgeViewController
         self.window = window
         window.makeKeyAndVisible()
+        NotificationCenter.default.post(name: .capacitorSceneWillConnect, object: scene)
 
-        // On a cold start the link arrives here, not in the methods below.
-        // The bridge is loaded by now, so its plugins hear about it.
-        connectionOptions.urlContexts.forEach(open)
-        connectionOptions.userActivities.forEach(continueActivity)
+        // On a cold start the link arrives here, not in the methods below. Loading
+        // the view registers the plugins, so they are there to hear about it.
+        bridgeViewController.loadViewIfNeeded()
+        connectionOptions.urlContexts.forEach { open($0, in: scene) }
+        connectionOptions.userActivities.forEach { SceneDelegateProxy.shared.scene(scene, continue: $0) }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        URLContexts.forEach(open)
+        URLContexts.forEach { open($0, in: scene) }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-        continueActivity(userActivity)
+        SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
 
     // Where a share waits for the web app: Capacitor Preferences' own storage
@@ -36,7 +42,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private let pendingShareKey = "CapacitorStorage.zeeguu.pendingShare"
     private let shareWaitingEvent = "zeeguu:share"
 
-    private func open(_ context: UIOpenURLContext) {
+    private func open(_ context: UIOpenURLContext, in scene: UIScene) {
         let url = context.url
         // From the Share Extension: org.zeeguu.app://shared-text?text=<text>
         // or org.zeeguu.app://shared-article?url=<link>
@@ -54,15 +60,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        var options: [UIApplication.OpenURLOptionsKey: Any] = [.openInPlace: context.options.openInPlace]
-        if let source = context.options.sourceApplication {
-            options[.sourceApplication] = source
-        }
-        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: url, options: options)
-    }
-
-    private func continueActivity(_ userActivity: NSUserActivity) {
-        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+        SceneDelegateProxy.shared.scene(scene, openURLContexts: [context])
     }
 
     /// Stores the share for the web app to take when it is ready, and nudges a

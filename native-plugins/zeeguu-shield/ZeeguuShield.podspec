@@ -11,8 +11,8 @@ Pod::Spec.new do |s|
   s.author = package['author']
   s.source = { :git => 'https://github.com/zeeguu/web.git', :tag => s.version.to_s }
   s.source_files = 'ios/Sources/**/*.swift'
-  s.ios.deployment_target = '14.0'
-  # The Screen Time frameworks need iOS 16; weak-linked so the app still runs on 14.
+  s.ios.deployment_target = '15.0'
+  # The Screen Time frameworks need iOS 16; weak-linked so the app still runs on 15.
   s.weak_frameworks = 'FamilyControls', 'ManagedSettings', 'DeviceActivity'
   s.dependency 'Capacitor'
   s.swift_version = '5.1'

@@ -53,10 +53,11 @@ const isCapacitor = () => {
   return platform === "ios" || platform === "android";
 };
 
-// Android WebView doesn't support env(safe-area-inset-bottom),
-// so we set a CSS variable as a fallback for bottom padding
+// Android: Capacitor draws the page behind the navigation bar on newer WebViews
+// and injects --safe-area-inset-bottom with its height (0 when it pads the page
+// itself). Keep at least 1rem, so the bottom nav never sits on the screen edge.
 if (Capacitor.getPlatform() === "android") {
-  document.documentElement.style.setProperty("--safe-area-bottom", "1rem");
+  document.documentElement.style.setProperty("--safe-area-bottom", "max(1rem, var(--safe-area-inset-bottom, 0px))");
 }
 
 // Generate a UUID v4

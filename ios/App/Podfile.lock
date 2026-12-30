@@ -1,20 +1,20 @@
 PODS:
-  - Capacitor (7.6.9):
+  - Capacitor (8.7.2):
     - CapacitorCordova
-  - CapacitorApp (7.1.1):
+  - CapacitorApp (8.1.3):
     - Capacitor
-  - CapacitorClipboard (7.0.4):
+  - CapacitorClipboard (8.0.2):
     - Capacitor
-  - CapacitorCordova (7.6.9)
-  - CapacitorDevice (7.0.5):
+  - CapacitorCordova (8.7.2)
+  - CapacitorDevice (8.0.4):
     - Capacitor
-  - CapacitorLocalNotifications (7.0.7):
+  - CapacitorLocalNotifications (8.3.2):
     - Capacitor
-  - CapacitorNetwork (7.0.4):
+  - CapacitorNetwork (8.0.2):
     - Capacitor
-  - CapacitorPreferences (7.0.3):
+  - CapacitorPreferences (8.0.2):
     - Capacitor
-  - CapacitorSplashScreen (7.0.3):
+  - CapacitorSplashScreen (8.0.3):
     - Capacitor
   - ZeeguuAudio (1.0.0):
     - Capacitor
@@ -59,18 +59,18 @@ EXTERNAL SOURCES:
     :path: "../../native-plugins/zeeguu-shield"
 
 SPEC CHECKSUMS:
-  Capacitor: 46067d1c8df89760dbed78780d436327d588c726
-  CapacitorApp: 63b237168fc869e758481dba283315a85743ee78
-  CapacitorClipboard: d1f123674cf413125db816a45e8f70e8770972fc
-  CapacitorCordova: 2080fc0d6bfbc9dcc0e6d88e77fa624190d343ca
-  CapacitorDevice: ba96f933a2cb5dcdc68187503d48f7b5aa11ba9e
-  CapacitorLocalNotifications: 71124afe526ac00585314bff34651bd023f86e37
-  CapacitorNetwork: b719d692a8d1310da8d26d6648d3aa1ef1e100e1
-  CapacitorPreferences: 913eef88272c13eb6445b21e51fe8ef6635412cc
-  CapacitorSplashScreen: e388b8e0ed0e982a9d3a40417f478e7a018a8763
-  ZeeguuAudio: ead02f5aeca180cd719ed0890682bdcda3e6e8ad
-  ZeeguuShield: ee7c26028afb7c5dbba6553f1f3e89a5abd2ef9b
+  Capacitor: 756f613756c20a647389107138cfcfa797224cb0
+  CapacitorApp: 028b948ac1334d15d330606014253adee91c10b4
+  CapacitorClipboard: 3a1f9b33c0347d123f64c6c235c35da991cb4202
+  CapacitorCordova: 2fb63c8d99489b99c7ffd547d8ed2274a3ea47e1
+  CapacitorDevice: d61571a82f6011fd4bdf7bf66002c929c78fd186
+  CapacitorLocalNotifications: 9c0f1fc7a2390ddd853d1d3052fe2ae9e6db096b
+  CapacitorNetwork: 45f44d52449771c8d888cff60b1d91f8100c4d75
+  CapacitorPreferences: fdd46aa25600e36c446748a97fed1dddf3c0c10b
+  CapacitorSplashScreen: 61d597b5e1adf3674dd0951ef7236d47e166a380
+  ZeeguuAudio: 9550a422efa11d52ee6edabfa3fbcb601d2999c7
+  ZeeguuShield: 905c293f36850de307a49150fb62b139f26339d3
 
-PODFILE CHECKSUM: 60fedbedcb03f9924bcd1d5b83447de8f164beb3
+PODFILE CHECKSUM: 1a418d568f3c54bd47f3e55fdd89cc37973a4bf8
 
 COCOAPODS: 1.16.2
