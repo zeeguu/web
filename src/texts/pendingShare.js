@@ -1,6 +1,6 @@
 // What another app shared into the native app, waiting to be read.
 //
-// Android's MainActivity and iOS's AppDelegate store the share under
+// Android's MainActivity and iOS's SceneDelegate store the share under
 // PENDING_SHARE_KEY in Capacitor's own key-value storage, and nudge a page
 // that is already running with a SHARE_WAITING_EVENT. The web app takes it
 // whenever it is ready (usePendingShare): at startup, on the nudge, and on

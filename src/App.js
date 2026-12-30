@@ -38,6 +38,7 @@ import SessionStorage from "./assorted/SessionStorage";
 import useRedirectLink from "./hooks/useRedirectLink";
 import useLocationTracker from "./hooks/useLocationTracker";
 import usePendingShare from "./hooks/usePendingShare";
+import useHideSplashScreen from "./hooks/useHideSplashScreen";
 import useDeepLinkHandler from "./hooks/useDeepLinkHandler";
 import useMoreTranslationsOnboarding from "./hooks/useMoreTranslationsOnboarding";
 import useOnboardingModal from "./hooks/useOnboardingModal";
@@ -53,10 +54,11 @@ const isCapacitor = () => {
   return platform === "ios" || platform === "android";
 };
 
-// Android WebView doesn't support env(safe-area-inset-bottom),
-// so we set a CSS variable as a fallback for bottom padding
+// Android: Capacitor draws the page behind the navigation bar on newer WebViews
+// and injects --safe-area-inset-bottom with its height (0 when it pads the page
+// itself). Keep at least 1rem, so the bottom nav never sits on the screen edge.
 if (Capacitor.getPlatform() === "android") {
-  document.documentElement.style.setProperty("--safe-area-bottom", "1rem");
+  document.documentElement.style.setProperty("--safe-area-bottom", "max(1rem, var(--safe-area-inset-bottom, 0px))");
 }
 
 // Generate a UUID v4
@@ -98,6 +100,8 @@ function App() {
   const [userPreferences, setUserPreferences] = useState();
   const [sessionInitialized, setSessionInitialized] = useState(false);
   const [serverError, setServerError] = useState(false);
+  const isStarting = !sessionInitialized || userDetails === undefined;
+  useHideSplashScreen(serverError || !isStarting);
 
   const [isExtensionAvailable] = useExtensionCommunication();
   const [zeeguuSpeech, setZeeguuSpeech] = useState(false);
@@ -444,7 +448,7 @@ function App() {
   }
 
   // Wait for session initialization and user details loading
-  if (!sessionInitialized || userDetails === undefined) {
+  if (isStarting) {
     // Wrap in ConnectivityProvider so this startup loader is offline-aware.
     // Outside it, useIsOffline() falls back to the context default (online), so
     // the spinner would keep spinning on an offline launch instead of yielding
