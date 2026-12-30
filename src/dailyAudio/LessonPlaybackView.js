@@ -12,6 +12,7 @@ import {
   BottomRow,
 } from "./LessonView.sc";
 import { wordsAsTile } from "./audioUtils";
+import useLessonCelebration from "./useLessonCelebration";
 import { knownLanguageName } from "../utils/misc/languageCodeToName";
 import LessonActionRow from "./LessonActionRow";
 import { useLessonDialogue } from "./LessonDialogue";
@@ -44,8 +45,8 @@ export default function LessonPlaybackView({
   }
   // Confetti when the learner reaches the end, once, not on every visit to a
   // finished lesson. It replaced a "Lesson completed!" box that stayed on the
-  // page above the feedback questions.
-  const [celebrating, setCelebrating] = useState(false);
+  // page above the feedback questions. A toast says what it is for.
+  const { celebrating, celebrate, endCelebration } = useLessonCelebration();
   const resumeAt =
     lessonData.pause_position_seconds || lessonData.position_seconds || lessonData.progress_seconds || 0;
 
@@ -104,6 +105,7 @@ export default function LessonPlaybackView({
           onEnded={() => {
             listeningSession.end();
             if (lessonData.lesson_id) {
+              const timesListened = (lessonData.listened_count || 0) + 1;
               api.updateLessonState(lessonData.lesson_id, "complete", null, () => {
                 setLessonData((prev) => ({
                   ...prev,
@@ -114,7 +116,7 @@ export default function LessonPlaybackView({
                   last_completed_at: new Date().toISOString(),
                 }));
                 setUserDetails((prev) => ({ ...prev, daily_audio_status: AUDIO_STATUS.COMPLETED }));
-                setCelebrating(true);
+                celebrate(timesListened);
               });
             }
           }}
@@ -143,7 +145,7 @@ export default function LessonPlaybackView({
             height={window.innerHeight}
             recycle={false}
             style={{ position: "fixed", top: 0, left: 0, zIndex: 1000, pointerEvents: "none" }}
-            onConfettiComplete={() => setCelebrating(false)}
+            onConfettiComplete={endCelebration}
           />
         )}
 

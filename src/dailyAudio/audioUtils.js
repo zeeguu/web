@@ -25,6 +25,18 @@ export function completionChecks(count) {
   return "✓✓✓…✓";
 }
 
+// What the confetti at the end of a lesson is for; a replay says which listen
+// it was.
+export function lessonCompletedMessage(timesListened) {
+  if (!timesListened || timesListened <= 1) return "🎉 Lesson completed!";
+  return `🎉 Lesson completed, ${ordinal(timesListened)} time!`;
+}
+
+function ordinal(n) {
+  const suffixes = { one: "st", two: "nd", few: "rd", other: "th" };
+  return n + suffixes[new Intl.PluralRules("en", { type: "ordinal" }).select(n)];
+}
+
 // The API serialises `created_at` with isoformat() on a naive UTC timestamp
 // (datetime.utcnow), so the string carries no zone designator and JS would read
 // it as *local* time — enough to land a late-in-the-UTC-day lesson on the wrong
