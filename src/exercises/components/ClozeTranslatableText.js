@@ -2,6 +2,7 @@ import { useState, createElement, useMemo, useEffect } from "react";
 import styled from "styled-components";
 import TranslatableWord from "../../reader/TranslatableWord";
 import * as s from "../../reader/TranslatableText.sc";
+import { groupWordsWithTrailingPunct } from "../../reader/groupWordsWithTrailingPunct";
 import { removePunctuation } from "../../utils/text/preprocessing";
 import { orange600 } from "../../components/colors";
 
@@ -71,6 +72,22 @@ const HighlightedWord = styled.span`
   color: ${orange600};
   font-weight: bold;
 `;
+
+// Keeps a word, or the cloze slot, on the same line as the comma or period
+// after it. The slot's margin stands in for the space after a word, so it
+// goes when the sentence has none there.
+const WordWithPunctuation = styled.span`
+  white-space: nowrap;
+  && > ${s.ClozeWrapper} {
+    ${({ $noSpaceBefore }) => $noSpaceBefore && "margin-right: 0;"}
+  }
+`;
+
+// A multi-word answer is fused into one word whose own token is its first;
+// the space after it is that of its last.
+function hasSpaceAfter(word) {
+  return word?.mergedTokens.at(-1).has_space !== false;
+}
 
 /**
  * Renders translatable text with a "slot" for cloze exercises.
@@ -186,14 +203,33 @@ export function ClozeTranslatableText({
     return <HighlightedWord key={word.id}>{word.word + " "}</HighlightedWord>;
   }
 
+  // One slot stands for the whole answer: its other words are not rendered.
+  function isHiddenBySlot(word) {
+    return !isExerciseOver && renderClozeSlot && clozeWordIds.includes(word.id) && word.id !== clozeWordIds[0];
+  }
+
+  // Hidden words go before grouping, so that the comma after "et våben"
+  // attaches to the slot and not to the hidden "våben".
+  function renderWords(words) {
+    return groupWordsWithTrailingPunct(words.filter((word) => !isHiddenBySlot(word))).map((group) =>
+      group.length === 1 ? (
+        renderWordJSX(group[0])
+      ) : (
+        <WordWithPunctuation key={`g${group[0].id}`} $noSpaceBefore={!hasSpaceAfter(group[1].prev)}>
+          {group.map((word) => renderWordJSX(word))}
+        </WordWithPunctuation>
+      ),
+    );
+  }
+
   function renderWordJSX(word) {
     const isPartOfCloze = clozeWordIds.includes(word.id);
 
-    // Cloze exercises with input slot: render slot for the first cloze
-    // word, drop the rest. Post-reveal the bookmark-restoration path
-    // (via TranslatableWord) renders the answer.
+    // Cloze exercises with input slot: the slot takes the place of the first
+    // cloze word (isHiddenBySlot drops the rest). Post-reveal the
+    // bookmark-restoration path (via TranslatableWord) renders the answer.
     if (isPartOfCloze && !isExerciseOver && renderClozeSlot) {
-      return clozeWordIds[0] === word.id ? renderClozeSlot(word.id) : "";
+      return renderClozeSlot(word.id);
     }
 
     // Highlight-only exercises (no slot): pre-reveal we use a bold-orange
@@ -214,7 +250,7 @@ export function ClozeTranslatableText({
       { className: "textParagraph", key: index },
       <>
         {index === 0 && leftEllipsis && <>...</>}
-        {par.getWords().map((word) => renderWordJSX(word))}
+        {renderWords(par.getWords())}
         {index === 0 && rightEllipsis && <>...</>}
       </>,
     ),
