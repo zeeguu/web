@@ -312,7 +312,8 @@ function SessionItem({ session, onEditWord, linkArticles, forTeacher, studentArt
   );
 }
 
-// The sessions, grouped by day, newest first. Shared by the learner's History
+// The sessions, grouped by day, newest first (the order the API returns them
+// in), so the one just finished is at the top. Shared by the learner's History
 // and the teacher's view of a student.
 //
 // onEditWord(bookmarkId): makes translations clickable for editing; leave it
@@ -348,10 +349,9 @@ export default function SessionTimeline({
       {Object.keys(groupedSessions).map((date) => (
         <r.Day key={date}>
           <s.DateHeader>{formatDate(groupedSessions[date][0].start_time)}</s.DateHeader>
-          {/* Days newest first; within a day, the way it went: earliest first. */}
-          {[...groupedSessions[date]].reverse().map((session, idx) => (
+          {groupedSessions[date].map((session) => (
             <SessionItem
-              key={idx}
+              key={`${session.session_type}-${session.start_time}`}
               session={session}
               onEditWord={onEditWord}
               linkArticles={linkArticles}
