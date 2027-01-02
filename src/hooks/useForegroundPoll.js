@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Capacitor } from "@capacitor/core";
+import useOnForeground from "./useOnForeground";
 import useShadowRef from "./useShadowRef";
 
 // Calls `onTick` on an interval, and immediately whenever the app comes back
@@ -17,12 +17,14 @@ export default function useForegroundPoll(onTick, { intervalMs, hiddenIntervalMs
   const onTickRef = useShadowRef(onTick);
   const lastTickRef = useRef(0);
 
-  useEffect(() => {
-    const tick = () => {
-      lastTickRef.current = Date.now();
-      if (onTickRef.current) onTickRef.current();
-    };
+  const tick = () => {
+    lastTickRef.current = Date.now();
+    if (onTickRef.current) onTickRef.current();
+  };
 
+  useOnForeground(tick);
+
+  useEffect(() => {
     const intervalId = setInterval(() => {
       if (!document.hidden) {
         tick();
@@ -32,36 +34,7 @@ export default function useForegroundPoll(onTick, { intervalMs, hiddenIntervalMs
       if (Date.now() - lastTickRef.current >= hiddenIntervalMs) tick();
     }, intervalMs);
 
-    const onVisibilityChange = () => {
-      if (!document.hidden) tick();
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    // Capacitor doesn't fire visibilitychange reliably on resume — also listen
-    // for the native lifecycle event so returning to the app refreshes at once.
-    let appStateHandle = null;
-    let cancelled = false;
-    if (Capacitor.getPlatform() !== "web" && Capacitor.isPluginAvailable("App")) {
-      (async () => {
-        try {
-          const { App } = await import("@capacitor/app");
-          const handle = await App.addListener("appStateChange", ({ isActive }) => {
-            if (isActive) tick();
-          });
-          if (cancelled) handle.remove();
-          else appStateHandle = handle;
-        } catch {
-          // Best-effort — the interval still drives the poll
-        }
-      })();
-    }
-
-    return () => {
-      cancelled = true;
-      clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      if (appStateHandle) appStateHandle.remove();
-    };
+    return () => clearInterval(intervalId);
     // eslint-disable-next-line
   }, [intervalMs, hiddenIntervalMs]);
 }

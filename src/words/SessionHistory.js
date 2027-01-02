@@ -1,9 +1,10 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useRef } from "react";
 import LoadingAnimation from "../components/LoadingAnimation";
 import EmptyState from "../components/EmptyState";
 import strings from "../i18n/definitions";
 import { setTitle } from "../assorted/setTitle";
 import { APIContext } from "../contexts/APIContext";
+import useOnForeground from "../hooks/useOnForeground";
 import EditBookmarkModal from "./EditBookmarkModal";
 import ActivitySummary from "./sessionHistory/ActivitySummary";
 import SessionTimeline from "./sessionHistory/SessionTimeline";
@@ -141,27 +142,48 @@ export default function SessionHistory() {
     );
   };
 
-  useEffect(() => {
+  // Only the latest request may fill the page: a slow answer for the previous
+  // period must not replace the current one.
+  const latestRequestRef = useRef(0);
+
+  // inBackground: keep what is on screen until the new list is here, and if
+  // the request fails.
+  const loadSessions = ({ inBackground = false } = {}) => {
     const range = periodRange(period, custom);
     // a custom range is fetched once applied
     if (!range) return;
 
-    setLoading(true);
+    const request = ++latestRequestRef.current;
+    const isLatest = () => request === latestRequestRef.current;
+    if (!inBackground) setLoading(true);
     const { fromDate, toDate } = range;
     api.getSessionHistoryByRange(
       fromDate.toISOString(),
       toDate.toISOString(),
       (data) => {
+        if (!isLatest()) return;
         setSessions(data);
         setLoading(false);
       },
       () => {
+        if (!isLatest() || inBackground) return;
         setSessions([]);
         setLoading(false);
       },
     );
+  };
+
+  useEffect(() => {
+    loadSessions();
     setTitle("My Activity");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, period, custom]);
+
+  // The page may have been left open since before the last session. Not while
+  // a load is under way: that one is fresh, and shows the loading animation.
+  useOnForeground(() => {
+    if (!loading) loadSessions({ inBackground: true });
+  });
 
   const isCustomNotApplied = period === "custom" && !custom;
 
